@@ -1,0 +1,118 @@
+.calx-builder-container{
+    margin:5px 15px 5px 5px;
+    padding:5px;
+}
+
+.calx-box, .calx-builder-container{
+    border:solid 1px #ddd;
+    border-radius:5px;
+}
+
+.clear{
+    clear:both;
+}
+
+.calx-container{
+    margin:10px 0;
+}
+
+.calx-sidebar-title{
+    background: #eee;
+    padding:5px;
+    border-bottom:solid 1px #aaa;
+    font-weight:bold;
+    text-align:center;
+}
+
+.calx-sidebar-content{
+    padding:5px;
+    background:#f5f5f5;
+}
+
+.calx-sidebar-content .property-field{
+    width:100%;
+}
+
+.calx-sidebar-item{
+    margin:5px 0;
+    padding:5px;
+    background:#fff;
+}
+
+.calx-form-container{
+    min-height: 40px;
+}
+
+.calx-form-container  .form-item, .calx-form-container form, .calx-form-container .container {
+    border:dotted 1px #ddd;
+    min-height:40px;
+    background:#fff;
+    border-radius:5px;
+}
+
+.calx-form-container .container {
+    padding-top:5px;
+}
+
+.calx-form-container  .form-item{
+    padding:2px;
+}
+
+.calx-form-container form {
+    padding:5px;
+}
+
+.calx-form-container .row-fluid, .calx-form-container .form-group{
+    margin: 5px 0;
+    padding: 2px;
+    min-height: 40px;
+    background: #efefef;
+}
+
+/*.calx-form-container .row-fluid div{
+    padding:5px;
+}*/
+
+.calx-form-container label{
+    margin-bottom:0;
+}
+
+.calx-form-container input:hover{
+    cursor: pointer;
+}
+
+.calx-form-container .checkbox, .calx-form-container .radio{
+    margin-bottom:5px;
+    margin-top: 5px;
+}
+.calx-form-container .checkbox,
+.calx-form-container .radio,
+.calx-form-container input,
+.calx-form-container select,
+.calx-form-container textarea{
+    background:transparent;
+}
+
+.calx-form-container .clear{
+    clear:both;
+    min-height: 0;
+    border:none;
+    padding:0;
+    margin:0;
+}
+
+.calx-form-container .hovered, .calx-form-container .calx-highlight{
+    background: #ffffb0;
+}
+
+.calx-form-container .calx-item-hovered{
+    background: #ffffd0;
+}
+
+.calx-center{
+    text-align:center;
+}
+
+.control-label{
+    padding-top:9px;
+}

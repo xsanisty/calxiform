@@ -1,0 +1,153 @@
+<div id="calx-builder" class="tab-pane row-fluid calx-container">
+    <div class="col-lg-9">
+        <div class="calx-box">
+            <div class="calx-sidebar-title">
+                Form Element
+            </div>
+            <div id="calx-form-container" class="calx-sidebar-content calx-form-container">
+                <form action="" class="form-hirozontal" role="form">
+                    <div class="container" style="padding:5px">
+                        
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="calx-box">
+            <div class="calx-sidebar-title">
+                Form Element
+            </div>
+            <div id="calx-item-container" class="calx-sidebar-content" style="max-height:250px; overflow-y:auto">
+                
+                <div class="calx-box calx-sidebar-item form-container">
+                    <div class="form-group form-item">Form Group</div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-container">
+                    <div class="form-group form-item form-hidden-container">Hidden Input Container</div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    <label class="control-label form-item">Form Label</label>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    Hidden Input
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    Text Input
+                    <div class="form-item">
+                        <input type="text" class="form-control" value="text input">
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    Password Input
+                    <div class="form-item">
+                        <input type="password" class="form-control" value="password">
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    Text Area
+
+                    <div class="form-item">
+                        <textarea class="form-control" value="text area"></textarea>
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    Select Input
+                    <div class="form-item">
+                        <select name="" id="" class="form-control" style="height:34px;padding: 6px 12px;"></select>
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    Button Input
+                    <div class="form-item">
+                        <button name="" id="" class="btn btn-primary btn-md btn-block" >Button</button>
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    <div class="form-item">
+                        <div class="checkbox">
+                            <label>
+                              <input type="checkbox"> Checkbox Input
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-element">
+                    <div class="form-item">
+                        <div class="radio">
+                            <label>
+                              <input type="radio"> Radio Button
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item form-container">
+                    <div class="row-fluid form-item">Form Row</div>
+                </div>
+                <div class="calx-box calx-sidebar-item">
+                    <div class="form-column">
+                        <div class="form-item form-column">Div Column</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="calx-box calx-container">
+            <div class="calx-sidebar-title">
+                Element Properties
+            </div>
+            <div class="calx-sidebar-content" style="max-height:200px; overflow-y:auto">
+                <table class="table table-condensed">
+                    <thead>
+                        <tr>
+                            <td class="calx-center"><strong>Property</strong></td>
+                            <td class="calx-center"><strong>Value</strong></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cell ID</td>
+                            <td><input type="text" value="" class="property-field"/></td>
+                        </tr>
+                        <tr>
+                            <td>Class</td>
+                            <td><input type="text" value="" class="property-field"/></td>
+                        </tr>
+                        <tr>
+                            <td>Grid</td>
+                            <td>
+                                <select name="class_grid" id="class_grid" class="property-field">
+                                    <?php for ($i=1; $i<=12;$i++ ):?>
+                                    <option value="col-lg-<?php echo $i ?>">col-lg-<?php echo $i ?></option>
+                                    <?php endfor ?>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Formula</td>
+                            <td><input type="text" value="" class="property-field"/></td>
+                        </tr>
+                        <tr>
+                            <td>Format</td>
+                            <td><input type="text" value="" class="property-field"/></td>
+                        </tr>
+                        <tr>
+                            <td>Value</td>
+                            <td><input type="text" value="" class="property-field"/></td>
+                        </tr>
+                        <tr>
+                            <td>Label</td>
+                            <td><input type="text" value="" class="property-field"/></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="calx-center">
+                                <button class="btn btn-xs btn-primary">Save</button>
+                                <button class="btn btn-xs btn-danger">Remove</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
