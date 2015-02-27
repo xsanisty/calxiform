@@ -4,9 +4,9 @@
  * Plugin URI: http://www.xsanisty.com/product/wordpress-calx
  * Description: A Wordpress plugin for building calculation form and embedded calculator.
  * Version: 1.0.0
- * Author: Ikhsan Agustian
+ * Author: Xsanisty
  * Author URI: http://www.xsanisty.com
- * License: Non-Free license
+ * License: Propietary
  */
 
 

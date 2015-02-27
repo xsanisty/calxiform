@@ -55,7 +55,7 @@ class Calx{
         );
         wp_register_style(
             'calx-bootstrap-admin',
-            $this->url.'assets/css/bootstrap.min.css',
+            $this->url.'assets/css/bootstrap.css',
             array(),
             '3.0.0',
             false
@@ -116,6 +116,25 @@ class Calx{
             'calx-builder',
             array($this, 'formBuilder')
         );
+
+        /** add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $function); */
+        add_submenu_page(
+            'calx-builder',
+            'Calx form list',
+            'Form List',
+            'manage_options',
+            'calx-builder-list',
+            array($this, 'formList')
+        );
+
+        add_submenu_page(
+            'calx-builder',
+            'Calx settings',
+            'Settings',
+            'manage_options',
+            'calx-builder-settings',
+            array($this, 'formSettings')
+        );
     }
 
     /** the main plugin page */
@@ -138,6 +157,14 @@ class Calx{
                 'notifications' => $this->notifications
             )
         );
+    }
+
+    public function formList(){
+        echo 'test';
+    }
+
+    public function formSettings(){
+        echo 'settings';
     }
 
     /** load admin notification */

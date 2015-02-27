@@ -13,16 +13,7 @@
     </div>
     <div class="row-fluid">
         <div class="col-lg-12" style="padding:0">
-            <div class="calx-box">
-                <ul class="nav nav-tabs">
-                    <li class="active"><a href="#calx-list" data-toggle="tab">Form List</a></li>
-                    <li><a href="#calx-builder" data-toggle="tab">Form Editor</a></li>
-                </ul>
-                <div class="tab-content">
-                    <?php echo $form_list ?>
-                    <?php echo $form_builder ?>
-                </div>
-            </div>
+            <?php echo $form_builder ?>
         </div>
     </div>
     <div class="clear"></div>

@@ -2,15 +2,13 @@
     <div class="col-lg-9">
         <div class="calx-box">
             <div class="calx-sidebar-title">
-                Form Element
+                Form Container
             </div>
-            <div id="calx-form-container" class="calx-sidebar-content calx-form-container">
-                <form action="" class="form-hirozontal" role="form">
-                    <div class="container" style="padding:5px">
-                        
-                    </div>
-                </form>
-            </div>
+            <form id="calx-form-container" action="" class="calx-sidebar-content calx-form-container form-hirozontal" role="form">
+                <div class="calx-formgroup-container" style="min-height:30px;padding: 3px">
+
+                </div>
+            </form>
         </div>
     </div>
     <div class="col-lg-3">
@@ -19,18 +17,18 @@
                 Form Element
             </div>
             <div id="calx-item-container" class="calx-sidebar-content" style="max-height:250px; overflow-y:auto">
-                
+
                 <div class="calx-box calx-sidebar-item form-container">
                     <div class="form-group form-item">Form Group</div>
                 </div>
-                <div class="calx-box calx-sidebar-item form-container">
-                    <div class="form-group form-item form-hidden-container">Hidden Input Container</div>
+                <div class="calx-box calx-sidebar-item form-hidden-element">
+                    Hidden Input
+                    <div class="form-group form-item form-group-hidden">
+                        <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333" data-type="hidden"/>
+                    </div>
                 </div>
                 <div class="calx-box calx-sidebar-item form-element">
                     <label class="control-label form-item">Form Label</label>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    Hidden Input
                 </div>
                 <div class="calx-box calx-sidebar-item form-element">
                     Text Input
@@ -81,12 +79,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="calx-box calx-sidebar-item form-container">
+                <div class="calx-box calx-sidebar-item div-container">
                     <div class="row-fluid form-item">Form Row</div>
                 </div>
-                <div class="calx-box calx-sidebar-item">
+                <div class="calx-box calx-sidebar-item div-column">
                     <div class="form-column">
-                        <div class="form-item form-column">Div Column</div>
+                        <div class="row-item">Div Column</div>
                     </div>
                 </div>
             </div>
@@ -118,6 +116,16 @@
                                 <select name="class_grid" id="class_grid" class="property-field">
                                     <?php for ($i=1; $i<=12;$i++ ):?>
                                     <option value="col-lg-<?php echo $i ?>">col-lg-<?php echo $i ?></option>
+                                    <?php endfor ?>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Offset</td>
+                            <td>
+                                <select name="class_grid" id="class_grid" class="property-field">
+                                    <?php for ($i=1; $i<=12;$i++ ):?>
+                                    <option value="col-offset-lg-<?php echo $i ?>">col-offset-lg-<?php echo $i ?></option>
                                     <?php endfor ?>
                                 </select>
                             </td>
