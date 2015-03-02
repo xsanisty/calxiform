@@ -1,4 +1,5 @@
 jQuery(document).ready(function($){
+    var $selectedElement = null;
     function formDropHandler(event, elem){
 
         /** grab and cache the element  */
@@ -59,7 +60,7 @@ jQuery(document).ready(function($){
                     });
                     }
 
-                    $rowContainer.find('.clear').remove();
+                    $rowContainer.children('.clear').remove();
                     $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
                 }
             }).sortable({
@@ -68,7 +69,7 @@ jQuery(document).ready(function($){
                 connectWith: '.form-group-container',
                 stop : function(ev, ui){
                     var $container = ui.item.parent();
-                    $container.find('.clear').remove();
+                    $container.children('.clear').remove();
                     $container.append('<div class="clear" style="padding:0"></div>');
                 }
             });
@@ -112,7 +113,7 @@ jQuery(document).ready(function($){
                         drop : formDropHandler
                     });
 
-                    $rowContainer.find('.clear').remove();
+                    $rowContainer.children('.clear').remove();
                     $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
 
                 }
@@ -122,7 +123,7 @@ jQuery(document).ready(function($){
                 connectWith: '.form-row-container',
                 stop : function(ev, ui){
                     var $container = ui.item.parent();
-                    $container.find('.clear').remove();
+                    $container.children('.clear').remove();
                     $container.append('<div class="clear" style="padding:0"></div>');
                 }
             });
@@ -142,7 +143,13 @@ jQuery(document).ready(function($){
         hoverClass : 'hovered',
         accept : '.form-container, .form-hidden-element, .div-container',
         drop : formDropHandler
-    }).sortable();
+    })
+    .sortable();
+
+    $('#calx-form-container').click(function(e){
+        $selectedElement = null;
+        $(this).find('.calx-highlight').removeClass('calx-highlight');
+    });
 
     var $currentContainer;
 
@@ -150,6 +157,9 @@ jQuery(document).ready(function($){
         e.preventDefault();
         var $elem = $(this);
         var $tag = $elem.prop('tagName').toLowerCase();
+
+        $selectedElement = $elem;
+        console.log($elem);
 
         $('#calx-form-container .calx-highlight').removeClass("calx-highlight");
         /** if it purely label */
@@ -170,28 +180,39 @@ jQuery(document).ready(function($){
 
         return false;
 
-    }).on('mouseenter', 'input, select, label, textarea, button', function(e){
+    }).on('mouseenter', 'input, select, label, textarea, button, [class*=col-lg]', function(e){
         var $elem = $(this);
         var $tag = $elem.prop('tagName').toLowerCase();
 
         $('#calx-form-container .calx-item-hovered').removeClass("calx-item-hovered");
-        if($tag == 'label' && $elem.hasClass("control-label")){
+        if(($tag == 'label' && $elem.hasClass("control-label")) || ($elem.attr('class') && $elem.attr('class').indexOf('col-lg-'))){
             $elem.addClass("calx-item-hovered");
         }else if($tag == 'label'){
             $elem.parent().parent().addClass("calx-item-hovered");
         }else{
             $elem.parent().addClass("calx-item-hovered");
         }
-    }).on('mouseout', 'input, select, label, textarea, button', function(e){
+    }).on('mouseleave', 'input, select, label, textarea, button, [class*=col-lg]', function(e){
         var $elem = $(this);
         var $tag = $elem.prop('tagName').toLowerCase();
 
-        if($tag == 'label' && $elem.hasClass("control-label")){
+        if(($tag == 'label' && $elem.hasClass("control-label")) || ($elem.attr('class') && $elem.attr('class').indexOf('col-lg-'))){
             $elem.removeClass("calx-item-hovered");
         }else if($tag == 'label'){
             $elem.parent().parent().removeClass("calx-item-hovered");
         }else{
             $elem.parent().removeClass("calx-item-hovered");
+        }
+    });
+
+    /** button remove element */
+    $('#btn-remove-element').click(function(){
+        if($selectedElement == null){
+            alert('No element selected!');
+        }else{
+            if(confirm('Are you sure to remove this element?')){
+                $selectedElement.remove();
+            }
         }
     });
 
