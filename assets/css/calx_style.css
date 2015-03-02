@@ -9,6 +9,26 @@
     clear:both;
 }
 
+.calx-form-container .type-row{
+    background: #efd !important;
+}
+
+.calx-form-container .type-formgroup{
+    background: #dafbfb !important
+}
+
+.calx-form-container .type-hiddenfield{
+    background: #eee !important;
+}
+
+.calx-form-container .col-item,
+.calx-form-container .form-item,
+.calx-form-container .form-item select,
+.calx-form-container .form-item textarea
+{
+    cursor: pointer;
+}
+
 .calx-container{
     margin:10px 0;
 }
@@ -40,11 +60,19 @@
     min-height: 30px;
 }
 
-.calx-form-container  .form-item, .calx-form-container form, .calx-form-container .container {
+.calx-form-container .form-item, .calx-form-container .row-item, .calx-form-container form, .calx-form-container .container {
     border:dotted 1px #ddd;
     min-height:30px;
     background:#fff;
     border-radius:5px;
+}
+
+.calx-form-container .type-row .row-item{
+    min-height: 60px;
+}
+
+.calx-form-container .type-formgroup .row-item{
+    min-height: 30px;
 }
 
 .calx-form-container .container {
@@ -99,11 +127,11 @@
 }
 
 .calx-form-container .hovered, .calx-form-container .calx-highlight{
-    background: #ffffb0;
+    background: #ffffb0 !important;
 }
 
 .calx-form-container .calx-item-hovered{
-    background: #ffffd0;
+    background: #ffffd0 !important;
 }
 
 .calx-center{
@@ -111,17 +139,5 @@
 }
 
 .control-label{
-    padding-top:9px;
+    padding-top:6px;
 }
-.nav-tabs > li.active > a{background: #999;
-color: #fff;
-font-weight: bold;}
-.btn-primary
-{
-    background: none repeat scroll 0% 0% #2EA2CC;
-    border-color: #0074A2;
-    box-shadow: 0px 1px 0px rgba(120, 200, 230, 0.5) inset, 0px 1px 0px rgba(0, 0, 0, 0.15);
-    color: #FFF;
-    text-decoration: none;
-}
-.nav-tabs > li > a{color: #111!important;font-weight: bold;}

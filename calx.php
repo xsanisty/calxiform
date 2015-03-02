@@ -11,8 +11,10 @@
 
 
 /** initialize plugin class */
-$calx_path      = plugin_dir_path(__FILE__);
-$vendor_path    = $calx_path.'vendor/';
-$calx_url       = plugins_url();
 
-require_once $calx_path.'app/start/bootstrap.php';
+define('CALX_PATH', plugin_dir_path(__FILE__));
+define('CALX_VENDOR_PATH', CALX_PATH.'vendor/');
+define('CALX_URL', plugins_url());
+
+$app = require_once 'app/start/bootstrap.php';
+$app->run();
