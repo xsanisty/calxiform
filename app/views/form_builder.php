@@ -4,10 +4,10 @@
             <div class="calx-sidebar-title">
                 Form Container
 
-                <button class="btn btn-danger pull-right" style="margin-right: 5px">Cancel</button>
-                <button class="btn btn-warning pull-right" style="margin-right: 5px">Remove Selected</button>
-                <button class="btn btn-primary pull-right" style="margin-right: 5px">Preview</button>
-                <button class="btn btn-success pull-right" style="margin-right: 5px">Save</button>
+                <a href="<?php echo $calxUrl ?>" class="btn btn-danger pull-right" style="margin-right: 5px">Cancel</a>
+                <button id="btn-remove-element" class="btn btn-warning pull-right" style="margin-right: 5px">Remove Selected</button>
+                <button id="btn-preview-form" class="btn btn-primary pull-right" style="margin-right: 5px">Preview</button>
+                <button id="btn-save-form" class="btn btn-success pull-right" style="margin-right: 5px">Save</button>
                 <div class="clear"></div>
             </div>
             <form id="calx-form-container" action="" class="calx-sidebar-content calx-form-container form-hirozontal" role="form">

@@ -25,7 +25,9 @@ class CalxController extends Controller{
             'calx-builder'
         ]);
 
-        $this->app['view']->display('form_builder');
+        $this->app['view']->display('form_builder', [
+            'calxUrl' => add_query_arg(array('page' => 'calx-root'), admin_url('admin.php'))
+        ]);
     }
 
     public function saveForm(){
