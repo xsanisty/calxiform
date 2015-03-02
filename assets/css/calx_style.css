@@ -132,6 +132,7 @@
 
 .calx-form-container .calx-item-hovered{
     background: #ffffd0 !important;
+    color: black;
 }
 
 .calx-center{
