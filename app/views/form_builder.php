@@ -172,3 +172,22 @@
     </div>
     <div class="clear"></div>
 </div>
+
+<div class="modal fade" id="calx-form-preview-modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Preview</h4>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    Lorem ipsum dolor sit amet, consectetur adipisicing elit. Quaerat aut nihil, ea laudantium consequuntur natus nesciunt excepturi deleniti. Autem iste doloribus quod ab beatae odio veritatis alias omnis, maxime earum.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

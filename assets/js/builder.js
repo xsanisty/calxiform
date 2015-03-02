@@ -215,6 +215,12 @@ jQuery(document).ready(function($){
         }
     });
 
+    $('#btn-preview-form').click(function(){
+        var $html = $('#calx-form-container').html();
+        $('#calx-form-preview-modal').find('.modal-body').html($html);
+        $('#calx-form-preview-modal').modal('show');
+    });
+
     $('.calx-sidebar-item').draggable({
         helper : 'clone',
         revert : 'invalid'
