@@ -23,7 +23,7 @@
             <div class="calx-sidebar-title">
                 Form Element
             </div>
-            <div id="calx-item-container" class="calx-sidebar-content" style="max-height:250px; overflow-y:auto">
+            <div id="calx-item-container" class="calx-sidebar-content" style="max-height:520px; overflow-y:auto">
 
                 <div class="calx-box calx-sidebar-item form-container">
                     <div class="form-group form-item type-formgroup">Form Group</div>
@@ -102,7 +102,7 @@
         </div>
 
         <!-- element properties -->
-        <div class="calx-box calx-container">
+        <div class="calx-box calx-container hidden" id="element-properties">
             <div class="calx-sidebar-title">
                 Element Properties
             </div>

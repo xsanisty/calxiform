@@ -25,7 +25,7 @@ jQuery(document).ready(function($){
                     $colItem.addClass("col-lg-4"); //.removeClass('form-item');
 
                     if($colItem.hasClass('row-item')){
-                        $colItem.attr('style', 'min-height: 30px').html('');
+                        $colItem.attr('style', 'min-height: 32px').html('');
                     }
 
                     if($itemTag == 'label'){
@@ -159,7 +159,6 @@ jQuery(document).ready(function($){
         var $tag = $elem.prop('tagName').toLowerCase();
 
         $selectedElement = $elem;
-        console.log($elem);
 
         $('#calx-form-container .calx-highlight').removeClass("calx-highlight");
         /** if it purely label */
