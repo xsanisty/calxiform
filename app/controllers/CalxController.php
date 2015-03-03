@@ -3,12 +3,12 @@
 class CalxController extends Controller{
 
     public function index(){
-        $this->checkPermission();
+        $this->checkPermissionFor('manage_options');
         $this->app['view']->display('form_list');
     }
 
     public function settings(){
-        $this->checkPermission();
+        $this->checkPermissionFor('manage_options');
         $this->app['view']->display('form_settings');
     }
 
@@ -17,7 +17,7 @@ class CalxController extends Controller{
     }
 
     public function builder(){
-        $this->checkPermission();
+        $this->checkPermissionFor('manage_options');
         $this->app['asset']->renderScript([
             'calx-jquery-calx',
             'calx-jquery-ui',

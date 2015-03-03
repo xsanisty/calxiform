@@ -10,8 +10,8 @@ abstract class Controller{
         $this->app = $app;
     }
 
-    public function checkPermission(){
-        if ( !current_user_can( 'manage_options' ) )  {
+    public function checkPermissionFor($permission){
+        if ( !current_user_can( $permission ) )  {
             wp_die( __( 'You do not have sufficient permissions to access this page.' ) );
         }
     }

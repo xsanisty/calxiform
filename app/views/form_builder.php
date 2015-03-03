@@ -23,11 +23,24 @@
             <div class="calx-sidebar-title">
                 Form Element
             </div>
-            <div id="calx-item-container" class="calx-sidebar-content" style="max-height:520px; overflow-y:auto">
+            <div id="calx-item-container" class="calx-sidebar-content" style="max-height:250px; overflow-y:auto">
 
                 <div class="calx-box calx-sidebar-item form-container">
                     <div class="form-group form-item type-formgroup">Form Group</div>
                 </div>
+                <div class="calx-box calx-sidebar-item div-container">
+                    Row Div
+                    <div class="row-fluid form-item type-row"  style="border:dashed 1px #333; height: 26px">
+
+                    </div>
+                </div>
+                <div class="calx-box calx-sidebar-item div-column form-element">
+                    Column Div
+                    <div class="row-item form-item" style="border:dashed 1px #333; height: 26px">
+                        div.col-lg-*
+                    </div>
+                </div>
+
                 <div class="calx-box calx-sidebar-item form-hidden-element">
                     Hidden Input
                     <div class="form-group form-item form-group-hidden type-hiddenfield">
@@ -84,18 +97,6 @@
                               <input type="radio"> Radio Button
                             </label>
                         </div>
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item div-container">
-                    Div Row
-                    <div class="row-fluid form-item type-row"  style="border:dashed 1px #333; height: 26px">
-                        div.row-fluid
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item div-column form-element">
-                    Div Column
-                    <div class="row-item form-item" style="border:dashed 1px #333; height: 26px">
-                        div.col-lg-*
                     </div>
                 </div>
             </div>
