@@ -181,6 +181,8 @@ jQuery(document).ready(function($){
 
         $currentContainer.addClass("calx-highlight").removeClass("calx-item-hovered");
 
+        console.log($currentContainer);
+
         return false;
 
     }).on('mouseenter', 'input, select, label, textarea, button, [class*=col-lg]', function(e){

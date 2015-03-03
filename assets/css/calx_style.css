@@ -2,6 +2,10 @@
     margin:5px 15px 5px 5px;
     padding:5px;
 }
+.calx-container input[type="checkbox"], .calx-container input[type="radio"],
+.modal-body input[type="checkbox"], .modal-body input[type="radio"]{
+    margin-top: 0px !important;
+}
 
 .calx-box, .calx-builder-container{}
 .calx-box{border:solid 1px #ddd;}
