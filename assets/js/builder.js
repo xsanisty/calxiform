@@ -40,7 +40,7 @@ jQuery(document).ready(function($){
                             var $container = $el.parent();
                             var $grid = $container.width()/12;
 
-                            var $gridClass = Math.ceil($el.width()/$grid);
+                            var $gridClass = Math.round($el.width()/$grid);
                             $gridClass = ($gridClass > 12) ? 12 : $gridClass;
 
                             $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
@@ -54,7 +54,7 @@ jQuery(document).ready(function($){
                     if($colItem.hasClass('row-item')){
                         $colItem.droppable({
                         hoverClass : 'hovered',
-                        accept : '.form-container, .form-hidden-element',
+                        accept : '.form-container, .form-hidden-element', //, .div-container
                         greedy : true,
                         drop : formDropHandler
                     });
@@ -99,16 +99,20 @@ jQuery(document).ready(function($){
                             var $container = $el.parent();
                             var $grid = $container.width()/12;
 
-                            var $gridClass = Math.ceil($el.width()/$grid);
+                            var $gridClass = Math.round($el.width()/$grid);
                             $gridClass = ($gridClass > 12) ? 12 : $gridClass;
 
-                            $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
+                            $el.attr("class", function(i,c){
+                                return c.replace(/\bcol-lg-\S+/g, '');
+                            })
+                            .addClass("col-lg-"+$gridClass)
+                            .attr('style', '');
                         }
                     });
 
                     $colItem.droppable({
                         hoverClass : 'hovered',
-                        accept : '.form-container, .form-hidden-element',
+                        accept : '.form-container, .form-hidden-element', //, .div-container
                         greedy : true,
                         drop : formDropHandler
                     });
@@ -181,7 +185,7 @@ jQuery(document).ready(function($){
 
     }).on('mouseenter', 'input, select, label, textarea, button, [class*=col-lg]', function(e){
         var $elem = $(this);
-        var $tag = $elem.prop('tagName').toLowerCase();
+        var $tag  = $elem.prop('tagName').toLowerCase();
 
         $('#calx-form-container .calx-item-hovered').removeClass("calx-item-hovered");
         if(($tag == 'label' && $elem.hasClass("control-label")) || ($elem.attr('class') && $elem.attr('class').indexOf('col-lg-'))){
