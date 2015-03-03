@@ -29,7 +29,7 @@ jQuery(document).ready(function($){
                     }
 
                     if($itemTag == 'label'){
-                        $colItem.css('paddingBottom', '6px');
+                        $colItem.css('paddingBottom', '7px');
                         $colItem.css('paddingTop', '6px');
                     }
 
@@ -46,18 +46,18 @@ jQuery(document).ready(function($){
                             $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
                             if($itemTag == 'label'){
                                 $el.css('paddingTop', '6px');
-                                $el.css('paddingBottom', '6px');
+                                $el.css('paddingBottom', '7px');
                             }
                         }
                     });
 
                     if($colItem.hasClass('row-item')){
                         $colItem.droppable({
-                        hoverClass : 'hovered',
-                        accept : '.form-container, .form-hidden-element', //, .div-container
-                        greedy : true,
-                        drop : formDropHandler
-                    });
+                            hoverClass : 'hovered',
+                            accept : '.form-container, .form-hidden-element', //, .div-container
+                            greedy : true,
+                            drop : formDropHandler
+                        }).sortable();
                     }
 
                     $rowContainer.children('.clear').remove();
@@ -152,6 +152,7 @@ jQuery(document).ready(function($){
 
     $('#calx-form-container').click(function(e){
         $selectedElement = null;
+        $('#element-properties').addClass('hidden');
         $(this).find('.calx-highlight').removeClass('calx-highlight');
     });
 
@@ -222,7 +223,30 @@ jQuery(document).ready(function($){
     });
 
     $('#btn-preview-form').click(function(){
-        var $html = $('#calx-form-container').html();
+        var $html           = $($('#calx-form-container').html());
+        var $removedClass   = [
+            'ui-resizable',
+            'row-item',
+            'form-item',
+            'ui-sortable',
+            'ui-droppable',
+            'type-formgroup',
+            'type-hiddenfield',
+            'type-row',
+            'form-group-container',
+            'form-row-container'
+        ];
+
+        /** cleanup the html */
+        $html.removeAttr('class').removeAttr('style');
+        $html.find('.ui-resizable-e').remove();
+        $html.find('[style]').removeAttr('style');
+
+        for(var a in $removedClass){
+            $html.find('.'+$removedClass[a]).removeClass($removedClass[a]);
+        }
+
+
         $('#calx-form-preview-modal').find('.modal-body').html($html);
         $('#calx-form-preview-modal').modal('show');
     });
