@@ -154,14 +154,14 @@ jQuery(document).ready(function($){
     })
     .sortable();
 
+    /** reset the selected element if clicked outside the form container */
     $('#calx-form-container').click(function(e){
         $selectedElement = null;
         $('#element-properties').addClass('hidden');
         $(this).find('.calx-highlight').removeClass('calx-highlight');
     });
 
-    var $currentContainer;
-
+    /** handle click event on the form element */
     $('#calx-form-container .calx-formgroup-container').on('click', '.form-item, .row-item', function(e){
         e.preventDefault();
         var $elem = $(this);
@@ -170,23 +170,11 @@ jQuery(document).ready(function($){
         $selectedElement = $elem;
 
         $('#calx-form-container .calx-highlight').removeClass("calx-highlight");
-        /** if it purely label */
-        if($tag == 'label' && $elem.hasClass("control-label")){
-            $currentContainer = $elem;
-        /** if it label with checkbox/radio */
-        }else if($tag == 'label' ){
-            $currentContainer = $elem.parent().parent();
-        /** if it form container or row container */
-        }else if($elem.hasClass('form-group') || $elem.hasClass('row-fluid') || $elem.attr('class').indexOf('col-lg-')){
-            $currentContainer = $elem;
-        /** if it form element */
-        }else{
-            $currentContainer = $elem.parent();
-        }
 
-        $currentContainer.addClass("calx-highlight").removeClass("calx-item-hovered");
+        $elem.addClass("calx-highlight").removeClass("calx-item-hovered");
+        $('#element-properties').removeClass('hidden');
 
-        console.log($currentContainer);
+        console.log($elem);
 
         return false;
 
@@ -226,6 +214,7 @@ jQuery(document).ready(function($){
         }
     });
 
+    /** preview the form */
     $('#btn-preview-form').click(function(){
         var $html           = $($('#calx-form-container').html());
         var $removedClass   = [
