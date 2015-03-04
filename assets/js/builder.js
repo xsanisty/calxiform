@@ -29,7 +29,7 @@ jQuery(document).ready(function($){
                     }
 
                     if($itemTag == 'label'){
-                        $colItem.css('paddingBottom', '7px');
+                        $colItem.css('paddingBottom', '6px');
                         $colItem.css('paddingTop', '6px');
                     }
 
@@ -46,7 +46,7 @@ jQuery(document).ready(function($){
                             $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
                             if($itemTag == 'label'){
                                 $el.css('paddingTop', '6px');
-                                $el.css('paddingBottom', '7px');
+                                $el.css('paddingBottom', '6px');
                             }
                         }
                     });
@@ -74,7 +74,7 @@ jQuery(document).ready(function($){
                 }
             });
 
-            $item.html('').addClass('form-group-container');
+            $item.html('').addClass('form-group-container').removeAttr('style');
             $container.append($item);
 
 
@@ -247,12 +247,17 @@ jQuery(document).ready(function($){
         }
 
 
-        $('#calx-form-preview-modal').find('.modal-body').html($html);
-        $('#calx-form-preview-modal').modal('show');
+        $('#form-preview').html($html);
     });
 
     $('.calx-sidebar-item').draggable({
         helper : 'clone',
         revert : 'invalid'
     });
+
+    $('html').keyup(function(e){
+        if(e.keyCode == 46){
+            $('#btn-remove-element').click();
+        }
+    })
 });

@@ -13,10 +13,6 @@
     clear:both;
 }
 
-.calx-form-container{
-    background: #fff !important
-}
-
 .calx-form-container .type-row{
     background: #efd !important;
 }
@@ -44,10 +40,10 @@
 .calx-sidebar-title{
     background: #eee;
     padding:5px;
-    border-bottom:solid 1px #aaa;
+    border-bottom:solid 1px #ddd;
     font-weight:bold;
     text-align:center;
-    height: 37px;
+    height: 40px;
 }
 
 .calx-sidebar-content{
@@ -96,7 +92,6 @@
     margin: 5px 0;
     padding: 2px;
     min-height: 30px;
-    background: #efefef;
 }
 
 /*.calx-form-container .row-fluid div{
@@ -112,8 +107,8 @@
 }
 
 .calx-form-container .checkbox, .calx-form-container .radio{
-    margin-bottom: 4px;
-    margin-top: 4px;
+    margin-bottom: 3px;
+    margin-top: 3px;
 }
 .calx-form-container .checkbox,
 .calx-form-container .radio,
@@ -146,4 +141,12 @@
 
 .control-label{
     padding-top:6px;
+}
+
+.tab-pane{
+    background: #fff !important;
+}
+
+.tab-pane > div{
+    padding:5px;
 }

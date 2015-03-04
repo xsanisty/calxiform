@@ -1,104 +1,160 @@
-<div id="calx-builder" class="tab-pane row-fluid calx-container">
+<div id="calx-builder" class="row-fluid calx-container">
     <div class="col-lg-9">
         <div class="calx-box">
-            <div class="calx-sidebar-title">
-                Form Container
+            <div role="tabpanel">
 
-                <a href="<?php echo $calxUrl ?>" class="btn btn-danger pull-right" style="margin-right: 5px">Cancel</a>
-                <button id="btn-remove-element" class="btn btn-warning pull-right" style="margin-right: 5px">Remove Selected</button>
-                <button id="btn-preview-form" class="btn btn-primary pull-right" style="margin-right: 5px">Preview</button>
-                <button id="btn-save-form" class="btn btn-success pull-right" style="margin-right: 5px">Save</button>
-                <div class="clear"></div>
-            </div>
-            <form id="calx-form-container" action="" class="calx-sidebar-content calx-form-container form-hirozontal" role="form">
-                <div class="calx-formgroup-container" style="min-height:30px;padding: 3px">
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active">
+                        <a href="#form-designer" aria-controls="form-designer" role="tab" data-toggle="tab">Designer</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#javascript-editor" aria-controls="javascript-editor" role="tab" data-toggle="tab">Javascript</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#form-setting" aria-controls="form-setting" role="tab" data-toggle="tab">Setting</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#form-preview" aria-controls="form-preview" role="tab" data-toggle="tab"  id="btn-preview-form">Preview</a>
+                    </li>
+                </ul>
 
+
+                <!-- Tab panes -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="form-designer">
+                        <form id="calx-form-container" action="" class="calx-form-container form-hirozontal" role="form">
+                            <div class="calx-formgroup-container" style="min-height:30px;padding: 3px">
+
+                            </div>
+                        </form>
+
+                        <div class="calx-sidebar-title">
+                            <button id="btn-remove-element" class="btn btn-warning pull-right" style="margin-right: 5px">Remove Selected</button>
+                            <a href="<?php echo $calxUrl ?>" class="btn btn-danger pull-right" style="margin-right: 5px">Cancel</a>
+                            <button id="btn-save-form" class="btn btn-success pull-right" style="margin-right: 5px">Save</button>
+                            <div class="clear"></div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="javascript-editor">
+                        <div>javascript editor</div>
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="form-setting">
+                        <div>form setting</div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="form-preview">
+                        preview
+                    </div>
                 </div>
-            </form>
+
+            </div>
         </div>
     </div>
     <div class="col-lg-3">
         <!-- available elements -->
         <div class="calx-box">
-            <div class="calx-sidebar-title">
-                Form Element
-            </div>
-            <div id="calx-item-container" class="calx-sidebar-content" style="max-height:250px; overflow-y:auto">
 
-                <div class="calx-box calx-sidebar-item form-container">
-                    <div class="form-group form-item type-formgroup">Form Group</div>
-                </div>
-                <div class="calx-box calx-sidebar-item div-container">
-                    Row Div
-                    <div class="row-fluid form-item type-row"  style="border:dashed 1px #333; height: 26px">
+            <div role="tabpanel">
 
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item div-column form-element">
-                    Column Div
-                    <div class="row-item form-item" style="border:dashed 1px #333; height: 26px">
-                        div.col-lg-*
-                    </div>
-                </div>
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active">
+                        <a href="#container-element" aria-controls="container-element" role="tab" data-toggle="tab">Form Container</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#form-element" aria-controls="form-element" role="tab" data-toggle="tab">Form Element</a>
+                    </li>
+                </ul>
 
-                <div class="calx-box calx-sidebar-item form-hidden-element">
-                    Hidden Input
-                    <div class="form-group form-item form-group-hidden type-hiddenfield">
-                        <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333" data-type="hidden"/>
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    <label class="control-label form-item">Form Label</label>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    Text Input
-                    <div class="form-item">
-                        <input type="text" class="form-control" value="text input">
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    Password Input
-                    <div class="form-item">
-                        <input type="password" class="form-control" value="password">
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    Text Area
+                <!-- Tab panes -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="container-element">
+                        <div style="height: 250px; overflow-y: auto">
+                            <div class="calx-box calx-sidebar-item form-container" >
+                                Form Group Container
+                                <div class="form-group form-item type-formgroup" style="border:dashed 1px #333; height: 26px"></div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item div-container">
+                                Row Div Container
+                                <div class="row-fluid form-item type-row"  style="border:dashed 1px #333; height: 26px">
 
-                    <div class="form-item">
-                        <textarea class="form-control" value="text area"></textarea>
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item div-column form-element">
+                                Column Div Container
+                                <div class="row-item form-item" style="border:dashed 1px #333; height: 26px">
+                                </div>
+                            </div>
+
+                            <div class="calx-box calx-sidebar-item form-hidden-element">
+                                Hidden Input
+                                <div class="form-group form-item form-group-hidden type-hiddenfield">
+                                    <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333" data-type="hidden"/>
+                                </div>
+                            </div>
+
+                        </div>
                     </div>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    Select Input
-                    <div class="form-item">
-                        <select name="" id="" class="form-control" style="height:26px;padding: 6px 12px;"></select>
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    Button Input
-                    <div class="form-item">
-                        <button name="" id="" class="btn btn-primary btn-md btn-block" >Button</button>
-                    </div>
-                </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    <div class="form-item">
-                        <div class="checkbox">
-                            <label>
-                              <input type="checkbox"> Checkbox Input
-                            </label>
+
+                    <div role="tabpanel" class="tab-pane" id="form-element">
+                        <div style="height: 250px; overflow-y: auto">
+                            <div class="calx-box calx-sidebar-item form-element">
+                                <label class="control-label form-item">Form Label</label>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Text Input
+                                <div class="form-item">
+                                    <input type="text" class="form-control" value="text input">
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Password Input
+                                <div class="form-item">
+                                    <input type="password" class="form-control" value="password">
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Text Area
+
+                                <div class="form-item">
+                                    <textarea class="form-control" value="text area"></textarea>
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Select Input
+                                <div class="form-item">
+                                    <select name="" id="" class="form-control" style="height:26px;padding: 6px 12px;"></select>
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Button Input
+                                <div class="form-item">
+                                    <button name="" id="" class="btn btn-primary btn-md btn-block" >Button</button>
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                <div class="form-item">
+                                    <div class="checkbox">
+                                        <label>
+                                          <input type="checkbox"> Checkbox Input
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                <div class="form-item">
+                                    <div class="radio">
+                                        <label>
+                                          <input type="radio"> Radio Button
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="calx-box calx-sidebar-item form-element">
-                    <div class="form-item">
-                        <div class="radio">
-                            <label>
-                              <input type="radio"> Radio Button
-                            </label>
-                        </div>
-                    </div>
-                </div>
+
             </div>
         </div>
 
