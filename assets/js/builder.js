@@ -29,8 +29,10 @@ jQuery(document).ready(function($){
                     }
 
                     if($itemTag == 'label'){
-                        $colItem.css('paddingBottom', '6px');
-                        $colItem.css('paddingTop', '6px');
+                        $colItem.css({
+                            'paddingTop' : '6px',
+                            'paddingBottom' : '6px'
+                        });
                     }
 
                     $colItem.resizable({
@@ -45,8 +47,10 @@ jQuery(document).ready(function($){
 
                             $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
                             if($itemTag == 'label'){
-                                $el.css('paddingTop', '6px');
-                                $el.css('paddingBottom', '6px');
+                                $el.css({
+                                    'paddingTop' : '6px',
+                                    'paddingBottom' : '6px'
+                                });
                             }
                         }
                     });
@@ -242,13 +246,29 @@ jQuery(document).ready(function($){
         $html.find('.ui-resizable-e').remove();
         $html.find('[style]').removeAttr('style');
 
+        $html.find('[data-type="hidden"]').each(function(){
+            var $input  = $(this);
+            var $parent = $input.parent();
+
+            $input.attr('type', 'hidden').removeAttr('data-type');
+            $parent.after($input);
+            $parent.remove();
+        });
+
         for(var a in $removedClass){
             $html.find('.'+$removedClass[a]).removeClass($removedClass[a]);
         }
 
+        $html.css({
+            'paddingTop' : '20px',
+            'paddingBottom' : '10px'
+        });
 
         $('#form-preview').html($html);
+        $('#form-preview').calx('refresh');
     });
+
+    $('#form-preview').calx();
 
     $('.calx-sidebar-item').draggable({
         helper : 'clone',
