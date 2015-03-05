@@ -164,17 +164,22 @@ jQuery(document).ready(function($){
     /** handle click event on the form element */
     $('#calx-form-container .calx-formgroup-container').on('click', '.form-item, .row-item', function(e){
         e.preventDefault();
-        var $elem = $(this);
-        var $tag = $elem.prop('tagName').toLowerCase();
+        var $elem       = $(this);
+        var $tag        = $elem.prop('tagName').toLowerCase();
+        var $elemType   = $elem.attr('data-type');
 
         $selectedElement = $elem;
 
         $('#calx-form-container .calx-highlight').removeClass("calx-highlight");
 
         $elem.addClass("calx-highlight").removeClass("calx-item-hovered");
-        $('#element-properties').removeClass('hidden');
 
-        console.log($elem);
+        if($elemType){
+            $('#element-properties').removeClass('hidden');
+            switch($elemType){
+
+            }
+        }
 
         return false;
 

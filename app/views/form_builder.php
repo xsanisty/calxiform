@@ -81,15 +81,15 @@
 
                                 </div>
                             </div>
-                            <div class="calx-box calx-sidebar-item div-column form-element">
+                            <div class="calx-box calx-sidebar-item div-column">
                                 Column Div Container
-                                <div class="row-item form-item" style="border:dashed 1px #333; height: 26px">
+                                <div class="row-item" style="border:dashed 1px #333; height: 26px" data-type="column">
                                 </div>
                             </div>
 
                             <div class="calx-box calx-sidebar-item form-hidden-element">
                                 Hidden Input
-                                <div class="form-group form-item form-group-hidden type-hiddenfield">
+                                <div class="form-group form-item form-group-hidden type-hiddenfield" data-type="hidden">
                                     <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333" data-type="hidden"/>
                                 </div>
                             </div>
@@ -100,41 +100,41 @@
                     <div role="tabpanel" class="tab-pane" id="form-element">
                         <div style="height: 250px; overflow-y: auto">
                             <div class="calx-box calx-sidebar-item form-element">
-                                <label class="control-label form-item">Form Label</label>
+                                <label class="control-label form-item" data-type="label">Form Label</label>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
                                 Text Input
-                                <div class="form-item">
+                                <div class="form-item" data-type="input">
                                     <input type="text" class="form-control" value="text input">
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
                                 Password Input
-                                <div class="form-item">
+                                <div class="form-item" data-type="input">
                                     <input type="password" class="form-control" value="password">
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
                                 Text Area
 
-                                <div class="form-item">
+                                <div class="form-item" data-type="input">
                                     <textarea class="form-control" value="text area"></textarea>
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
                                 Select Input
-                                <div class="form-item">
+                                <div class="form-item" data-type="select">
                                     <select name="" id="" class="form-control" style="height:26px;padding: 6px 12px;"></select>
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
                                 Button Input
-                                <div class="form-item">
+                                <div class="form-item" data-type="button">
                                     <button name="" id="" class="btn btn-primary btn-md btn-block" >Button</button>
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
-                                <div class="form-item">
+                                <div class="form-item" data-type="checkbox">
                                     <div class="checkbox">
                                         <label>
                                           <input type="checkbox"> Checkbox Input
@@ -143,7 +143,7 @@
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
-                                <div class="form-item">
+                                <div class="form-item" data-type="checkbox">
                                     <div class="radio">
                                         <label>
                                           <input type="radio"> Radio Button
@@ -218,8 +218,8 @@
                         </tr>
                         <tr>
                             <td colspan="2" class="calx-center">
-                                <button class="btn btn-primary">Save</button>
-                                <button class="btn btn-danger">Remove</button>
+                                <button class="btn btn-primary">Apply</button>
+                                <button class="btn btn-danger">Cancel</button>
                             </td>
                         </tr>
                     </tbody>
