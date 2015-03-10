@@ -1,5 +1,20 @@
 jQuery(document).ready(function($){
     var $selectedElement = null;
+    var $properties = {};
+    var $propertyField = {
+        addr    : $('#cell-property-addr'),
+        id      : $('#cell-property-id'),
+        name    : $('#cell-property-name'),
+        label   : $('#cell-property-label'),
+        grid    : $('#cell-property-grid'),
+        offset  : $('#cell-property-offset'),
+        formula : $('#cell-property-formula'),
+        format  : $('#cell-property-format'),
+        value   : $('#cell-property-value'),
+        class   : $('#cell-property-class'),
+        uncheckedValue  : $('#cell-property-unchecked-value')
+    };
+
     function formDropHandler(event, elem){
 
         /** grab and cache the element  */
@@ -22,7 +37,7 @@ jQuery(document).ready(function($){
 
                     var $itemTag = $colItem.prop('tagName').toLowerCase();
 
-                    $colItem.addClass("col-lg-4"); //.removeClass('form-item');
+                    $colItem.addClass("col-lg-4").find('input, select').attr('value', ''); //.removeClass('form-item');
 
                     if($colItem.hasClass('row-item')){
                         $colItem.attr('style', 'min-height: 32px').html('');
@@ -161,8 +176,33 @@ jQuery(document).ready(function($){
         $(this).find('.calx-highlight').removeClass('calx-highlight');
     });
 
+    $('#cell-property-apply').click(function(){
+        $properties.cell.attr('data-cell', $propertyField.addr.val());
+        $properties.cell.attr('id', $propertyField.id.val());
+        $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass($propertyField.grid.val());
+        $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-offset\S+/g, '');}).addClass($propertyField.offset.val());
+        $properties.cell.attr('data-formula', $propertyField.formula.val());
+        $properties.cell.attr('data-format', $propertyField.format.val());
+        $properties.cell.attr('name', $propertyField.name.val());
+
+        if($properties.type == 'label'){
+            $properties.container.contents().first().replaceWith($propertyField.label.val());
+        }else if($properties.type == 'checkbox'){
+            $properties.cell.parent().contents().last().replaceWith($propertyField.label.val());
+            $properties.cell.attr('data-unchecked-value', $propertyField.uncheckedValue.val());
+        }else{
+            $properties.cell.attr('value', $propertyField.value.val());
+        }
+    });
+
+    $('#cell-property-cancel').click(function(){
+        $selectedElement = null;
+        $('#calx-form-container .calx-highlight').removeClass('calx-highlight');
+        $('#element-properties').addClass('hidden');
+    });
+
     /** handle click event on the form element */
-    $('#calx-form-container .calx-formgroup-container').on('click', '.form-item, .row-item', function(e){
+    $('#calx-form-container .calx-formgroup-container').on('click', '.form-item, .row-item, .table-cell-item', function(e){
         e.preventDefault();
         var $elem       = $(this);
         var $tag        = $elem.prop('tagName').toLowerCase();
@@ -176,9 +216,49 @@ jQuery(document).ready(function($){
 
         if($elemType){
             $('#element-properties').removeClass('hidden');
-            switch($elemType){
 
+            $properties.type        = $elemType;
+            $properties.cell        = $elem.find('input');
+            $properties.container   = $elem;
+
+            switch($elemType){
+                case "input":
+                case "hidden":
+                case "select":
+                case "checkbox":
+                case "button":
+                    break;
+
+                case "label":
+                    $properties.cell        = $elem;
+                    $('#element-properties').find('.input-item, .checkbox-item').addClass('hidden');
+                    $('#element-properties').find('.label-item').removeClass('hidden');
+                    break;
+
+                case "column":
+                    if($elem.children().not('.ui-resizable-handle').length > 0){
+                        $('#element-properties').addClass('hidden');
+                    }else{
+                        $properties.cell        = $elem;
+                    }
+                    break;
             }
+
+            var $column = $properties.container.attr('class').match(/\bcol-lg-\S+/g);
+            var $offset = $properties.container.attr('class').match(/\bcol-lg-offset-\S+/g)
+
+            $propertyField.addr.val($properties.cell.attr('data-cell'));
+            $propertyField.id.val($properties.cell.attr('id'));
+            $propertyField.name.val($properties.cell.attr('name'));
+            $propertyField.grid.val(($column) ? $column[0] : '');
+            $propertyField.offset.val(($offset) ? $offset[0] : '');
+            $propertyField.formula.val($properties.cell.attr('data-formula'));
+            $propertyField.format.val($properties.cell.attr('data-format'));
+            $propertyField.uncheckedValue.val($properties.cell.attr('data-unchecked-value'));
+            $propertyField.value.val($elemType == 'label' ? $properties.cell.text() : $properties.cell.val());
+
+        }else{
+            $('#element-properties').addClass('hidden');
         }
 
         return false;
@@ -258,8 +338,11 @@ jQuery(document).ready(function($){
             'paddingBottom' : '10px'
         });
 
+        $html.find('[data-type]').removeAttr('data-type');
+
+
         $('#form-preview').html($html);
-        $('#form-preview').calx('refresh');
+        $('#form-preview').calx('destroy').calx();
     });
 
     $('#form-preview').calx();

@@ -60,10 +60,13 @@
                 <!-- Nav tabs -->
                 <ul class="nav nav-tabs" role="tablist">
                     <li role="presentation" class="active">
-                        <a href="#container-element" aria-controls="container-element" role="tab" data-toggle="tab">Form Container</a>
+                        <a href="#container-element" aria-controls="container-element" role="tab" data-toggle="tab">Container</a>
                     </li>
                     <li role="presentation">
-                        <a href="#form-element" aria-controls="form-element" role="tab" data-toggle="tab">Form Element</a>
+                        <a href="#form-element" aria-controls="form-element" role="tab" data-toggle="tab">Form</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#table-element" aria-controls="table-element" role="tab" data-toggle="tab">Table</a>
                     </li>
                 </ul>
 
@@ -153,6 +156,35 @@
                             </div>
                         </div>
                     </div>
+
+                    <div role="tabpanel" class="tab-pane" id="table-element">
+                        <div style="height: 250px; overflow-y: auto">
+                            <div class="calx-box calx-sidebar-item table-element">
+                                Table
+                                <table class="table-item" data-type="label"></table>
+                            </div>
+                            <div class="calx-box calx-sidebar-item table-element">
+                                Table Header
+                                <table class="table-item" data-type="label"></table>
+                            </div>
+                            <div class="calx-box calx-sidebar-item table-element">
+                                Table Body
+                                <table class="table-item" data-type="label"></table>
+                            </div>
+                            <div class="calx-box calx-sidebar-item table-element">
+                                Table Footer
+                                <table class="table-item" data-type="label"></table>
+                            </div>
+                            <div class="calx-box calx-sidebar-item table-element">
+                                Table Row
+                                <table class="table-item" data-type="label"></table>
+                            </div>
+                            <div class="calx-box calx-sidebar-item table-element">
+                                Table Cell
+                                <table class="table-item" data-type="label"></table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -160,70 +192,103 @@
 
         <!-- element properties -->
         <div class="calx-box calx-container hidden" id="element-properties">
-            <div class="calx-sidebar-title">
-                Element Properties
-            </div>
-            <div class="calx-sidebar-content" style="max-height:200px; overflow-y:auto">
-                <table class="table table-condensed">
-                    <thead>
-                        <tr>
-                            <td class="calx-center"><strong>Property</strong></td>
-                            <td class="calx-center"><strong>Value</strong></td>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Cell ID</td>
-                            <td><input type="text" value="" class="property-field"/></td>
-                        </tr>
-                        <tr>
-                            <td>Class</td>
-                            <td><input type="text" value="" class="property-field"/></td>
-                        </tr>
-                        <tr>
-                            <td>Grid</td>
-                            <td>
-                                <select name="class_grid" id="class_grid" class="property-field">
-                                    <?php for ($i=1; $i<=12;$i++ ):?>
-                                    <option value="col-lg-<?php echo $i ?>">col-lg-<?php echo $i ?></option>
-                                    <?php endfor ?>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Offset</td>
-                            <td>
-                                <select name="class_grid" id="class_grid" class="property-field">
-                                    <?php for ($i=1; $i<=12;$i++ ):?>
-                                    <option value="col-offset-lg-<?php echo $i ?>">col-offset-lg-<?php echo $i ?></option>
-                                    <?php endfor ?>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Formula</td>
-                            <td><input type="text" value="" class="property-field"/></td>
-                        </tr>
-                        <tr>
-                            <td>Format</td>
-                            <td><input type="text" value="" class="property-field"/></td>
-                        </tr>
-                        <tr>
-                            <td>Value</td>
-                            <td><input type="text" value="" class="property-field"/></td>
-                        </tr>
-                        <tr>
-                            <td>Label</td>
-                            <td><input type="text" value="" class="property-field"/></td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" class="calx-center">
-                                <button class="btn btn-primary">Apply</button>
-                                <button class="btn btn-danger">Cancel</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div role="tabpanel">
+
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active">
+                        <a href="#cell-property" aria-controls="cell-property" role="tab" data-toggle="tab">Properties</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#cell-options" aria-controls="cell-options" role="tab" data-toggle="tab">Options</a>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="cell-property">
+                        <div class="calx-sidebar-content" style="max-height:200px; overflow-y:auto">
+                            <table class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <td class="calx-center"><strong>Property</strong></td>
+                                        <td class="calx-center"><strong>Value</strong></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Class</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-class"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cell Addr</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-addr"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Formula</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-formula"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Format</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-format" /></td>
+                                    </tr>
+                                    <tr class="input-item">
+                                        <td>Name</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-name" /></td>
+                                    </tr>
+                                    <tr class="input-item">
+                                        <td>Value</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-value" /></td>
+                                    </tr>
+                                    <tr class="checkbox-item">
+                                        <td>Unchecked Value</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-unchecked-value" /></td>
+                                    </tr>
+                                    <tr class="checkbox-item label-item">
+                                        <td>Label</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-label" /></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cell ID</td>
+                                        <td><input type="text"  class="property-field" id="cell-property-id" /></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Grid</td>
+                                        <td>
+                                            <select name="class_grid" id="cell-property-grid" class="property-field">
+                                                <?php for ($i=1; $i<=12;$i++ ):?>
+                                                <option value="col-lg-<?php echo $i ?>">col-lg-<?php echo $i ?></option>
+                                                <?php endfor ?>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Offset</td>
+                                        <td>
+                                            <select name="class_grid" id="cell-property-offset" class="property-field">
+                                                <option >None</option>
+                                                <?php for ($i=1; $i<=12;$i++ ):?>
+                                                <option value="col-lg-offset-<?php echo $i ?>">col-lg-offset-<?php echo $i ?></option>
+                                                <?php endfor ?>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="cell-options">
+                        <div class="calx-sidebar-content" style="max-height:200px; overflow-y:auto">
+                            test
+                        </test>
+                    </div>
+                </div>
+
+                <div class="calx-sidebar-title text-center">
+                    <button id="cell-property-cancel" class="btn btn-danger">Cancel</button>
+                    <button id="cell-property-apply"  class="btn btn-primary" style="margin-right:5px">Apply</button>
+                    <div class="clear"></div>
+                </div>
+
             </div>
         </div>
     </div>

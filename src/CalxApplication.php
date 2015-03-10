@@ -58,7 +58,7 @@ class CalxApplication extends Xsanisty\Application{
     }
 
     protected function registerScript(){
-        $this['asset']->register('calx-jquery-calx', 'js/jquery-calx-1.1.9.min.js');
+        $this['asset']->register('calx-jquery-calx', 'js/jquery-calx-2.0.6.min.js');
         $this['asset']->register('calx-bootstrap', 'js/bootstrap.min.js');
         $this['asset']->register('calx-jquery-ui', 'js/jquery-ui-1.10.3.custom.min.js');
         $this['asset']->register('calx-builder', 'js/builder.js');
