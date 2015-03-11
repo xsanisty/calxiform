@@ -179,6 +179,7 @@ jQuery(document).ready(function($){
     /** apply the property field into the selected cell */
     $('#cell-property-apply').click(function(){
         if($propertyField.addr.val()){
+            console.log('setting cell address ');
             $properties.cell.attr('data-cell', $propertyField.addr.val());
         }else{
             $properties.cell.removeAttr('data-cell');
@@ -190,7 +191,8 @@ jQuery(document).ready(function($){
             $properties.cell.removeAttr('data-format');
         }
 
-        if($propertyField.addr.val()){
+        if($propertyField.formula.val()){
+            console.log('setting formula');
             $properties.cell.attr('data-formula', $propertyField.formula.val());
         }else{
             $properties.cell.removeAttr('data-formula');
@@ -206,6 +208,18 @@ jQuery(document).ready(function($){
         $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-offset\S+/g, '');}).addClass($propertyField.offset.val());
         $properties.cell.attr('name', $propertyField.name.val());
 
+        if($properties.type == 'select'){
+            var $optionList = '';
+            $('#options-list').find('tr').each(function(){
+                var $optionValue = $(this).find('input:first').val();
+                var $optionLabel = $(this).find('input:last').val();
+
+                $optionList += '<option value="'+$optionValue+'">'+$optionLabel+'</option>';
+            });
+
+            $properties.cell.html($optionList);
+        }
+
         if($properties.type == 'label'){
             $properties.container.contents().first().replaceWith($propertyField.label.val());
         }else if($properties.type == 'checkbox'){
@@ -216,6 +230,7 @@ jQuery(document).ready(function($){
             }else{
                 $textNode.after($propertyField.label.val());
             }
+            $properties.cell.attr('value', $propertyField.value.val());
             $properties.cell.attr('data-unchecked-value', $propertyField.uncheckedValue.val());
         }else{
             $properties.cell.attr('value', $propertyField.value.val());
@@ -247,22 +262,42 @@ jQuery(document).ready(function($){
             $('a[href="#cell-property"]').click();
 
             $properties.type        = $elemType;
-            $properties.cell        = $elem.find('input');
+            $properties.cell        = $elem.find('input, select, textarea');
             $properties.container   = $elem;
 
             switch($elemType){
                 case "input":
-                case "checkbox":
+
                 case "hidden":
                 case "button":
                     break;
 
+                case "checkbox":
+                    $propertyField.label.val($properties.cell.parent().text().trim());
+                    $propertyField.uncheckedValue.val($properties.cell.attr('data-unchecked-value'));
+
+                    break;
+
                 case "select":
                     $('#element-properties').find('.select-property').removeClass('hidden');
+
+                    var $selectOptions = '';
+                    $properties.cell.find('option').each(function(){
+                        var $option =  $(this);
+                        $selectOptions +=  '<tr>'+
+                            '<td><input type="text" value="'+$option.attr('value')+'"></td>'+
+                            '<td><input type="text" value="'+$option.text().trim()+'"></td>'+
+                            '<td><button class="btn btn-xs btn-danger btn-remove-option">x</button></td>'+
+                        '</tr>';
+                    });
+
+                    $('#options-list').html($selectOptions);
                     break;
 
                 case "label":
                     $properties.cell        = $elem;
+                    $propertyField.label.val($properties.cell.text());
+
                     break;
 
                 case "column":
@@ -284,7 +319,6 @@ jQuery(document).ready(function($){
             $propertyField.offset.val(($offset) ? $offset[0] : '');
             $propertyField.formula.val($properties.cell.attr('data-formula'));
             $propertyField.format.val($properties.cell.attr('data-format'));
-            $propertyField.uncheckedValue.val($properties.cell.attr('data-unchecked-value'));
             $propertyField.value.val($elemType == 'label' ? $properties.cell.text() : $properties.cell.val());
 
         }else{
