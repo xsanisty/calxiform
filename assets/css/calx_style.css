@@ -98,6 +98,15 @@
     padding:5px;
 }*/
 
+.form-preview .checkbox, .form-preview .radio{
+    margin-top: 5px;
+    margin-bottom : 5px;
+}
+
+#options-list input{
+    width:100%;
+}
+
 .calx-form-container label{
     margin-bottom:0;
 }

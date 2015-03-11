@@ -176,19 +176,46 @@ jQuery(document).ready(function($){
         $(this).find('.calx-highlight').removeClass('calx-highlight');
     });
 
+    /** apply the property field into the selected cell */
     $('#cell-property-apply').click(function(){
-        $properties.cell.attr('data-cell', $propertyField.addr.val());
-        $properties.cell.attr('id', $propertyField.id.val());
+        if($propertyField.addr.val()){
+            $properties.cell.attr('data-cell', $propertyField.addr.val());
+        }else{
+            $properties.cell.removeAttr('data-cell');
+        }
+
+        if($propertyField.addr.val()){
+            $properties.cell.attr('data-format', $propertyField.format.val());
+        }else{
+            $properties.cell.removeAttr('data-format');
+        }
+
+        if($propertyField.addr.val()){
+            $properties.cell.attr('data-formula', $propertyField.formula.val());
+        }else{
+            $properties.cell.removeAttr('data-formula');
+        }
+
+        if($propertyField.id.val()){
+            $properties.cell.attr('id', $propertyField.id.val());
+        }else{
+            $properties.cell.removeAttr('id');
+        }
+
         $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass($propertyField.grid.val());
         $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-offset\S+/g, '');}).addClass($propertyField.offset.val());
-        $properties.cell.attr('data-formula', $propertyField.formula.val());
-        $properties.cell.attr('data-format', $propertyField.format.val());
         $properties.cell.attr('name', $propertyField.name.val());
 
         if($properties.type == 'label'){
             $properties.container.contents().first().replaceWith($propertyField.label.val());
         }else if($properties.type == 'checkbox'){
-            $properties.cell.parent().contents().last().replaceWith($propertyField.label.val());
+            var $textNode = $properties.cell.parent().contents().last();
+
+            if($textNode[0].nodeType == 3){
+                $textNode.replaceWith($propertyField.label.val());
+            }else{
+                $textNode.after($propertyField.label.val());
+            }
             $properties.cell.attr('data-unchecked-value', $propertyField.uncheckedValue.val());
         }else{
             $properties.cell.attr('value', $propertyField.value.val());
@@ -215,7 +242,9 @@ jQuery(document).ready(function($){
         $elem.addClass("calx-highlight").removeClass("calx-item-hovered");
 
         if($elemType){
-            $('#element-properties').removeClass('hidden');
+            $('#cell-property-list tr, .select-property').addClass('hidden');
+            $('#element-properties, #cell-property-list .common-property, #cell-property-list .'+$elemType+'-property').removeClass('hidden');
+            $('a[href="#cell-property"]').click();
 
             $properties.type        = $elemType;
             $properties.cell        = $elem.find('input');
@@ -223,16 +252,17 @@ jQuery(document).ready(function($){
 
             switch($elemType){
                 case "input":
-                case "hidden":
-                case "select":
                 case "checkbox":
+                case "hidden":
                 case "button":
+                    break;
+
+                case "select":
+                    $('#element-properties').find('.select-property').removeClass('hidden');
                     break;
 
                 case "label":
                     $properties.cell        = $elem;
-                    $('#element-properties').find('.input-item, .checkbox-item').addClass('hidden');
-                    $('#element-properties').find('.label-item').removeClass('hidden');
                     break;
 
                 case "column":
@@ -286,6 +316,17 @@ jQuery(document).ready(function($){
         }else{
             $elem.parent().removeClass("calx-item-hovered");
         }
+    });
+
+    /** add option row */
+    $('#add-option').click(function(){
+        $('#options-list').append(
+            '<tr>'+
+                '<td><input type="text"></td>'+
+                '<td><input type="text"></td>'+
+                '<td><button class="btn btn-xs btn-danger btn-remove-option">x</button></td>'+
+            '</tr>'
+        );
     });
 
     /** button remove element */

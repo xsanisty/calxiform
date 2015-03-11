@@ -43,7 +43,7 @@
                     <div role="tabpanel" class="tab-pane" id="form-setting">
                         <div>form setting</div>
                     </div>
-                    <div role="tabpanel" class="tab-pane" id="form-preview">
+                    <div role="tabpanel" class="tab-pane form-preview" id="form-preview">
                         preview
                     </div>
                 </div>
@@ -199,7 +199,7 @@
                     <li role="presentation" class="active">
                         <a href="#cell-property" aria-controls="cell-property" role="tab" data-toggle="tab">Properties</a>
                     </li>
-                    <li role="presentation">
+                    <li role="presentation" class="select-property">
                         <a href="#cell-options" aria-controls="cell-options" role="tab" data-toggle="tab">Options</a>
                     </li>
                 </ul>
@@ -207,51 +207,51 @@
                 <div class="tab-content">
                     <div role="tabpanel" class="tab-pane active" id="cell-property">
                         <div class="calx-sidebar-content" style="max-height:200px; overflow-y:auto">
-                            <table class="table table-condensed">
+                            <table class="table table-condensed table-striped">
                                 <thead>
                                     <tr>
                                         <td class="calx-center"><strong>Property</strong></td>
                                         <td class="calx-center"><strong>Value</strong></td>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
+                                <tbody id="cell-property-list">
+                                    <tr class="common-property">
                                         <td>Class</td>
                                         <td><input type="text"  class="property-field" id="cell-property-class"/></td>
                                     </tr>
-                                    <tr>
+                                    <tr class="common-property">
                                         <td>Cell Addr</td>
                                         <td><input type="text"  class="property-field" id="cell-property-addr"/></td>
                                     </tr>
-                                    <tr>
+                                    <tr class="common-property">
                                         <td>Formula</td>
                                         <td><input type="text"  class="property-field" id="cell-property-formula"/></td>
                                     </tr>
-                                    <tr>
+                                    <tr class="input-property label-property">
                                         <td>Format</td>
                                         <td><input type="text"  class="property-field" id="cell-property-format" /></td>
                                     </tr>
-                                    <tr class="input-item">
+                                    <tr class="input-property select-property">
                                         <td>Name</td>
                                         <td><input type="text"  class="property-field" id="cell-property-name" /></td>
                                     </tr>
-                                    <tr class="input-item">
+                                    <tr class="input-property checkbox-property">
                                         <td>Value</td>
                                         <td><input type="text"  class="property-field" id="cell-property-value" /></td>
                                     </tr>
-                                    <tr class="checkbox-item">
+                                    <tr class="checkbox-property">
                                         <td>Unchecked Value</td>
                                         <td><input type="text"  class="property-field" id="cell-property-unchecked-value" /></td>
                                     </tr>
-                                    <tr class="checkbox-item label-item">
+                                    <tr class="checkbox-property label-property">
                                         <td>Label</td>
                                         <td><input type="text"  class="property-field" id="cell-property-label" /></td>
                                     </tr>
-                                    <tr>
-                                        <td>Cell ID</td>
+                                    <tr class="common-property">
+                                        <td>ID</td>
                                         <td><input type="text"  class="property-field" id="cell-property-id" /></td>
                                     </tr>
-                                    <tr>
+                                    <tr class="common-property">
                                         <td>Grid</td>
                                         <td>
                                             <select name="class_grid" id="cell-property-grid" class="property-field">
@@ -261,7 +261,7 @@
                                             </select>
                                         </td>
                                     </tr>
-                                    <tr>
+                                    <tr class="common-property">
                                         <td>Offset</td>
                                         <td>
                                             <select name="class_grid" id="cell-property-offset" class="property-field">
@@ -276,9 +276,26 @@
                             </table>
                         </div>
                     </div>
-                    <div role="tabpanel" class="tab-pane" id="cell-options">
-                        <div class="calx-sidebar-content" style="max-height:200px; overflow-y:auto">
-                            test
+
+                    <div role="tabpanel" class="tab-pane select-property" id="cell-options">
+                        <div class="calx-sidebar-content" style="height:200px; overflow-y:auto">
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <td><strong>Value</strong></td>
+                                        <td colspan="2"><strong>Label</strong></td>
+                                    </tr>
+                                </thead>
+                                <tbody id="options-list">
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-center">
+                                            <button class="btn btn-sm btn-primary" id="add-option">Add more</button>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
                         </test>
                     </div>
                 </div>
