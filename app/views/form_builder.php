@@ -223,7 +223,7 @@
                                         <td>Cell Addr</td>
                                         <td><input type="text"  class="property-field" id="cell-property-addr"/></td>
                                     </tr>
-                                    <tr class="input-property label-property hidden-property">
+                                    <tr class="input-property label-property hidden-property select-property">
                                         <td>Formula</td>
                                         <td><input type="text"  class="property-field" id="cell-property-formula"/></td>
                                     </tr>
