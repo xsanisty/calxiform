@@ -179,7 +179,6 @@ jQuery(document).ready(function($){
     /** apply the property field into the selected cell */
     $('#cell-property-apply').click(function(){
         if($propertyField.addr.val()){
-            console.log('setting cell address ');
             $properties.cell.attr('data-cell', $propertyField.addr.val());
         }else{
             $properties.cell.removeAttr('data-cell');
@@ -192,7 +191,6 @@ jQuery(document).ready(function($){
         }
 
         if($propertyField.formula.val()){
-            console.log('setting formula');
             $properties.cell.attr('data-formula', $propertyField.formula.val());
         }else{
             $properties.cell.removeAttr('data-formula');
@@ -222,7 +220,9 @@ jQuery(document).ready(function($){
 
         if($properties.type == 'label'){
             $properties.container.contents().first().replaceWith($propertyField.label.val());
-        }else if($properties.type == 'checkbox'){
+        }
+
+        if($properties.type == 'checkbox'){
             var $textNode = $properties.cell.parent().contents().last();
 
             if($textNode[0].nodeType == 3){
@@ -230,9 +230,10 @@ jQuery(document).ready(function($){
             }else{
                 $textNode.after($propertyField.label.val());
             }
-            $properties.cell.attr('value', $propertyField.value.val());
-            $properties.cell.attr('data-unchecked-value', $propertyField.uncheckedValue.val());
-        }else{
+            $properties.cell.attr('data-unchecked', $propertyField.uncheckedValue.val());
+        }
+
+        if(['checkbox', 'input', 'hidden'].indexOf($properties.type)){
             $properties.cell.attr('value', $propertyField.value.val());
         }
     });
@@ -267,14 +268,18 @@ jQuery(document).ready(function($){
 
             switch($elemType){
                 case "input":
+                    break;
 
                 case "hidden":
+
+                    break;
+
                 case "button":
                     break;
 
                 case "checkbox":
                     $propertyField.label.val($properties.cell.parent().text().trim());
-                    $propertyField.uncheckedValue.val($properties.cell.attr('data-unchecked-value'));
+                    $propertyField.uncheckedValue.val($properties.cell.attr('data-unchecked'));
 
                     break;
 
@@ -396,10 +401,11 @@ jQuery(document).ready(function($){
         $html.find('[style]').removeAttr('style');
 
         $html.find('[data-type="hidden"]').each(function(){
-            var $input  = $(this);
-            var $parent = $input.parent();
+            console.log(this);
+            var $parent = $(this);
+            var $input  = $parent.find('input');
 
-            $input.attr('type', 'hidden').removeAttr('data-type');
+            $input.attr('type', 'hidden');
             $parent.after($input);
             $parent.remove();
         });

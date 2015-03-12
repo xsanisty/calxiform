@@ -93,7 +93,7 @@
                             <div class="calx-box calx-sidebar-item form-hidden-element">
                                 Hidden Input
                                 <div class="form-group form-item form-group-hidden type-hiddenfield" data-type="hidden">
-                                    <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333" data-type="hidden"/>
+                                    <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333"/>
                                 </div>
                             </div>
 
@@ -215,15 +215,15 @@
                                     </tr>
                                 </thead>
                                 <tbody id="cell-property-list">
-                                    <tr class="common-property">
+                                    <!--<tr class="common-property">
                                         <td>Class</td>
                                         <td><input type="text"  class="property-field" id="cell-property-class"/></td>
-                                    </tr>
+                                    </tr>-->
                                     <tr class="common-property">
                                         <td>Cell Addr</td>
                                         <td><input type="text"  class="property-field" id="cell-property-addr"/></td>
                                     </tr>
-                                    <tr class="input-property label-property">
+                                    <tr class="input-property label-property hidden-property">
                                         <td>Formula</td>
                                         <td><input type="text"  class="property-field" id="cell-property-formula"/></td>
                                     </tr>
@@ -231,11 +231,11 @@
                                         <td>Format</td>
                                         <td><input type="text"  class="property-field" id="cell-property-format" /></td>
                                     </tr>
-                                    <tr class="input-property select-property">
+                                    <tr class="input-property select-property hidden-property">
                                         <td>Name</td>
                                         <td><input type="text"  class="property-field" id="cell-property-name" /></td>
                                     </tr>
-                                    <tr class="input-property checkbox-property">
+                                    <tr class="input-property checkbox-property hidden-property">
                                         <td>Value</td>
                                         <td><input type="text"  class="property-field" id="cell-property-value" /></td>
                                     </tr>
@@ -251,7 +251,7 @@
                                         <td>ID</td>
                                         <td><input type="text"  class="property-field" id="cell-property-id" /></td>
                                     </tr>
-                                    <tr class="common-property">
+                                    <tr class="label-property input-property checkbox-property select-property">
                                         <td>Grid</td>
                                         <td>
                                             <select name="class_grid" id="cell-property-grid" class="property-field">
@@ -261,7 +261,7 @@
                                             </select>
                                         </td>
                                     </tr>
-                                    <tr class="common-property">
+                                    <tr class="label-property input-property checkbox-property select-property">
                                         <td>Offset</td>
                                         <td>
                                             <select name="class_grid" id="cell-property-offset" class="property-field">
