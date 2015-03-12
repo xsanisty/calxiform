@@ -136,6 +136,10 @@ jQuery(document).ready(function($){
                         drop : formDropHandler
                     });
 
+                    $colItem.sortable({
+                        'connectWith' : '.row-item, .calx-formgroup-container'
+                    });
+
                     $rowContainer.children('.clear').remove();
                     $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
 
@@ -167,7 +171,9 @@ jQuery(document).ready(function($){
         accept : '.form-container, .form-hidden-element, .div-container',
         drop : formDropHandler
     })
-    .sortable();
+    .sortable({
+        'connectWith' : '.row-item'
+    });
 
     /** reset the selected element if clicked outside the form container */
     $('#calx-form-container').click(function(e){
@@ -233,7 +239,7 @@ jQuery(document).ready(function($){
             $properties.cell.attr('data-unchecked', $propertyField.uncheckedValue.val());
         }
 
-        if(['checkbox', 'input', 'hidden'].indexOf($properties.type)){
+        if(['checkbox', 'input', 'hidden'].indexOf($properties.type) > -1){
             $properties.cell.attr('value', $propertyField.value.val());
         }
     });
