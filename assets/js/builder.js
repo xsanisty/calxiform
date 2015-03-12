@@ -190,7 +190,7 @@ jQuery(document).ready(function($){
             $properties.cell.removeAttr('data-cell');
         }
 
-        if($propertyField.addr.val()){
+        if($propertyField.format.val()){
             $properties.cell.attr('data-format', $propertyField.format.val());
         }else{
             $properties.cell.removeAttr('data-format');
