@@ -31,11 +31,6 @@ class CalxApplication extends Xsanisty\Application{
             'title' => 'Show available form'
         ));
 
-        $this['menu']->createMenu('othermenu', 'CalxController:index', array(
-            'label' => 'Just another menu',
-            'title' => 'Other Menu'
-        ));
-
         $this['menu']->createSubMenu('calx-root', 'calx-builder', 'CalxController:builder', array(
             'label' => 'Create New Form',
             'title' => 'Create new calx calculation form'
@@ -58,6 +53,7 @@ class CalxApplication extends Xsanisty\Application{
     }
 
     protected function registerScript(){
+        $this['asset']->register('calx-numeral', 'js/numeral.min.js');
         $this['asset']->register('calx-jquery-calx', 'js/jquery-calx-2.0.6.min.js');
         $this['asset']->register('calx-bootstrap', 'js/bootstrap.min.js');
         $this['asset']->register('calx-jquery-ui', 'js/jquery-ui-1.10.3.custom.min.js');

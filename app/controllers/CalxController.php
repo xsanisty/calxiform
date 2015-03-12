@@ -19,6 +19,7 @@ class CalxController extends Controller{
     public function builder(){
         $this->checkPermissionFor('manage_options');
         $this->app['asset']->renderScript([
+            'calx-numeral',
             'calx-jquery-calx',
             'calx-jquery-ui',
             'calx-bootstrap',
