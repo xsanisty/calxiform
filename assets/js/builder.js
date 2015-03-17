@@ -1,5 +1,6 @@
 jQuery(document).ready(function($){
     var $selectedElement = null;
+    var $formContainer = $('#calx-form-container');
     var $properties = {};
     var $propertyField = {
         addr    : $('#cell-property-addr'),
@@ -12,8 +13,113 @@ jQuery(document).ready(function($){
         format  : $('#cell-property-format'),
         value   : $('#cell-property-value'),
         class   : $('#cell-property-class'),
+        buttonType      : $('#cell-property-button-type'),
         uncheckedValue  : $('#cell-property-unchecked-value')
     };
+
+    function formElementResizeHandler(){
+        var $el = $(this);
+        var $container = $el.parent();
+        var $grid = $container.width()/12;
+        var $itemTag = $el.prop('tagName');
+
+        var $gridClass = Math.round($el.width()/$grid);
+        $gridClass = ($gridClass > 12) ? 12 : $gridClass;
+
+        $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
+        if($itemTag == 'label'){
+            $el.css({
+                'paddingTop' : '6px',
+                'paddingBottom' : '6px'
+            });
+        }
+    }
+
+    function formElementDropHandler(event, item){
+        var $rowContainer = $(this);
+        var $colItem = $(item.helper).find('.form-item');
+
+        if($colItem.length == 0){
+            return false;
+        }
+
+        var $itemTag = $colItem.prop('tagName').toLowerCase();
+
+        $colItem.addClass("col-lg-4").find('input, select').attr('value', ''); //.removeClass('form-item');
+
+        if($colItem.hasClass('row-item')){
+            $colItem.attr('style', 'min-height: 32px').html('');
+        }
+
+        if($itemTag == 'label'){
+            $colItem.css({
+                'paddingTop' : '6px',
+                'paddingBottom' : '6px'
+            });
+        }
+
+        $colItem.resizable({
+            handles: " e",
+            stop: formElementResizeHandler
+        });
+
+        if($colItem.hasClass('row-item')){
+            $colItem.droppable({
+                hoverClass : 'hovered',
+                accept : '.form-container, .form-hidden-element', //, .div-container
+                greedy : true,
+                drop : formDropHandler
+            }).sortable();
+        }
+
+        $rowContainer.children('.clear').remove();
+        $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
+    }
+
+    function rowElementResizeHandler(){
+        var $el = $(this);
+        var $container = $el.parent();
+        var $grid = $container.width()/12;
+
+        var $gridClass = Math.round($el.width()/$grid);
+        $gridClass = ($gridClass > 12) ? 12 : $gridClass;
+
+        $el.attr("class", function(i,c){
+            return c.replace(/\bcol-lg-\S+/g, '');
+        })
+        .addClass("col-lg-"+$gridClass)
+        .attr('style', '');
+    }
+
+    function rowElementDropHandler(event, item){
+        var $rowContainer = $(this);
+        var $colItem = $(item.helper).find('.row-item');
+
+        if($colItem.length == 0){
+            return false;
+        }
+
+        $colItem.addClass("col-lg-4").attr('style', '').html('');
+        $colItem.resizable({
+            handles: " e",
+            stop: rowElementResizeHandler
+        });
+
+        $colItem.droppable({
+            hoverClass : 'hovered',
+            accept : '.form-container, .form-hidden-element', //, .div-container
+            greedy : true,
+            drop : formDropHandler
+        });
+
+        $colItem.sortable({
+            'connectWith' : '.row-item, .calx-formgroup-container'
+        });
+
+        $rowContainer.children('.clear').remove();
+        $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
+
+    }
 
     function formDropHandler(event, elem){
 
@@ -27,61 +133,7 @@ jQuery(document).ready(function($){
             $item.droppable({
                 hoverClass : 'hovered',
                 accept : '.form-element',
-                drop: function(event, item){
-                    var $rowContainer = $(this);
-                    var $colItem = $(item.helper).find('.form-item');
-
-                    if($colItem.length == 0){
-                        return false;
-                    }
-
-                    var $itemTag = $colItem.prop('tagName').toLowerCase();
-
-                    $colItem.addClass("col-lg-4").find('input, select').attr('value', ''); //.removeClass('form-item');
-
-                    if($colItem.hasClass('row-item')){
-                        $colItem.attr('style', 'min-height: 32px').html('');
-                    }
-
-                    if($itemTag == 'label'){
-                        $colItem.css({
-                            'paddingTop' : '6px',
-                            'paddingBottom' : '6px'
-                        });
-                    }
-
-                    $colItem.resizable({
-                        handles: " e",
-                        stop: function(){
-                            var $el = $(this);
-                            var $container = $el.parent();
-                            var $grid = $container.width()/12;
-
-                            var $gridClass = Math.round($el.width()/$grid);
-                            $gridClass = ($gridClass > 12) ? 12 : $gridClass;
-
-                            $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
-                            if($itemTag == 'label'){
-                                $el.css({
-                                    'paddingTop' : '6px',
-                                    'paddingBottom' : '6px'
-                                });
-                            }
-                        }
-                    });
-
-                    if($colItem.hasClass('row-item')){
-                        $colItem.droppable({
-                            hoverClass : 'hovered',
-                            accept : '.form-container, .form-hidden-element', //, .div-container
-                            greedy : true,
-                            drop : formDropHandler
-                        }).sortable();
-                    }
-
-                    $rowContainer.children('.clear').remove();
-                    $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
-                }
+                drop: formElementDropHandler
             }).sortable({
                 items : '.form-item',
                 cancel : '.clear',
@@ -102,48 +154,7 @@ jQuery(document).ready(function($){
             $item.droppable({
                 hoverClass : 'hovered',
                 accept : '.div-column',
-                drop: function(event, item){
-                    var $rowContainer = $(this);
-                    var $colItem = $(item.helper).find('.row-item');
-
-                    if($colItem.length == 0){
-                        return false;
-                    }
-
-                    $colItem.addClass("col-lg-4").attr('style', '').html('');
-                    $colItem.resizable({
-                        handles: " e",
-                        stop: function(){
-                            var $el = $(this);
-                            var $container = $el.parent();
-                            var $grid = $container.width()/12;
-
-                            var $gridClass = Math.round($el.width()/$grid);
-                            $gridClass = ($gridClass > 12) ? 12 : $gridClass;
-
-                            $el.attr("class", function(i,c){
-                                return c.replace(/\bcol-lg-\S+/g, '');
-                            })
-                            .addClass("col-lg-"+$gridClass)
-                            .attr('style', '');
-                        }
-                    });
-
-                    $colItem.droppable({
-                        hoverClass : 'hovered',
-                        accept : '.form-container, .form-hidden-element', //, .div-container
-                        greedy : true,
-                        drop : formDropHandler
-                    });
-
-                    $colItem.sortable({
-                        'connectWith' : '.row-item, .calx-formgroup-container'
-                    });
-
-                    $rowContainer.children('.clear').remove();
-                    $rowContainer.append($colItem).append('<div class="clear" style="padding:0"></div>');
-
-                }
+                drop: rowElementDropHandler
             }).sortable({
                 items : '.row-item',
                 cancel : '.clear',
@@ -163,10 +174,10 @@ jQuery(document).ready(function($){
             $container.prepend($item);
         }
 
-        $('#calx-form-container').find('.hovered').removeClass('hovered');
+        $formContainer.find('.hovered').removeClass('hovered');
     }
 
-    $('#calx-form-container .calx-formgroup-container').droppable({
+    $formContainer.find('.calx-formgroup-container').droppable({
         hoverClass : 'hovered',
         accept : '.form-container, .form-hidden-element, .div-container',
         drop : formDropHandler
@@ -175,8 +186,53 @@ jQuery(document).ready(function($){
         'connectWith' : '.row-item'
     });
 
+    /** revive the builder interface */
+    $formContainer.find('.ui-resizable-handle').remove();
+
+    $formContainer.find('.form-group-container').droppable({
+        hoverClass : 'hovered',
+        accept : '.form-element',
+        drop: formElementDropHandler
+    }).sortable({
+        items : '.form-item',
+        cancel : '.clear',
+        connectWith: '.form-group-container',
+        stop : function(ev, ui){
+            var $container = ui.item.parent();
+            $container.children('.clear').remove();
+            $container.append('<div class="clear" style="padding:0"></div>');
+        }
+    });
+
+    $formContainer.find('.form-group-container > .ui-resizable').resizable({
+        handles: " e",
+        stop: formElementResizeHandler
+
+    });
+
+    $formContainer.find('.form-row-container').droppable({
+        hoverClass : 'hovered',
+        accept : '.div-column',
+        drop: rowElementDropHandler
+    }).sortable({
+        items : '.row-item',
+        cancel : '.clear',
+        connectWith: '.form-row-container',
+        stop : function(ev, ui){
+            var $container = ui.item.parent();
+            $container.children('.clear').remove();
+            $container.append('<div class="clear" style="padding:0"></div>');
+        }
+    });
+
+    $formContainer.find('.form-row-container > .ui-resizable').resizable({
+        handles: " e",
+        stop: rowElementResizeHandler
+
+    });
+
     /** reset the selected element if clicked outside the form container */
-    $('#calx-form-container').click(function(e){
+    $formContainer.click(function(e){
         $selectedElement = null;
         $('#element-properties').addClass('hidden');
         $(this).find('.calx-highlight').removeClass('calx-highlight');
@@ -211,6 +267,14 @@ jQuery(document).ready(function($){
         $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass($propertyField.grid.val());
         $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-offset\S+/g, '');}).addClass($propertyField.offset.val());
         $properties.cell.attr('name', $propertyField.name.val());
+
+        console.log($properties.type);
+        if($properties.type == 'button'){
+            console.log($propertyField.cell);
+
+            $properties.cell.removeClass('btn-default btn-primary btn-info btn-danger btn-warning btn-success');
+            $properties.cell.addClass($propertyField.buttonType.val());
+        }
 
         if($properties.type == 'select'){
             var $optionList = '';
@@ -269,7 +333,7 @@ jQuery(document).ready(function($){
             $('a[href="#cell-property"]').click();
 
             $properties.type        = $elemType;
-            $properties.cell        = $elem.find('input, select, textarea');
+            $properties.cell        = $elem.find('input, select, textarea, button');
             $properties.container   = $elem;
 
             switch($elemType){
@@ -387,7 +451,7 @@ jQuery(document).ready(function($){
 
     /** preview the form */
     $('#btn-preview-form').click(function(){
-        var $html           = $($('#calx-form-container').html());
+        var $html           = $($formContainer.html());
         var $removedClass   = [
             'ui-resizable',
             'row-item',
