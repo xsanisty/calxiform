@@ -23,6 +23,7 @@ class CalxController extends Controller{
             'calx-jquery-calx',
             'calx-jquery-ui',
             'calx-bootstrap',
+            'calx-html-minifier',
             'calx-builder'
         ]);
 

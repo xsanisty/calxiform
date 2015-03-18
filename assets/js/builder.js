@@ -268,9 +268,7 @@ jQuery(document).ready(function($){
         $properties.container.attr("class", function(i,c){return c.replace(/\bcol-lg-offset\S+/g, '');}).addClass($propertyField.offset.val());
         $properties.cell.attr('name', $propertyField.name.val());
 
-        console.log($properties.type);
         if($properties.type == 'button'){
-            console.log($propertyField.cell);
 
             $properties.cell.removeClass('btn-default btn-primary btn-info btn-danger btn-warning btn-success');
             $properties.cell.addClass($propertyField.buttonType.val());
@@ -449,8 +447,8 @@ jQuery(document).ready(function($){
         }
     });
 
-    /** preview the form */
-    $('#btn-preview-form').click(function(){
+    function createFormPreview(){
+
         var $html           = $($formContainer.html());
         var $removedClass   = [
             'ui-resizable',
@@ -471,7 +469,6 @@ jQuery(document).ready(function($){
         $html.find('[style]').removeAttr('style');
 
         $html.find('[data-type="hidden"]').each(function(){
-            console.log(this);
             var $parent = $(this);
             var $input  = $parent.find('input');
 
@@ -490,8 +487,12 @@ jQuery(document).ready(function($){
         });
 
         $html.find('[data-type]').removeAttr('data-type');
+        return $html;
+    }
 
-
+    /** preview the form */
+    $('#btn-preview-form').click(function(){
+        $html = createFormPreview();
         $('#form-preview').html($html);
         $('#form-preview').calx('destroy').calx();
     });
@@ -501,6 +502,20 @@ jQuery(document).ready(function($){
     $('.calx-sidebar-item').draggable({
         helper : 'clone',
         revert : 'invalid'
+    });
+
+    $('#btn-save-form').click(function(){
+        var rawHtml = $($formContainer.html());
+
+        var data = {
+            raw_html : minify(unescape(rawHtml.html()), {
+                collapseWhitespace : true
+            }),
+            clear_html : minify(unescape(createFormPreview().html()), {
+                collapseWhitespace : true
+            })
+        }
+
     });
 
     $('html').keyup(function(e){

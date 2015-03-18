@@ -9,8 +9,6 @@ class CalxApplication extends Xsanisty\Application{
         $this->registerMenu();
         //$this->registerStyle();
         $this->registerScript();
-
-
     }
 
     protected function registerServiceProviders(){
@@ -57,6 +55,7 @@ class CalxApplication extends Xsanisty\Application{
         $this['asset']->register('calx-jquery-calx', 'js/jquery-calx-2.0.6.min.js');
         $this['asset']->register('calx-bootstrap', 'js/bootstrap.min.js');
         $this['asset']->register('calx-jquery-ui', 'js/jquery-ui-1.10.3.custom.min.js');
+        $this['asset']->register('calx-html-minifier', 'js/htmlminifier.min.js');
         $this['asset']->register('calx-builder', 'js/builder.js');
     }
 
