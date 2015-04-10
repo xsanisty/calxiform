@@ -21,12 +21,12 @@ jQuery(document).ready(function($){
         var $el = $(this);
         var $container = $el.parent();
         var $grid = $container.width()/12;
-        var $itemTag = $el.prop('tagName');
+        var $itemTag = $el.prop('tagName').toLowerCase();
 
         var $gridClass = Math.round($el.width()/$grid);
         $gridClass = ($gridClass > 12) ? 12 : $gridClass;
 
-        $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\S+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
+        $el.attr("class", function(i,c){return c.replace(/\bcol-lg-\d+/g, '');}).addClass("col-lg-"+$gridClass).attr('style', '');
         if($itemTag == 'label'){
             $el.css({
                 'paddingTop' : '6px',
@@ -38,6 +38,8 @@ jQuery(document).ready(function($){
     function formElementDropHandler(event, item){
         var $rowContainer = $(this);
         var $colItem = $(item.helper).find('.form-item');
+
+        $colItem.removeClass('pseudo-container');
 
         if($colItem.length == 0){
             return false;
@@ -85,7 +87,7 @@ jQuery(document).ready(function($){
         $gridClass = ($gridClass > 12) ? 12 : $gridClass;
 
         $el.attr("class", function(i,c){
-            return c.replace(/\bcol-lg-\S+/g, '');
+            return c.replace(/\bcol-lg-\d+/g, '');
         })
         .addClass("col-lg-"+$gridClass)
         .attr('style', '');
@@ -94,6 +96,7 @@ jQuery(document).ready(function($){
     function rowElementDropHandler(event, item){
         var $rowContainer = $(this);
         var $colItem = $(item.helper).find('.row-item');
+        $colItem.removeClass('pseudo-container');
 
         if($colItem.length == 0){
             return false;
@@ -107,7 +110,7 @@ jQuery(document).ready(function($){
 
         $colItem.droppable({
             hoverClass : 'hovered',
-            accept : '.form-container, .form-hidden-element', //, .div-container
+            accept : '.form-container, .form-hidden-element, .table-container', //, .div-container
             greedy : true,
             drop : formDropHandler
         });
@@ -126,6 +129,9 @@ jQuery(document).ready(function($){
         /** grab and cache the element  */
         var $container = $(this);
         var $item = $(elem.helper).find('.form-item');
+        $item.removeClass('pseudo-container');
+
+        $container.append(elem.helper);
 
 
         /** if element is kind of form-group container, set new row as droppable and accept form element */
@@ -145,8 +151,7 @@ jQuery(document).ready(function($){
                 }
             });
 
-            $item.html('').addClass('form-group-container').removeAttr('style');
-            $container.append($item);
+            $item.html('').addClass('form-group-container');
 
 
         /** if element is kind of div.row container, set as droppable and accept div.col-* */
@@ -166,20 +171,121 @@ jQuery(document).ready(function($){
                 }
             });
 
-            $item.html('').addClass('form-row-container').attr('style', '');
-            $container.append($item);
+            $item.html('').addClass('form-row-container');
+
+        }else if(elem.helper.hasClass('table-container')){
+            $item = $(elem.helper).find('table');
+            $item.removeClass('hidden').css('height', '30px');
+
+            $item.droppable({
+                hoverClass : 'hovered',
+                accept : '.table-element, .table-row-element',
+                drop : tableDropHandler
+            })
 
         /** else, this mean the element is hidden form field */
-        }else{
-            $container.prepend($item);
         }
 
+        $container.append($item);
         $formContainer.find('.hovered').removeClass('hovered');
+    }
+
+    function tbodyDropHandler(event, elem){
+
+    }
+
+    function trDropHandler(event, elem){
+        var $tr         = $(this);
+        var $itemType   = $(elem.helper).find('.table-item').attr('data-type');
+        var $td         = $('<'+$itemType+' class="table-cell-item" data-type="'+$itemType+'">&nbsp;</'+$itemType+'>');
+
+        $tr.append($td);
+    }
+
+    function tableDropHandler(event, elem){
+        var $itemType   = $(elem.helper).find('.table-item').attr('data-type');
+        var $table      = $(this);
+
+        if($itemType !== 'tr' && $table.find($itemType).length > 0){
+            alert('There should be one element with type of '+$itemType+' in the table');
+            return false;
+        }
+
+
+        var $element = $(
+            ($itemType !== 'tr' ? '<'+$itemType+'>' : '')+
+            '<tr><td class="table-cell-item" data-type="td">&nbsp;</td></tr>'+
+            ($itemType !== 'tr' ? '<'+$itemType+'>' : '')
+        );
+
+        switch($itemType){
+
+            case 'thead':
+                $element.droppable({
+                    hoverClass: 'hovered',
+                    accept : '.table-row-element',
+                    drop : tbodyDropHandler
+                });
+                $table.prepend($element);
+                break;
+
+            case 'tbody':
+                $element.droppable({
+                    hoverClass: 'hovered',
+                    accept : '.table-row-element',
+                    drop : tbodyDropHandler
+                });
+                $table.append($element);
+                break;
+
+            case 'tfoot':
+                $element.droppable({
+                    hoverClass: 'hovered',
+                    accept : '.table-row-element',
+                    drop : tbodyDropHandler
+                });
+                var $thead = $table.find('thead');
+
+                if($thead.length > 0){
+                    $thead.after($element);
+                }else{
+                    $table.prepend($element);
+                }
+                break;
+
+            case 'tr':
+                var $existingTr = $table.find('tr:first');
+
+                if($existingTr.length !== 0){
+                    var $cellCount = $existingTr.find('td, th').length;
+                    var $cell = '';
+
+                    for(var i = 0; i < $cellCount; i++){
+                        $cell += '<td class="table-cell-item" data-type="td">&nbsp;</td>';
+                    }
+
+
+                    $element.html($cell);
+                }
+
+                $table.append($element);
+                break;
+        }
+
+        var $row = ($itemType == 'tr') ? $($element): $element.find('tr');
+
+
+        $row.droppable({
+            hoverClass : 'hovered',
+            accept : '.table-cell-element',
+            drop : trDropHandler
+        })
+
     }
 
     $formContainer.find('.calx-formgroup-container').droppable({
         hoverClass : 'hovered',
-        accept : '.form-container, .form-hidden-element, .div-container',
+        accept : '.form-container, .form-hidden-element, .div-container, .table-container',
         drop : formDropHandler
     })
     .sortable({
@@ -304,6 +410,10 @@ jQuery(document).ready(function($){
         if(['checkbox', 'input', 'hidden'].indexOf($properties.type) > -1){
             $properties.cell.attr('value', $propertyField.value.val());
         }
+
+        if($properties.type == 'td' || $properties.type == 'th'){
+            $properties.cell.html($propertyField.value.val());
+        }
     });
 
     $('#cell-property-cancel').click(function(){
@@ -313,7 +423,7 @@ jQuery(document).ready(function($){
     });
 
     /** handle click event on the form element */
-    $('#calx-form-container .calx-formgroup-container').on('click', '.form-item, .row-item, .table-cell-item', function(e){
+    $('#calx-form-container .calx-formgroup-container').on('click', '.form-item, .row-item, .table-item, .table-cell-item', function(e){
         e.preventDefault();
         var $elem       = $(this);
         var $tag        = $elem.prop('tagName').toLowerCase();
@@ -368,7 +478,9 @@ jQuery(document).ready(function($){
                     break;
 
                 case "label":
-                    $properties.cell        = $elem;
+                case "th":
+                case "td":
+                    $properties.cell = $elem;
                     $propertyField.label.val($properties.cell.text());
 
                     break;
@@ -377,7 +489,7 @@ jQuery(document).ready(function($){
                     if($elem.children().not('.ui-resizable-handle').length > 0){
                         $('#element-properties').addClass('hidden');
                     }else{
-                        $properties.cell        = $elem;
+                        $properties.cell = $elem;
                     }
                     break;
             }
@@ -385,14 +497,14 @@ jQuery(document).ready(function($){
             var $column = $properties.container.attr('class').match(/\bcol-lg-\S+/g);
             var $offset = $properties.container.attr('class').match(/\bcol-lg-offset-\S+/g)
 
-            $propertyField.addr.val($properties.cell.attr('data-cell'));
+            $propertyField.addr.val($properties.cell.attr('data-cell')).focus();
             $propertyField.id.val($properties.cell.attr('id'));
             $propertyField.name.val($properties.cell.attr('name'));
             $propertyField.grid.val(($column) ? $column[0] : '');
             $propertyField.offset.val(($offset) ? $offset[0] : '');
             $propertyField.formula.val($properties.cell.attr('data-formula'));
             $propertyField.format.val($properties.cell.attr('data-format'));
-            $propertyField.value.val($elemType == 'label' ? $properties.cell.text() : $properties.cell.val());
+            $propertyField.value.val($elemType == 'label' || $elemType == 'td' || $elemType == 'th' ? $properties.cell.text() : $properties.cell.val());
 
         }else{
             $('#element-properties').addClass('hidden');
@@ -459,8 +571,10 @@ jQuery(document).ready(function($){
             'type-formgroup',
             'type-hiddenfield',
             'type-row',
+            'type-table',
             'form-group-container',
-            'form-row-container'
+            'form-row-container',
+            'table-cell-item'
         ];
 
         /** cleanup the html */
@@ -513,8 +627,11 @@ jQuery(document).ready(function($){
             }),
             clear_html : minify(unescape(createFormPreview().html()), {
                 collapseWhitespace : true
-            })
+            }),
+            action : 'calx_save_form'
         }
+
+        $.post(ajaxurl, data);
 
     });
 

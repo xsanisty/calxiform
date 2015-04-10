@@ -18,6 +18,14 @@ class AssetManager{
         $this->container = $container;
     }
 
+    /**
+     * Register asset into wordpress asset registry
+     * @param  string $assetId      [description]
+     * @param  string $assetPath    [description]
+     * @param  array  $dependencies [description]
+     * @param  string $version      [description]
+     * @param  string $media        [description]
+     */
     public function register($assetId, $assetPath, array $dependencies = array(), $version = '', $media = ''){
 
         if(substr($assetPath, -3, 3) == '.js'){
@@ -52,6 +60,11 @@ class AssetManager{
 
     }
 
+    /**
+     * [renderScript description]
+     * @param  array  $scripts [description]
+     * @return [type]          [description]
+     */
     public function renderScript(array $scripts = array()){
         $scripts = ($scripts) ? $scripts : $this->js;
         foreach ($scripts as $script) {

@@ -148,15 +148,12 @@ class Calx{
         wp_enqueue_script('calx-jquery-ui');
         wp_enqueue_script('calx-bootstrap');
         wp_enqueue_script('calx-builder');
-        $this->loadView(
-            'home',
-            array(
-                'url' => $this->url,
-                'form_list' => $this->loadView('form_list',array(), true),
-                'form_builder' => $this->loadView('form_builder',array(), true),
-                'notifications' => $this->notifications
-            )
-        );
+        $this->loadView( 'home', array(
+            'url' => $this->url,
+            'form_list' => $this->loadView('form_list',array(), true),
+            'form_builder' => $this->loadView('form_builder',array(), true),
+            'notifications' => $this->notifications
+        ));
     }
 
     public function formList(){

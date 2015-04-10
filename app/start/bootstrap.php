@@ -32,7 +32,7 @@ add_shortcode( 'calxform', array($calx, 'render') );
 $calx = new CalxApplication;
 
 $calx['path.view']  = CALX_PATH.'app/views';
-$calx['path.asset'] = CALX_URL.'/calx/assets';
+$calx['path.asset'] = CALX_URL.'calx/assets';
 
 $calx->setup();
 

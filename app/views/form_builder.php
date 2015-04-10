@@ -23,7 +23,7 @@
                 <!-- Tab panes -->
                 <div class="tab-content">
                     <div role="tabpanel" class="tab-pane active" id="form-designer">
-                        <form id="calx-form-container" action="" class="calx-form-container form-hirozontal" role="form">
+                        <form id="calx-form-container" action="<?php echo $adminUrl ?>" class="calx-form-container form-hirozontal" role="form">
                             <div class="calx-formgroup-container" style="min-height:30px;padding: 3px">
 
                             </div>
@@ -76,24 +76,17 @@
                         <div style="height: 250px; overflow-y: auto">
                             <div class="calx-box calx-sidebar-item form-container" >
                                 Form Group Container
-                                <div class="form-group form-item type-formgroup" style="border:dashed 1px #333; height: 26px"></div>
+                                <div class="form-group form-item type-formgroup pseudo-container"></div>
                             </div>
                             <div class="calx-box calx-sidebar-item div-container">
                                 Row Div Container
-                                <div class="row-fluid form-item type-row"  style="border:dashed 1px #333; height: 26px">
+                                <div class="row-fluid form-item type-row pseudo-container">
 
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item div-column">
                                 Column Div Container
-                                <div class="row-item" style="border:dashed 1px #333; height: 26px" data-type="column">
-                                </div>
-                            </div>
-
-                            <div class="calx-box calx-sidebar-item form-hidden-element">
-                                Hidden Input
-                                <div class="form-group form-item form-group-hidden type-hiddenfield" data-type="hidden">
-                                    <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333"/>
+                                <div class="row-item pseudo-container" data-type="column">
                                 </div>
                             </div>
 
@@ -111,29 +104,16 @@
                                     <input type="text" class="form-control" value="text input">
                                 </div>
                             </div>
-                            <div class="calx-box calx-sidebar-item form-element">
-                                Password Input
-                                <div class="form-item" data-type="input">
-                                    <input type="password" class="form-control" value="password">
-                                </div>
-                            </div>
-                            <div class="calx-box calx-sidebar-item form-element">
-                                Text Area
-
-                                <div class="form-item" data-type="input">
-                                    <textarea class="form-control" value="text area"></textarea>
+                            <div class="calx-box calx-sidebar-item form-hidden-element">
+                                Hidden Input
+                                <div class="form-group form-item form-group-hidden type-hiddenfield" data-type="hidden">
+                                    <input class="form-control" type="text" value="hidden input" style="border:dotted 1px #333"/>
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
                                 Select Input
                                 <div class="form-item" data-type="select">
                                     <select name="" id="" class="form-control" style="height:26px;padding: 6px 12px;"></select>
-                                </div>
-                            </div>
-                            <div class="calx-box calx-sidebar-item form-element">
-                                Button Input
-                                <div class="form-item" data-type="button">
-                                    <button name="" id="" class="btn btn-primary btn-md btn-block" >Button</button>
                                 </div>
                             </div>
                             <div class="calx-box calx-sidebar-item form-element">
@@ -154,34 +134,58 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Button Input
+                                <div class="form-item" data-type="button">
+                                    <button name="" id="" class="btn btn-primary btn-md btn-block" >Button</button>
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Password Input
+                                <div class="form-item" data-type="input">
+                                    <input type="password" class="form-control" value="password">
+                                </div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item form-element">
+                                Text Area
+
+                                <div class="form-item" data-type="input">
+                                    <textarea class="form-control" value="text area"></textarea>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <div role="tabpanel" class="tab-pane" id="table-element">
                         <div style="height: 250px; overflow-y: auto">
-                            <div class="calx-box calx-sidebar-item table-element">
+                            <div class="calx-box calx-sidebar-item form-item table-container">
                                 Table
-                                <table class="table-item" data-type="label"></table>
+                                <div class="pseudo-container row-item" data-type="table"></div>
+                                <table class="table hidden type-table table-item"></table>
                             </div>
                             <div class="calx-box calx-sidebar-item table-element">
                                 Table Header
-                                <table class="table-item" data-type="label"></table>
+                                <div class="pseudo-container table-item" data-type="thead"></div>
                             </div>
                             <div class="calx-box calx-sidebar-item table-element">
                                 Table Body
-                                <table class="table-item" data-type="label"></table>
+                                <div class="pseudo-container table-item" data-type="tbody"></div>
                             </div>
                             <div class="calx-box calx-sidebar-item table-element">
                                 Table Footer
-                                <table class="table-item" data-type="label"></table>
+                                <div class="pseudo-container table-item" data-type="tfoot"></div>
                             </div>
-                            <div class="calx-box calx-sidebar-item table-element">
+                            <div class="calx-box calx-sidebar-item table-row-element">
                                 Table Row
-                                <table class="table-item" data-type="label"></table>
+                                <div class="pseudo-container table-item" data-type="tr"></div>
                             </div>
-                            <div class="calx-box calx-sidebar-item table-element">
+                            <div class="calx-box calx-sidebar-item table-cell-element">
                                 Table Cell
-                                <table class="table-item" data-type="label"></table>
+                                <div class="pseudo-container table-item" data-type="td"></div>
+                            </div>
+                            <div class="calx-box calx-sidebar-item table-cell-element">
+                                Table Cell Header
+                                <div class="pseudo-container table-item" data-type="th"></div>
                             </div>
                         </div>
                     </div>
@@ -223,19 +227,19 @@
                                         <td>Cell Addr</td>
                                         <td><input type="text"  class="property-field" id="cell-property-addr"/></td>
                                     </tr>
-                                    <tr class="input-property label-property hidden-property select-property">
+                                    <tr class="input-property label-property hidden-property select-property column-property td-property th-property">
                                         <td>Formula</td>
                                         <td><input type="text"  class="property-field" id="cell-property-formula"/></td>
                                     </tr>
-                                    <tr class="input-property label-property">
+                                    <tr class="input-property label-property td-property th-property">
                                         <td>Format</td>
                                         <td><input type="text"  class="property-field" id="cell-property-format" /></td>
                                     </tr>
-                                    <tr class="input-property select-property hidden-property">
+                                    <tr class="input-property select-property hidden-property checkbox-property">
                                         <td>Name</td>
                                         <td><input type="text"  class="property-field" id="cell-property-name" /></td>
                                     </tr>
-                                    <tr class="input-property checkbox-property hidden-property">
+                                    <tr class="input-property checkbox-property hidden-property td-property th-property">
                                         <td>Value</td>
                                         <td><input type="text"  class="property-field" id="cell-property-value" /></td>
                                     </tr>
@@ -243,31 +247,44 @@
                                         <td>Unchecked Value</td>
                                         <td><input type="text"  class="property-field" id="cell-property-unchecked-value" /></td>
                                     </tr>
-                                    <tr class="checkbox-property label-property">
-                                        <td>Label</td>
+                                    <tr class="checkbox-property label-property button-property">
+                                        <td>Text</td>
                                         <td><input type="text"  class="property-field" id="cell-property-label" /></td>
                                     </tr>
                                     <tr class="common-property">
                                         <td>ID</td>
                                         <td><input type="text"  class="property-field" id="cell-property-id" /></td>
                                     </tr>
-                                    <tr class="label-property input-property checkbox-property select-property">
+                                    <tr class="button-property">
+                                        <td>Type</td>
+                                        <td>
+                                            <select class="property-field" id="cell-property-button-type">
+                                                <option value="btn-default">default</option>
+                                                <option value="btn-primary">primary</option>
+                                                <option value="btn-info">info</option>
+                                                <option value="btn-danger">danger</option>
+                                                <option value="btn-warning">warning</option>
+                                                <option value="btn-success">success</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                    <tr class="label-property input-property checkbox-property select-property column-property button-property">
                                         <td>Grid</td>
                                         <td>
                                             <select name="class_grid" id="cell-property-grid" class="property-field">
                                                 <?php for ($i=1; $i<=12;$i++ ):?>
-                                                <option value="col-lg-<?php echo $i ?>">col-lg-<?php echo $i ?></option>
+                                                <option value="col-lg-<?php echo $i ?>"><?php echo $i ?> Grid<?php echo ($i > 1) ? 's' : ''?></option>
                                                 <?php endfor ?>
                                             </select>
                                         </td>
                                     </tr>
-                                    <tr class="label-property input-property checkbox-property select-property">
+                                    <tr class="label-property input-property checkbox-property select-property column-property button-property">
                                         <td>Offset</td>
                                         <td>
                                             <select name="class_grid" id="cell-property-offset" class="property-field">
                                                 <option >None</option>
                                                 <?php for ($i=1; $i<=12;$i++ ):?>
-                                                <option value="col-lg-offset-<?php echo $i ?>">col-lg-offset-<?php echo $i ?></option>
+                                                <option value="col-lg-offset-<?php echo $i ?>"><?php echo $i ?> Grid<?php echo ($i > 1) ? 's' : ''?></option>
                                                 <?php endfor ?>
                                             </select>
                                         </td>

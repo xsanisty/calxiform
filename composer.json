@@ -18,9 +18,11 @@
     "autoload": {
         "psr-4": {
             "" : [
+                "app/",
                 "src/",
                 "app/controllers/",
-                "app/models/"
+                "app/models/",
+                "app/repositories/"
             ]
         }
     },

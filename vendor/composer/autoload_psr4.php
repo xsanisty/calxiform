@@ -6,5 +6,5 @@ $vendorDir = dirname(dirname(__FILE__));
 $baseDir = dirname($vendorDir);
 
 return array(
-    '' => array($baseDir . '/src', $baseDir . '/app/controllers', $baseDir . '/app/models'),
+    '' => array($baseDir . '/app', $baseDir . '/src', $baseDir . '/app/controllers', $baseDir . '/app/models', $baseDir . '/app/repositories'),
 );
