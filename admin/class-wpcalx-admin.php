@@ -1,0 +1,319 @@
+<?php
+/**
+ * Admin functionality for WPCalx
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class WPCalx_Admin {
+    private static $instance = null;
+
+    public static function get_instance() {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    private function __construct() {
+        add_action('admin_menu', array($this, 'add_admin_menu'));
+        add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
+        add_action('admin_post_wpcalx_save_calculator', array($this, 'save_calculator'));
+        add_action('admin_post_wpcalx_delete_calculator', array($this, 'delete_calculator'));
+
+        // Ajax handlers
+        add_action('wp_ajax_wpcalx_get_calculators', array($this, 'ajax_get_calculators'));
+        add_action('wp_ajax_wpcalx_get_calculator', array($this, 'ajax_get_calculator'));
+        add_action('wp_ajax_wpcalx_save_calculator', array($this, 'ajax_save_calculator'));
+        add_action('wp_ajax_wpcalx_delete_calculator', array($this, 'ajax_delete_calculator'));
+    }
+
+    public function add_admin_menu() {
+        add_menu_page(
+            'WP CalxJS',
+            'CalxJS',
+            'manage_options',
+            'wpcalx',
+            array($this, 'render_calculator_list'),
+            'dashicons-calculator',
+            30
+        );
+
+        add_submenu_page(
+            'wpcalx',
+            'All Calculators',
+            'All Calculators',
+            'manage_options',
+            'wpcalx',
+            array($this, 'render_calculator_list')
+        );
+
+        add_submenu_page(
+            'wpcalx',
+            'Add New Calculator',
+            'Add New',
+            'manage_options',
+            'wpcalx-new',
+            array($this, 'render_calculator_form')
+        );
+
+        add_submenu_page(
+            null, // Hidden from menu
+            'Build Calculator',
+            'Build Calculator',
+            'manage_options',
+            'wpcalx-build',
+            array($this, 'render_calculator_builder')
+        );
+    }
+
+    public function enqueue_admin_assets($hook) {
+        if (strpos($hook, 'wpcalx') === false) {
+            return;
+        }
+
+        // Enqueue DataTables
+        wp_enqueue_style(
+            'datatables',
+            'https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css',
+            array(),
+            '1.13.7'
+        );
+
+        wp_enqueue_script(
+            'datatables',
+            'https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js',
+            array('jquery'),
+            '1.13.7',
+            true
+        );
+
+        // Enqueue CalxJS
+        wp_enqueue_script(
+            'calx-js',
+            WPCALX_PLUGIN_URL . 'assets/js/calx.js',
+            array(),
+            WPCALX_VERSION,
+            true
+        );
+
+        // Enqueue admin CSS
+        wp_enqueue_style(
+            'wpcalx-admin',
+            WPCALX_PLUGIN_URL . 'assets/css/admin.css',
+            array('datatables'),
+            WPCALX_VERSION
+        );
+
+        // Enqueue admin JS
+        wp_enqueue_script(
+            'wpcalx-admin',
+            WPCALX_PLUGIN_URL . 'assets/js/admin.js',
+            array('jquery', 'datatables', 'calx-js'),
+            WPCALX_VERSION,
+            true
+        );
+
+        // Enqueue builder JS only on builder page
+        if ($hook === 'admin_page_wpcalx-build') {
+            wp_enqueue_style(
+                'wpcalx-builder',
+                WPCALX_PLUGIN_URL . 'assets/css/builder.css',
+                array(),
+                WPCALX_VERSION
+            );
+
+            wp_enqueue_script(
+                'wpcalx-builder',
+                WPCALX_PLUGIN_URL . 'assets/js/builder.js',
+                array('jquery'),
+                WPCALX_VERSION,
+                true
+            );
+        }
+
+        // Localize script with Ajax URL and nonce
+        wp_localize_script('wpcalx-admin', 'wpcalxAdmin', array(
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('wpcalx_ajax_nonce'),
+            'buildPageUrl' => admin_url('admin.php?page=wpcalx-build')
+        ));
+    }
+
+    public function render_calculator_list() {
+        $db = WPCalx_Database::get_instance();
+        $calculators = $db->get_all_calculators();
+
+        include WPCALX_PLUGIN_DIR . 'admin/views/calculator-list.php';
+    }
+
+    public function render_calculator_form() {
+        $calculator = null;
+
+        if (isset($_GET['id'])) {
+            $db = WPCalx_Database::get_instance();
+            $calculator = $db->get_calculator(intval($_GET['id']));
+        }
+
+        include WPCALX_PLUGIN_DIR . 'admin/views/calculator-form.php';
+    }
+
+    public function render_calculator_builder() {
+        $calculator = null;
+
+        if (isset($_GET['id'])) {
+            $db = WPCalx_Database::get_instance();
+            $calculator = $db->get_calculator(intval($_GET['id']));
+
+            if (!$calculator) {
+                wp_die('Calculator not found');
+            }
+        } else {
+            wp_die('Calculator ID is required');
+        }
+
+        include WPCALX_PLUGIN_DIR . 'admin/views/calculator-builder.php';
+    }
+
+    public function save_calculator() {
+        check_admin_referer('wpcalx_save_calculator');
+
+        if (!current_user_can('manage_options')) {
+            wp_die('Unauthorized');
+        }
+
+        $db = WPCalx_Database::get_instance();
+
+        $data = array(
+            'name' => $_POST['name'],
+            'description' => $_POST['description'],
+            'shortcode' => $_POST['shortcode'],
+            'config' => $_POST['config']
+        );
+
+        if (isset($_POST['calculator_id']) && !empty($_POST['calculator_id'])) {
+            $db->update_calculator(intval($_POST['calculator_id']), $data);
+            $message = 'Calculator updated successfully';
+        } else {
+            $db->create_calculator($data);
+            $message = 'Calculator created successfully';
+        }
+
+        wp_redirect(add_query_arg(array('page' => 'wpcalx', 'message' => $message), admin_url('admin.php')));
+        exit;
+    }
+
+    public function delete_calculator() {
+        check_admin_referer('wpcalx_delete_calculator');
+
+        if (!current_user_can('manage_options')) {
+            wp_die('Unauthorized');
+        }
+
+        $db = WPCalx_Database::get_instance();
+        $db->delete_calculator(intval($_GET['id']));
+
+        wp_redirect(add_query_arg(array('page' => 'wpcalx', 'message' => 'Calculator deleted'), admin_url('admin.php')));
+        exit;
+    }
+
+    /**
+     * Ajax: Get all calculators
+     */
+    public function ajax_get_calculators() {
+        check_ajax_referer('wpcalx_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $db = WPCalx_Database::get_instance();
+        $calculators = $db->get_all_calculators();
+
+        wp_send_json_success($calculators);
+    }
+
+    /**
+     * Ajax: Get single calculator
+     */
+    public function ajax_get_calculator() {
+        check_ajax_referer('wpcalx_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $id = intval($_POST['id']);
+        $db = WPCalx_Database::get_instance();
+        $calculator = $db->get_calculator($id);
+
+        if (!$calculator) {
+            wp_send_json_error('Calculator not found');
+        }
+
+        wp_send_json_success($calculator);
+    }
+
+    /**
+     * Ajax: Save calculator
+     */
+    public function ajax_save_calculator() {
+        check_ajax_referer('wpcalx_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $db = WPCalx_Database::get_instance();
+
+        $data = array(
+            'name' => sanitize_text_field($_POST['name']),
+            'description' => sanitize_textarea_field($_POST['description']),
+            'shortcode' => sanitize_text_field($_POST['shortcode']),
+            'config' => wp_kses_post($_POST['config'])
+        );
+
+        // Check for duplicate shortcode
+        $existing = $db->get_calculator_by_shortcode($data['shortcode']);
+        if ($existing && (empty($_POST['id']) || $existing->id != intval($_POST['id']))) {
+            wp_send_json_error('A calculator with this shortcode already exists. Please use a different shortcode.');
+        }
+
+        if (!empty($_POST['id'])) {
+            $result = $db->update_calculator(intval($_POST['id']), $data);
+            $message = 'Calculator updated successfully';
+        } else {
+            $result = $db->create_calculator($data);
+            $message = 'Calculator created successfully';
+        }
+
+        if ($result === false) {
+            wp_send_json_error('Failed to save calculator');
+        }
+
+        wp_send_json_success(array('message' => $message));
+    }
+
+    /**
+     * Ajax: Delete calculator
+     */
+    public function ajax_delete_calculator() {
+        check_ajax_referer('wpcalx_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $id = intval($_POST['id']);
+        $db = WPCalx_Database::get_instance();
+        $result = $db->delete_calculator($id);
+
+        if ($result === false) {
+            wp_send_json_error('Failed to delete calculator');
+        }
+
+        wp_send_json_success(array('message' => 'Calculator deleted successfully'));
+    }
+}

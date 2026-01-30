@@ -1,0 +1,2534 @@
+/**
+ * Visual Calculator Builder for WPCalx
+ */
+
+(function($) {
+    'use strict';
+
+    let componentCounter = 0;
+    let builderData = {
+        components: []
+    };
+
+    $(document).ready(function() {
+        initBuilder();
+        loadExistingConfig();
+    });
+
+    function initBuilder() {
+        initDragAndDrop();
+        initToolbarActions();
+        initSaveConfig();
+    }
+
+    /**
+     * Load existing configuration
+     */
+    function loadExistingConfig() {
+        const configText = $('#wpcalx-calculator-config').val();
+        if (configText && configText.trim() && configText !== '{}') {
+            try {
+                const config = JSON.parse(configText);
+                if (config.components && config.components.length > 0) {
+                    builderData = config;
+                    renderComponents();
+                }
+            } catch (e) {
+                console.error('Failed to parse config:', e);
+            }
+        }
+    }
+
+    /**
+     * Render all components from data
+     */
+    function renderComponents() {
+        const $dropZone = $('#wpcalx-canvas-drop-zone');
+        $dropZone.empty();
+
+        builderData.components.forEach(component => {
+            const $element = createComponentElement(component);
+            $dropZone.append($element);
+        });
+    }
+
+    /**
+     * Initialize drag and drop
+     */
+    function initDragAndDrop() {
+        const dropZone = document.getElementById('wpcalx-canvas-drop-zone');
+        const componentItems = document.querySelectorAll('.wpcalx-component-item');
+
+        // Add drag start event to all component types
+        componentItems.forEach(item => {
+            item.addEventListener('dragstart', function(e) {
+                e.dataTransfer.effectAllowed = 'copy';
+                e.dataTransfer.setData('componentType', this.dataset.type);
+                this.classList.add('dragging');
+            });
+
+            item.addEventListener('dragend', function(e) {
+                this.classList.remove('dragging');
+            });
+        });
+
+        // Drop zone events
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            this.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            if (e.target === this) {
+                this.classList.remove('drag-over');
+            }
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+
+            const componentType = e.dataTransfer.getData('componentType');
+            const childId = e.dataTransfer.getData('childId');
+            const sourceParentId = e.dataTransfer.getData('sourceParentId');
+            const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+            const componentId = e.dataTransfer.getData('componentId');
+
+            // Skip if this is a canvas component reorder (handled by component drop handlers)
+            if (componentId) {
+                return;
+            }
+
+            // Adding new component from drawer
+            if (componentType) {
+                addComponentToCanvas(componentType);
+            }
+            // Moving child component to canvas
+            else if (childId && sourceParentId) {
+                moveChildToCanvas(childId, sourceParentId, sourceColumnIndex);
+            }
+        });
+    }
+
+    /**
+     * Initialize drop zone for row columns
+     */
+    function initRowDropZones($rowElement, parentComponentId) {
+        const dropZones = $rowElement.find('.wpcalx-row-column');
+
+        dropZones.each(function() {
+            const columnIndex = $(this).data('column-index');
+            const dropZone = this;
+
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.dataTransfer.dropEffect = 'copy';
+                $(this).addClass('drag-over-column');
+            });
+
+            dropZone.addEventListener('dragleave', function(e) {
+                e.stopPropagation();
+                if (!this.contains(e.relatedTarget)) {
+                    $(this).removeClass('drag-over-column');
+                }
+            });
+
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('drag-over-column');
+
+                const componentType = e.dataTransfer.getData('componentType');
+                const childId = e.dataTransfer.getData('childId');
+                const sourceParentId = e.dataTransfer.getData('sourceParentId');
+                const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+
+                console.log('Row drop:', { componentType, childId, sourceParentId, sourceColumnIndex, targetParentId: parentComponentId, targetColumnIndex: columnIndex });
+
+                // Adding new component from drawer
+                if (componentType && componentType !== 'row' && componentType !== 'section') {
+                    addComponentToRow(parentComponentId, columnIndex, componentType);
+                }
+                // Moving existing child component
+                else if (childId) {
+                    moveChildComponent(childId, sourceParentId, sourceColumnIndex, parentComponentId, columnIndex, 'row');
+                }
+            });
+        });
+    }
+
+    /**
+     * Initialize drop zone for section
+     */
+    function initSectionDropZone($sectionElement, parentComponentId) {
+        const dropZone = $sectionElement.find('.wpcalx-section-drop-zone')[0];
+        if (!dropZone) return;
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = 'copy';
+            $(this).addClass('drag-over-section');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.stopPropagation();
+            if (!this.contains(e.relatedTarget)) {
+                $(this).removeClass('drag-over-section');
+            }
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass('drag-over-section');
+
+            const componentType = e.dataTransfer.getData('componentType');
+            const childId = e.dataTransfer.getData('childId');
+            const sourceParentId = e.dataTransfer.getData('sourceParentId');
+            const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+
+            console.log('Section drop:', { componentType, childId, sourceParentId, sourceColumnIndex, targetParentId: parentComponentId });
+
+            // Adding new component from drawer
+            if (componentType && componentType !== 'row' && componentType !== 'section') {
+                addComponentToSection(parentComponentId, componentType);
+            }
+            // Moving existing child component
+            else if (childId) {
+                moveChildComponent(childId, sourceParentId, sourceColumnIndex, parentComponentId, null, 'section');
+            }
+        });
+    }
+
+    /**
+     * Add component to canvas
+     */
+    function addComponentToCanvas(type) {
+        $('.wpcalx-canvas-empty').remove();
+
+        componentCounter++;
+        const component = createComponentData(type, componentCounter);
+        builderData.components.push(component);
+
+        const $element = createComponentElement(component);
+        $('#wpcalx-canvas-drop-zone').append($element);
+    }
+
+    /**
+     * Add component to row column
+     */
+    function addComponentToRow(rowComponentId, columnIndex, componentType) {
+        const rowComponent = builderData.components.find(c => c.id === rowComponentId);
+        if (!rowComponent || !rowComponent.children) return;
+
+        componentCounter++;
+        const newComponent = createComponentData(componentType, componentCounter);
+
+        // Ensure children array has arrays for each column
+        if (!Array.isArray(rowComponent.children[columnIndex])) {
+            rowComponent.children[columnIndex] = [];
+        }
+
+        rowComponent.children[columnIndex].push(newComponent);
+        renderComponents();
+    }
+
+    /**
+     * Initialize drop zone for section
+     */
+    function initSectionDropZone($sectionElement, parentComponentId) {
+        const dropZone = $sectionElement.find('.wpcalx-section-drop-zone')[0];
+        if (!dropZone) return;
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = 'copy';
+            $(this).addClass('drag-over-section');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.stopPropagation();
+            if (!this.contains(e.relatedTarget)) {
+                $(this).removeClass('drag-over-section');
+            }
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass('drag-over-section');
+
+            const componentType = e.dataTransfer.getData('componentType');
+            if (componentType && componentType !== 'row' && componentType !== 'section') {
+                addComponentToSection(parentComponentId, componentType);
+            }
+        });
+    }
+
+    /**
+     * Add component to section
+     */
+    function addComponentToSection(sectionComponentId, componentType) {
+        const sectionComponent = builderData.components.find(c => c.id === sectionComponentId);
+        if (!sectionComponent) return;
+
+        componentCounter++;
+        const newComponent = createComponentData(componentType, componentCounter);
+
+        // Ensure children array exists
+        if (!Array.isArray(sectionComponent.children)) {
+            sectionComponent.children = [];
+        }
+
+        sectionComponent.children.push(newComponent);
+        renderComponents();
+    }
+
+    /**
+     * Move child component between containers (row to row, row to section, section to row, etc.)
+     */
+    function moveChildComponent(childId, sourceParentId, sourceColumnIndex, targetParentId, targetColumnIndex, targetType) {
+        let childComponent = null;
+        let sourceParent = builderData.components.find(c => c.id === sourceParentId);
+
+        if (!sourceParent) return;
+
+        // Find and remove child from source
+        if (sourceParent.type === 'row' && sourceColumnIndex !== null && sourceColumnIndex !== undefined) {
+            const columnChildren = sourceParent.children[parseInt(sourceColumnIndex)] || [];
+            const childIndex = columnChildren.findIndex(c => c.id === childId);
+            if (childIndex !== -1) {
+                childComponent = columnChildren.splice(childIndex, 1)[0];
+            }
+        } else if (sourceParent.type === 'section' && Array.isArray(sourceParent.children)) {
+            const childIndex = sourceParent.children.findIndex(c => c.id === childId);
+            if (childIndex !== -1) {
+                childComponent = sourceParent.children.splice(childIndex, 1)[0];
+            }
+        }
+
+        if (!childComponent) return;
+
+        // Add to target
+        const targetParent = builderData.components.find(c => c.id === targetParentId);
+        if (!targetParent) return;
+
+        if (targetType === 'row' && targetColumnIndex !== null && targetColumnIndex !== undefined) {
+            if (!Array.isArray(targetParent.children[targetColumnIndex])) {
+                targetParent.children[targetColumnIndex] = [];
+            }
+            targetParent.children[targetColumnIndex].push(childComponent);
+        } else if (targetType === 'section') {
+            if (!Array.isArray(targetParent.children)) {
+                targetParent.children = [];
+            }
+            targetParent.children.push(childComponent);
+        }
+
+        renderComponents();
+    }
+
+    /**
+     * Move child component from row/section to main canvas
+     */
+    function moveChildToCanvas(childId, sourceParentId, sourceColumnIndex) {
+        let childComponent = null;
+        let sourceParent = builderData.components.find(c => c.id === sourceParentId);
+
+        if (!sourceParent) return;
+
+        // Find and remove child from source
+        if (sourceParent.type === 'row' && sourceColumnIndex !== null && sourceColumnIndex !== undefined) {
+            const columnChildren = sourceParent.children[parseInt(sourceColumnIndex)] || [];
+            const childIndex = columnChildren.findIndex(c => c.id === childId);
+            if (childIndex !== -1) {
+                childComponent = columnChildren.splice(childIndex, 1)[0];
+            }
+        } else if (sourceParent.type === 'section' && Array.isArray(sourceParent.children)) {
+            const childIndex = sourceParent.children.findIndex(c => c.id === childId);
+            if (childIndex !== -1) {
+                childComponent = sourceParent.children.splice(childIndex, 1)[0];
+            }
+        }
+
+        if (!childComponent) return;
+
+        // Add to canvas
+        builderData.components.push(childComponent);
+        renderComponents();
+    }
+
+    /**
+     * Convert column index to letter (0=A, 1=B, 25=Z, 26=AA, etc.)
+     */
+    function getColumnLetter(index) {
+        let letter = '';
+        while (index >= 0) {
+            letter = String.fromCharCode(65 + (index % 26)) + letter;
+            index = Math.floor(index / 26) - 1;
+        }
+        return letter;
+    }
+
+    /**
+     * Parse cell reference to get column and row (e.g., "B5" -> {col: 1, row: 5})
+     */
+    function parseCellRef(cellRef) {
+        const match = cellRef.match(/^([A-Z]+)(\d+)$/);
+        if (!match) return { col: 0, row: 1 };
+
+        const letters = match[1];
+        const row = parseInt(match[2]);
+
+        let col = 0;
+        for (let i = 0; i < letters.length; i++) {
+            col = col * 26 + (letters.charCodeAt(i) - 64);
+        }
+        col -= 1; // Convert to 0-based index
+
+        return { col, row };
+    }
+
+    /**
+     * Get cell reference from base cell and offset
+     */
+    function getCellRef(baseCell, colOffset, rowOffset) {
+        const base = parseCellRef(baseCell);
+        const col = base.col + colOffset;
+        const row = base.row + rowOffset;
+        return getColumnLetter(col) + row;
+    }
+
+    /**
+     * Generate table preview HTML
+     */
+    function getTablePreview(component) {
+        const cols = component.columns || 3;
+        const rows = component.rows || 3;
+        const headers = component.headers || [];
+        const showHeaders = component.showHeaders !== false;
+        const baseCell = component.baseCell || 'A1';
+        const cellData = component.cellData || {};
+
+        let tableHtml = '<table class="preview-table-element">';
+
+        // Generate headers
+        if (showHeaders) {
+            tableHtml += '<thead><tr>';
+            for (let c = 0; c < cols; c++) {
+                const headerText = headers[c] || `Col ${c + 1}`;
+                const cellRef = getCellRef(baseCell, c, 0);
+                const cellContent = cellData[cellRef] || '';
+                const displayText = cellContent ? `${headerText}: ${escapeHtml(cellContent)}` : escapeHtml(headerText);
+                tableHtml += `<th><div class="cell-ref">${cellRef}</div>${displayText}</th>`;
+            }
+            tableHtml += '</tr></thead>';
+        }
+
+        // Generate body rows
+        tableHtml += '<tbody>';
+        const startRow = showHeaders ? 1 : 0;
+        for (let r = 0; r < rows; r++) {
+            tableHtml += '<tr>';
+            for (let c = 0; c < cols; c++) {
+                const cellRef = getCellRef(baseCell, c, startRow + r);
+                const cellContent = cellData[cellRef] || '';
+                tableHtml += `<td><div class="cell-ref">${cellRef}</div>${cellContent ? escapeHtml(cellContent) : ''}</td>`;
+            }
+            tableHtml += '</tr>';
+        }
+        tableHtml += '</tbody></table>';
+
+        return tableHtml;
+    }
+
+    /**
+     * Get chart preview HTML
+     */
+    function getChartPreview(component) {
+        const chartType = component.chartType || 'bar';
+        const chartTitle = component.chartTitle || 'Chart Title';
+        const width = component.width || 400;
+        const height = component.height || 300;
+        const dataSource = component.dataSource || 'manual';
+
+        let previewHtml = `<div class="preview-chart" style="width: ${width}px; height: ${height}px; border: 2px solid #c3c4c7; border-radius: 4px; padding: 20px; background: #fff;">`;
+        previewHtml += `<div style="text-align: center; font-weight: 600; margin-bottom: 10px;">${escapeHtml(chartTitle)}</div>`;
+        previewHtml += `<div style="display: flex; align-items: flex-end; justify-content: space-around; height: calc(100% - 60px); padding: 10px; border-bottom: 2px solid #333;">`;
+
+        if (dataSource === 'manual') {
+            const labels = component.labels || ['Label 1', 'Label 2', 'Label 3'];
+            const dataValues = component.dataValues || [10, 20, 30];
+            const maxValue = Math.max(...dataValues, 1);
+
+            if (chartType === 'pie' || chartType === 'doughnut') {
+                // Pie/Doughnut preview
+                previewHtml += `<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">`;
+                previewHtml += `<div style="width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#2271b1 0deg 120deg, #50c878 120deg 240deg, #f39c12 240deg 360deg); border: ${chartType === 'doughnut' ? '30px solid #fff' : 'none'};"></div>`;
+                previewHtml += `</div>`;
+            } else if (chartType === 'line') {
+                // Line chart preview
+                previewHtml += `<svg width="100%" height="100%" viewBox="0 0 300 200" style="overflow: visible;">`;
+                previewHtml += `<polyline points="`;
+                for (let i = 0; i < dataValues.length; i++) {
+                    const x = (i / (dataValues.length - 1)) * 280 + 10;
+                    const y = 190 - (dataValues[i] / maxValue) * 180;
+                    previewHtml += `${x},${y} `;
+                }
+                previewHtml += `" fill="none" stroke="#2271b1" stroke-width="3"/>`;
+                for (let i = 0; i < dataValues.length; i++) {
+                    const x = (i / (dataValues.length - 1)) * 280 + 10;
+                    const y = 190 - (dataValues[i] / maxValue) * 180;
+                    previewHtml += `<circle cx="${x}" cy="${y}" r="4" fill="#2271b1"/>`;
+                }
+                previewHtml += `</svg>`;
+            } else {
+                // Bar chart preview
+                for (let i = 0; i < dataValues.length; i++) {
+                    const barHeight = (dataValues[i] / maxValue) * 100;
+                    const colors = ['#2271b1', '#50c878', '#f39c12', '#e74c3c', '#9b59b6'];
+                    const color = colors[i % colors.length];
+                    previewHtml += `
+                        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                            <div style="font-size: 10px; font-weight: 600;">${dataValues[i]}</div>
+                            <div style="width: 60%; background: ${color}; height: ${barHeight}%; min-height: 5px; border-radius: 4px 4px 0 0;"></div>
+                            <div style="font-size: 11px; color: #666; margin-top: 5px;">${escapeHtml(labels[i])}</div>
+                        </div>
+                    `;
+                }
+            }
+        } else {
+            previewHtml += `<div style="width: 100%; text-align: center; color: #666; font-size: 12px;">Data from: ${escapeHtml(component.cellRange || 'Not specified')}</div>`;
+        }
+
+        previewHtml += `</div>`;
+        previewHtml += `<div style="text-align: center; margin-top: 10px; font-size: 11px; color: #666;">Type: ${escapeHtml(chartType)}</div>`;
+        previewHtml += `</div>`;
+
+        return previewHtml;
+    }
+
+    /**
+     * Create component data object
+     */
+    function createComponentData(type, id) {
+        const baseData = {
+            id: 'component_' + id,
+            type: type,
+            label: getDefaultLabel(type),
+            name: 'field_' + id
+        };
+
+        // Add type-specific properties
+        switch(type) {
+            case 'number':
+            case 'currency':
+                baseData.min = 0;
+                baseData.max = 1000000;
+                baseData.step = 1;
+                baseData.value = 0;
+                break;
+            case 'slider':
+                baseData.min = 0;
+                baseData.max = 100;
+                baseData.step = 1;
+                baseData.value = 50;
+                break;
+            case 'select':
+            case 'radio':
+                baseData.options = [
+                    { label: 'Option 1', value: '1' },
+                    { label: 'Option 2', value: '2' }
+                ];
+                baseData.value = '1';
+                break;
+            case 'checkbox':
+                baseData.value = false;
+                break;
+            case 'date':
+                baseData.value = '';
+                baseData.format = 'YYYY-MM-DD';
+                break;
+            case 'result':
+            case 'display':
+                baseData.formula = '';
+                baseData.format = '';
+                break;
+            case 'row':
+                baseData.columns = 2;
+                baseData.layout = '50-50'; // Default preset
+                baseData.children = [];
+                break;
+            case 'section':
+                baseData.children = [];
+                break;
+            case 'heading':
+                baseData.text = 'Section Heading';
+                baseData.level = 'h3';
+                break;
+            case 'paragraph':
+                baseData.text = 'Description text goes here';
+                break;
+            case 'table':
+                baseData.rows = 3;
+                baseData.columns = 3;
+                baseData.baseCell = 'A1'; // Starting cell address
+                baseData.headers = ['Column 1', 'Column 2', 'Column 3'];
+                baseData.cellData = {}; // Stores formulas/values for each cell
+                baseData.showHeaders = true;
+                break;
+
+            case 'chart':
+                baseData.chartType = 'bar'; // bar, line, pie, doughnut
+                baseData.dataSource = 'manual'; // manual or cell-range
+                baseData.chartTitle = 'Chart Title';
+                baseData.labels = ['Label 1', 'Label 2', 'Label 3'];
+                baseData.dataValues = [10, 20, 30];
+                baseData.cellRange = ''; // For cell-range data source (e.g., A1:A10)
+                baseData.showLegend = true;
+                baseData.width = 400;
+                baseData.height = 300;
+                break;
+        }
+
+        return baseData;
+    }
+
+    /**
+     * Get default label for component type
+     */
+    function getDefaultLabel(type) {
+        const labels = {
+            text: 'Text Field',
+            number: 'Number Field',
+            currency: 'Currency Field',
+            date: 'Date Field',
+            slider: 'Slider',
+            select: 'Select Field',
+            radio: 'Radio Buttons',
+            checkbox: 'Checkbox',
+            result: 'Result',
+            display: 'Display',
+            row: 'Row',
+            section: 'Section',
+            heading: 'Heading',
+            paragraph: 'Paragraph',
+            divider: 'Divider',
+            table: 'Table'
+        };
+        return labels[type] || 'Component';
+    }
+
+    /**
+     * Create component DOM element
+     */
+    function createComponentElement(component) {
+        const $wrapper = $('<div>')
+            .addClass('wpcalx-canvas-component')
+            .attr('data-component-id', component.id)
+            .attr('draggable', 'true');
+
+        const $header = $('<div>')
+            .addClass('wpcalx-component-header')
+            .html(`
+                <div class="wpcalx-component-title">
+                    <span class="dashicons dashicons-menu wpcalx-drag-handle" title="Drag to reorder"></span>
+                    <span class="dashicons ${getComponentIcon(component.type)}"></span>
+                    <strong>${escapeHtml(component.label)}</strong>
+                    <small>${component.type}</small>
+                </div>
+                <div class="wpcalx-component-actions">
+                    <button type="button" class="button-icon wpcalx-edit-component" data-id="${component.id}" title="Edit">
+                        <span class="dashicons dashicons-edit"></span>
+                    </button>
+                    <button type="button" class="button-icon wpcalx-delete-component" data-id="${component.id}" title="Delete">
+                        <span class="dashicons dashicons-trash"></span>
+                    </button>
+                </div>
+            `);
+
+        const $preview = $('<div>')
+            .addClass('wpcalx-component-preview')
+            .html(getComponentPreview(component));
+
+        $wrapper.append($header, $preview);
+
+        // Add event handlers
+        $wrapper.find('.wpcalx-edit-component').on('click', function() {
+            editComponent(component.id);
+        });
+
+        $wrapper.find('.wpcalx-delete-component').on('click', function() {
+            deleteComponent(component.id);
+        });
+
+        // Add drag handlers for reordering
+        $wrapper[0].addEventListener('dragstart', function(e) {
+            e.stopPropagation();
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('componentId', component.id);
+            $(this).addClass('dragging');
+        });
+
+        $wrapper[0].addEventListener('dragend', function(e) {
+            $(this).removeClass('dragging');
+            $('.wpcalx-canvas-component').removeClass('drag-over-top drag-over-bottom');
+        });
+
+        $wrapper[0].addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const draggingComponent = document.querySelector('.wpcalx-canvas-component.dragging');
+            if (!draggingComponent || draggingComponent === this) return;
+
+            const rect = this.getBoundingClientRect();
+            const midpoint = rect.top + rect.height / 2;
+
+            // Remove all drag-over classes first
+            $('.wpcalx-canvas-component').removeClass('drag-over-top drag-over-bottom');
+
+            // Add appropriate class based on mouse position
+            if (e.clientY < midpoint) {
+                $(this).addClass('drag-over-top');
+            } else {
+                $(this).addClass('drag-over-bottom');
+            }
+        });
+
+        $wrapper[0].addEventListener('dragleave', function(e) {
+            if (!this.contains(e.relatedTarget)) {
+                $(this).removeClass('drag-over-top drag-over-bottom');
+            }
+        });
+
+        $wrapper[0].addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const draggedId = e.dataTransfer.getData('componentId');
+            if (!draggedId) return;
+
+            const targetId = component.id;
+            if (draggedId === targetId) return;
+
+            const rect = this.getBoundingClientRect();
+            const midpoint = rect.top + rect.height / 2;
+            const insertBefore = e.clientY < midpoint;
+
+            reorderComponent(draggedId, targetId, insertBefore);
+
+            $(this).removeClass('drag-over-top drag-over-bottom');
+        });
+
+        // Initialize row drop zones if this is a row component
+        if (component.type === 'row') {
+            setTimeout(() => initRowDropZones($wrapper, component.id), 0);
+        }
+
+        // Initialize section drop zone if this is a section component
+        if (component.type === 'section') {
+            setTimeout(() => initSectionDropZone($wrapper, component.id), 0);
+        }
+
+        // Add delete child component handler for rows
+        $wrapper.find('.wpcalx-row-child-component .delete-child-component').on('click', function(e) {
+            e.stopPropagation();
+            const $childComponent = $(this).closest('.wpcalx-row-child-component');
+            const childId = $childComponent.data('child-id');
+            const childLabel = $childComponent.find('.child-label').text().trim();
+
+            if (confirm(`Delete "${childLabel}"?`)) {
+                // Find and remove the child component
+                if (component.children) {
+                    component.children.forEach(column => {
+                        if (Array.isArray(column)) {
+                            const childIndex = column.findIndex(c => c.id === childId);
+                            if (childIndex !== -1) {
+                                column.splice(childIndex, 1);
+                            }
+                        }
+                    });
+                    renderComponents();
+                }
+            }
+        });
+
+        // Add edit child component handler for rows
+        $wrapper.find('.wpcalx-row-child-component .edit-child-component').on('click', function(e) {
+            e.stopPropagation();
+            const $childComponent = $(this).closest('.wpcalx-row-child-component');
+            const childId = $childComponent.data('child-id');
+
+            // Find the child component
+            let childComponent = null;
+            if (component.children) {
+                component.children.forEach(column => {
+                    if (Array.isArray(column)) {
+                        const found = column.find(c => c.id === childId);
+                        if (found) childComponent = found;
+                    }
+                });
+            }
+
+            if (childComponent) {
+                openEditModal(childComponent);
+            }
+        });
+
+        // Add delete child component handler for sections
+        $wrapper.find('.wpcalx-section-child-component .delete-child-component').on('click', function(e) {
+            e.stopPropagation();
+            const $childComponent = $(this).closest('.wpcalx-section-child-component');
+            const childId = $childComponent.data('child-id');
+            const childLabel = $childComponent.find('.child-label').text().trim();
+
+            if (confirm(`Delete "${childLabel}"?`)) {
+                // Find and remove the child component
+                if (Array.isArray(component.children)) {
+                    const childIndex = component.children.findIndex(c => c.id === childId);
+                    if (childIndex !== -1) {
+                        component.children.splice(childIndex, 1);
+                        renderComponents();
+                    }
+                }
+            }
+        });
+
+        // Add edit child component handler for sections
+        $wrapper.find('.wpcalx-section-child-component .edit-child-component').on('click', function(e) {
+            e.stopPropagation();
+            const $childComponent = $(this).closest('.wpcalx-section-child-component');
+            const childId = $childComponent.data('child-id');
+
+            // Find the child component
+            const childComponent = component.children?.find(c => c.id === childId);
+
+            if (childComponent) {
+                openEditModal(childComponent);
+            }
+        });
+
+        // Add drag handlers for row child components
+        $wrapper.find('.wpcalx-row-child-component').each(function() {
+            const $childEl = $(this);
+            const childEl = this;
+
+            childEl.addEventListener('dragstart', function(e) {
+                e.stopPropagation();
+                const childId = $childEl.data('child-id');
+                const parentId = $childEl.data('parent-id');
+                const columnIndex = $childEl.data('column-index');
+
+                console.log('Row child dragstart:', { childId, parentId, columnIndex });
+
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('childId', childId);
+                e.dataTransfer.setData('sourceParentId', parentId);
+                e.dataTransfer.setData('sourceColumnIndex', columnIndex);
+                e.dataTransfer.setData('sourceType', 'row');
+                $(this).addClass('dragging-child');
+            });
+
+            childEl.addEventListener('dragend', function(e) {
+                $(this).removeClass('dragging-child');
+            });
+        });
+
+        // Add drag handlers for section child components
+        $wrapper.find('.wpcalx-section-child-component').each(function() {
+            const $childEl = $(this);
+            const childEl = this;
+
+            childEl.addEventListener('dragstart', function(e) {
+                e.stopPropagation();
+                const childId = $childEl.data('child-id');
+                const parentId = $childEl.data('parent-id');
+
+                console.log('Section child dragstart:', { childId, parentId });
+
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('childId', childId);
+                e.dataTransfer.setData('sourceParentId', parentId);
+                e.dataTransfer.setData('sourceType', 'section');
+                $(this).addClass('dragging-child');
+            });
+
+            childEl.addEventListener('dragend', function(e) {
+                $(this).removeClass('dragging-child');
+            });
+        });
+
+        return $wrapper;
+    }
+
+    /**
+     * Get component icon
+     */
+    function getComponentIcon(type) {
+        const icons = {
+            text: 'dashicons-edit',
+            number: 'dashicons-calculator',
+            currency: 'dashicons-money-alt',
+            date: 'dashicons-calendar-alt',
+            slider: 'dashicons-leftright',
+            select: 'dashicons-menu-alt',
+            radio: 'dashicons-marker',
+            checkbox: 'dashicons-yes',
+            result: 'dashicons-chart-bar',
+            display: 'dashicons-visibility',
+            row: 'dashicons-columns',
+            section: 'dashicons-grid-view',
+            heading: 'dashicons-editor-textcolor',
+            paragraph: 'dashicons-text',
+            divider: 'dashicons-minus',
+            table: 'dashicons-grid-view'
+        };
+        return icons[type] || 'dashicons-admin-generic';
+    }
+
+    /**
+     * Get component preview HTML
+     */
+    function getComponentPreview(component) {
+        switch(component.type) {
+            case 'text':
+            case 'number':
+            case 'currency':
+                return `<input type="${component.type === 'text' ? 'text' : 'number'}" class="preview-input" placeholder="${escapeHtml(component.label)}" disabled>`;
+
+            case 'date':
+                return `<input type="date" class="preview-input" disabled>`;
+
+            case 'slider':
+                return `<input type="range" min="${component.min}" max="${component.max}" value="${component.value}" class="preview-input" disabled>
+                        <div class="preview-value">${component.value}</div>`;
+
+            case 'select':
+                const selectOptions = component.options.map(opt =>
+                    `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`
+                ).join('');
+                return `<select class="preview-input" disabled>${selectOptions}</select>`;
+
+            case 'radio':
+                const radioOptions = component.options.map((opt, idx) =>
+                    `<label class="preview-radio">
+                        <input type="radio" name="preview_${component.id}" disabled ${idx === 0 ? 'checked' : ''}>
+                        ${escapeHtml(opt.label)}
+                    </label>`
+                ).join('');
+                return `<div class="preview-radio-group">${radioOptions}</div>`;
+
+            case 'checkbox':
+                return `<label class="preview-checkbox">
+                            <input type="checkbox" disabled>
+                            ${escapeHtml(component.label)}
+                        </label>`;
+
+            case 'result':
+            case 'display':
+                return `<div class="preview-result">
+                            <strong>Formula:</strong> ${escapeHtml(component.formula || 'Not set')}
+                        </div>`;
+
+            case 'row':
+                return getRowPreview(component);
+
+            case 'section':
+                return getSectionPreview(component);
+
+            case 'heading':
+                return `<${component.level} class="preview-heading">${escapeHtml(component.text)}</${component.level}>`;
+
+            case 'paragraph':
+                return `<p class="preview-paragraph">${escapeHtml(component.text)}</p>`;
+
+            case 'divider':
+                return `<hr class="preview-divider">`;
+
+            case 'table':
+                return getTablePreview(component);
+
+            case 'chart':
+                return getChartPreview(component);
+
+            default:
+                return `<div class="preview-generic">${escapeHtml(component.type)}</div>`;
+        }
+    }
+
+    /**
+     * Get row preview with columns
+     */
+    function getRowPreview(component) {
+        const layoutPresets = getLayoutPresets();
+        let preset = layoutPresets.find(p => p.value === component.layout);
+
+        // Handle 'equal' layout - match based on columns
+        if (!preset || component.layout === 'equal') {
+            if (component.columns === 2) {
+                preset = layoutPresets.find(p => p.value === '50-50');
+            } else if (component.columns === 3) {
+                preset = layoutPresets.find(p => p.value === '33-33-33');
+            } else if (component.columns === 4) {
+                preset = layoutPresets.find(p => p.value === '25-25-25-25');
+            } else {
+                preset = layoutPresets.find(p => p.value === 'equal');
+            }
+        }
+
+        if (!preset) preset = layoutPresets[0];
+
+        // Ensure children is properly structured as array of arrays
+        if (!Array.isArray(component.children) || component.children.length === 0) {
+            component.children = Array(component.columns || preset.columns).fill(null).map(() => []);
+        }
+
+        let columnsHtml = preset.widths.map((width, index) => {
+            const columnChildren = component.children[index] || [];
+            const childrenHtml = columnChildren.map(child => `
+                <div class="wpcalx-row-child-component" data-child-id="${child.id}" data-parent-id="${component.id}" data-column-index="${index}" draggable="true">
+                    <span class="dashicons dashicons-menu wpcalx-drag-handle" title="Drag to move"></span>
+                    <span class="dashicons ${getComponentIcon(child.type)}"></span>
+                    <span class="child-label">${escapeHtml(child.label)}</span>
+                    <div class="child-actions">
+                        <button type="button" class="button-icon edit-child-component" title="Edit">
+                            <span class="dashicons dashicons-edit"></span>
+                        </button>
+                        <button type="button" class="button-icon delete-child-component" title="Delete">
+                            <span class="dashicons dashicons-trash"></span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const emptyState = columnChildren.length === 0 ?
+                '<div class="wpcalx-row-column-empty">Drop components here</div>' : '';
+
+            return `
+                <div class="wpcalx-row-column" style="width: ${width}%" data-column-index="${index}">
+                    ${emptyState}
+                    ${childrenHtml}
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="preview-row-header">
+                <strong>Layout:</strong> ${escapeHtml(preset.label)}
+            </div>
+            <div class="preview-row-columns">${columnsHtml}</div>
+        `;
+    }
+
+    /**
+     * Get section preview with children
+     */
+    function getSectionPreview(component) {
+        const children = component.children || [];
+        const title = component.title || '';
+        const bgColor = component.bgColor || '#f9f9f9';
+        const showBorder = component.showBorder !== false;
+
+        const childrenHtml = children.map(child => `
+            <div class="wpcalx-section-child-component" data-child-id="${child.id}" data-parent-id="${component.id}" draggable="true">
+                <span class="dashicons dashicons-menu wpcalx-drag-handle" title="Drag to move"></span>
+                <span class="dashicons ${getComponentIcon(child.type)}"></span>
+                <span class="child-label">${escapeHtml(child.label)}</span>
+                <div class="child-actions">
+                    <button type="button" class="button-icon edit-child-component" title="Edit">
+                        <span class="dashicons dashicons-edit"></span>
+                    </button>
+                    <button type="button" class="button-icon delete-child-component" title="Delete">
+                        <span class="dashicons dashicons-trash"></span>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+        const emptyState = children.length === 0 ?
+            '<div class="wpcalx-section-empty">Drop components here</div>' : '';
+
+        const borderStyle = showBorder ? 'border: 1px solid #ddd;' : '';
+
+        return `
+            ${title ? `<div class="preview-section-header"><strong>${escapeHtml(title)}</strong></div>` : ''}
+            <div class="wpcalx-section-drop-zone" style="background: ${escapeHtml(bgColor)}; ${borderStyle} min-height: 60px; padding: 10px; border-radius: 4px;">
+                ${emptyState}
+                ${childrenHtml}
+            </div>
+        `;
+    }
+
+    /**
+     * Get layout presets
+     */
+    function getLayoutPresets() {
+        return [
+            { value: 'equal', label: 'Equal Width', columns: 1, widths: [100] },
+            { value: '50-50', label: '2 Columns (50/50)', columns: 2, widths: [50, 50] },
+            { value: '67-33', label: '2 Columns (67/33)', columns: 2, widths: [67, 33] },
+            { value: '33-67', label: '2 Columns (33/67)', columns: 2, widths: [33, 67] },
+            { value: '75-25', label: '2 Columns (75/25)', columns: 2, widths: [75, 25] },
+            { value: '25-75', label: '2 Columns (25/75)', columns: 2, widths: [25, 75] },
+            { value: '33-33-33', label: '3 Columns (33/33/33)', columns: 3, widths: [33, 34, 33] },
+            { value: '50-25-25', label: '3 Columns (50/25/25)', columns: 3, widths: [50, 25, 25] },
+            { value: '25-50-25', label: '3 Columns (25/50/25)', columns: 3, widths: [25, 50, 25] },
+            { value: '25-25-50', label: '3 Columns (25/25/50)', columns: 3, widths: [25, 25, 50] },
+            { value: '25-25-25-25', label: '4 Columns (25/25/25/25)', columns: 4, widths: [25, 25, 25, 25] }
+        ];
+    }
+
+    /**
+     * Edit component
+     */
+    function editComponent(componentId) {
+        const component = builderData.components.find(c => c.id === componentId);
+        if (!component) return;
+
+        // Open edit modal
+        openEditModal(component);
+    }
+
+    /**
+     * Open edit modal for component
+     */
+    function openEditModal(component) {
+        const fieldsHtml = generateEditFields(component);
+
+        const $modal = $('<div class="wpcalx-edit-modal">');
+        const $modalContent = $(`
+            <div class="wpcalx-edit-modal-content">
+                <div class="wpcalx-edit-modal-header">
+                    <h3>Edit ${escapeHtml(component.type.charAt(0).toUpperCase() + component.type.slice(1))}</h3>
+                    <button type="button" class="wpcalx-edit-modal-close">&times;</button>
+                </div>
+                <div class="wpcalx-edit-modal-body">
+                    ${fieldsHtml}
+                </div>
+                <div class="wpcalx-edit-modal-footer">
+                    <button type="button" class="button wpcalx-edit-modal-close">Cancel</button>
+                    <button type="button" class="button button-primary wpcalx-save-component" data-component-id="${component.id}">Save Changes</button>
+                </div>
+            </div>
+        `);
+
+        $modal.append($modalContent);
+        $('body').append($modal);
+        $modal.fadeIn(200);
+
+        // Close handlers
+        $modal.find('.wpcalx-edit-modal-close').on('click', function() {
+            closeEditModal($modal);
+        });
+
+        // Click outside to close
+        $modal.on('click', function(e) {
+            if ($(e.target).hasClass('wpcalx-edit-modal')) {
+                closeEditModal($modal);
+            }
+        });
+
+        // Save handler
+        $modal.find('.wpcalx-save-component').on('click', function() {
+            saveComponentFromModal(component, $modal);
+        });
+
+        // Add option handlers for select/radio
+        initOptionHandlers($modal);
+
+        // Initialize chart data handlers
+        if (component.type === 'chart') {
+            initChartDataHandlers($modal);
+        }
+
+        // Initialize CodeMirror for formula editors
+        initFormulaEditors($modal);
+
+        // Initialize row layout handlers
+        initRowLayoutHandlers($modal);
+
+        // Initialize table editor handlers
+        if (component.type === 'table') {
+            initTableEditorHandlers($modal, component);
+        }
+    }
+
+    /**
+     * Get formula buttons HTML
+     */
+    function getFormulaButtons() {
+        return `
+            <div class="wpcalx-formula-buttons">
+                <div class="wpcalx-formula-section">
+                    <span class="wpcalx-formula-section-label">Operators:</span>
+                    <button type="button" class="button wpcalx-formula-btn operator" data-insert="+">+</button>
+                    <button type="button" class="button wpcalx-formula-btn operator" data-insert="-">−</button>
+                    <button type="button" class="button wpcalx-formula-btn operator" data-insert="*">×</button>
+                    <button type="button" class="button wpcalx-formula-btn operator" data-insert="/">/</button>
+                    <button type="button" class="button wpcalx-formula-btn operator" data-insert="(">(</button>
+                    <button type="button" class="button wpcalx-formula-btn operator" data-insert=")">)</button>
+                </div>
+                <div class="wpcalx-formula-section">
+                    <span class="wpcalx-formula-section-label">Functions:</span>
+                    <button type="button" class="button wpcalx-formula-btn function" data-insert="SUM()">SUM</button>
+                    <button type="button" class="button wpcalx-formula-btn function" data-insert="AVG()">AVG</button>
+                    <button type="button" class="button wpcalx-formula-btn function" data-insert="MIN()">MIN</button>
+                    <button type="button" class="button wpcalx-formula-btn function" data-insert="MAX()">MAX</button>
+                    <button type="button" class="button wpcalx-formula-btn function" data-insert="IF()">IF</button>
+                    <button type="button" class="button wpcalx-formula-btn function" data-insert="ROUND()">ROUND</button>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * Generate edit fields based on component type
+     */
+    function generateEditFields(component) {
+        let fields = [];
+
+        // Common fields - always shown unless component type is divider
+        if (component.type !== 'divider') {
+            fields.push('<div class="wpcalx-fields-grid">');
+            fields.push(`
+                <div class="wpcalx-field">
+                    <label>Label</label>
+                    <input type="text" name="label" value="${escapeHtml(component.label)}" class="widefat">
+                </div>
+            `);
+
+            fields.push(`
+                <div class="wpcalx-field">
+                    <label>Name/ID <small>(Used for formulas)</small></label>
+                    <input type="text" name="name" value="${escapeHtml(component.name)}" class="widefat" pattern="[a-zA-Z_][a-zA-Z0-9_]*">
+                </div>
+            `);
+        } else {
+            fields.push('<div class="wpcalx-fields-grid">');
+        }
+
+        // Type-specific fields
+        switch(component.type) {
+            case 'text':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Placeholder</label>
+                        <input type="text" name="placeholder" value="${escapeHtml(component.placeholder || '')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Default Value</label>
+                        <input type="text" name="value" value="${escapeHtml(component.value || '')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(e.g., A1)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="A1">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Data Formula <small>(Optional calculation formula)</small></label>
+                        <textarea name="dataFormula" class="widefat wpcalx-formula-input" rows="2" placeholder="e.g., A1 * 1.15">${escapeHtml(component.dataFormula || '')}</textarea>
+                        ${getFormulaButtons()}
+                        <p class="description">Leave empty if this is a user input field</p>
+                    </div>
+                `);
+                break;
+
+            case 'number':
+            case 'currency':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Minimum Value</label>
+                        <input type="number" name="min" value="${component.min}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Maximum Value</label>
+                        <input type="number" name="max" value="${component.max}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Step</label>
+                        <input type="number" name="step" value="${component.step}" class="widefat" step="any">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Default Value</label>
+                        <input type="number" name="value" value="${component.value}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(e.g., A1)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="A1">
+                    </div>
+                `);
+                if (component.type === 'currency') {
+                    fields.push(`
+                        <div class="wpcalx-field">
+                            <label>Currency Symbol</label>
+                            <input type="text" name="currencySymbol" value="${escapeHtml(component.currencySymbol || '$')}" class="widefat">
+                        </div>
+                    `);
+                } else {
+                    fields.push(`
+                        <div class="wpcalx-field">
+                            <label>CSS Class <small>(Optional)</small></label>
+                            <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                        </div>
+                    `);
+                }
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Data Formula <small>(Optional calculation formula)</small></label>
+                        <textarea name="dataFormula" class="widefat wpcalx-formula-input" rows="2" placeholder="e.g., A1 * 1.15">${escapeHtml(component.dataFormula || '')}</textarea>
+                        ${getFormulaButtons()}
+                        <p class="description">Leave empty if this is a user input field</p>
+                    </div>
+                `);
+                if (component.type === 'currency') {
+                    fields.push(`
+                        <div class="wpcalx-field wpcalx-field-full">
+                            <label>CSS Class <small>(Optional)</small></label>
+                            <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                        </div>
+                    `);
+                }
+                break;
+
+            case 'slider':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Minimum Value</label>
+                        <input type="number" name="min" value="${component.min}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Maximum Value</label>
+                        <input type="number" name="max" value="${component.max}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Step</label>
+                        <input type="number" name="step" value="${component.step}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Default Value</label>
+                        <input type="number" name="value" value="${component.value}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(e.g., A1)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="A1">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>
+                            <input type="checkbox" name="showValue" ${component.showValue ? 'checked' : ''}>
+                            Show value label
+                        </label>
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Data Formula <small>(Optional calculation formula)</small></label>
+                        <textarea name="dataFormula" class="widefat wpcalx-formula-input" rows="2" placeholder="e.g., A1 * 1.15">${escapeHtml(component.dataFormula || '')}</textarea>
+                        ${getFormulaButtons()}
+                        <p class="description">Leave empty if this is a user input field</p>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'date':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Default Value</label>
+                        <input type="date" name="value" value="${escapeHtml(component.value || '')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Date Format <small>(e.g., YYYY-MM-DD)</small></label>
+                        <input type="text" name="format" value="${escapeHtml(component.format || 'YYYY-MM-DD')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(e.g., A1)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="A1">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Data Formula <small>(Optional calculation formula)</small></label>
+                        <textarea name="dataFormula" class="widefat wpcalx-formula-input" rows="2" placeholder="e.g., A1 * 1.15">${escapeHtml(component.dataFormula || '')}</textarea>
+                        ${getFormulaButtons()}
+                        <p class="description">Leave empty if this is a user input field</p>
+                    </div>
+                `);
+                break;
+
+            case 'select':
+            case 'radio':
+                const optionsHtml = (component.options || []).map((opt, idx) => `
+                    <div class="wpcalx-option-item" data-index="${idx}">
+                        <input type="text" name="option_label_${idx}" value="${escapeHtml(opt.label)}" placeholder="Label" class="option-label">
+                        <input type="text" name="option_value_${idx}" value="${escapeHtml(opt.value)}" placeholder="Value" class="option-value">
+                        <button type="button" class="button wpcalx-remove-option" data-index="${idx}">
+                            <span class="dashicons dashicons-trash"></span>
+                        </button>
+                    </div>
+                `).join('');
+
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>Options</label>
+                        <div class="wpcalx-options-list">
+                            ${optionsHtml}
+                        </div>
+                        <button type="button" class="button wpcalx-add-option">
+                            <span class="dashicons dashicons-plus-alt2"></span> Add Option
+                        </button>
+                    </div>
+                `);
+                fields.push('<div class="wpcalx-fields-grid">');
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Default Value</label>
+                        <input type="text" name="value" value="${escapeHtml(component.value || '')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(e.g., A1)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="A1">
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Data Formula <small>(Optional calculation formula)</small></label>
+                        <textarea name="dataFormula" class="widefat wpcalx-formula-input" rows="2" placeholder="e.g., A1 * 1.15">${escapeHtml(component.dataFormula || '')}</textarea>
+                        ${getFormulaButtons()}
+                        <p class="description">Leave empty if this is a user input field</p>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'checkbox':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>
+                            <input type="checkbox" name="value" ${component.value ? 'checked' : ''}>
+                            Checked by default
+                        </label>
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(e.g., A1)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="A1">
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Data Formula <small>(Optional calculation formula)</small></label>
+                        <textarea name="dataFormula" class="widefat wpcalx-formula-input" rows="2" placeholder="e.g., IF(A1>100, 1, 0)">${escapeHtml(component.dataFormula || '')}</textarea>
+                        ${getFormulaButtons()}
+                        <p class="description">Leave empty if this is a user input field</p>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'result':
+            case 'display':
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-formula-editor">
+                        <label>Formula <small>(e.g., A1 + A2 * 0.1)</small></label>
+                        <textarea name="formula" class="widefat wpcalx-formula-input" rows="3">${escapeHtml(component.formula || '')}</textarea>
+                        <div class="wpcalx-formula-buttons">
+                            <div class="wpcalx-formula-section">
+                                <span class="wpcalx-formula-section-label">Operators:</span>
+                                <button type="button" class="button wpcalx-formula-btn operator" data-insert="+">+</button>
+                                <button type="button" class="button wpcalx-formula-btn operator" data-insert="-">−</button>
+                                <button type="button" class="button wpcalx-formula-btn operator" data-insert="*">×</button>
+                                <button type="button" class="button wpcalx-formula-btn operator" data-insert="/">/</button>
+                                <button type="button" class="button wpcalx-formula-btn operator" data-insert="(">(</button>
+                                <button type="button" class="button wpcalx-formula-btn operator" data-insert=")">)</button>
+                            </div>
+                            <div class="wpcalx-formula-section">
+                                <span class="wpcalx-formula-section-label">Functions:</span>
+                                <button type="button" class="button wpcalx-formula-btn function" data-insert="SUM()">SUM</button>
+                                <button type="button" class="button wpcalx-formula-btn function" data-insert="AVG()">AVG</button>
+                                <button type="button" class="button wpcalx-formula-btn function" data-insert="MIN()">MIN</button>
+                                <button type="button" class="button wpcalx-formula-btn function" data-insert="MAX()">MAX</button>
+                                <button type="button" class="button wpcalx-formula-btn function" data-insert="IF()">IF</button>
+                                <button type="button" class="button wpcalx-formula-btn function" data-insert="ROUND()">ROUND</button>
+                            </div>
+                        </div>
+                        <p class="description">Use field names or cell references like A1, B2, etc.</p>
+                    </div>
+                `);
+                fields.push('<div class="wpcalx-fields-grid">');
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Data Format <small>(e.g., 0,0.00 or $0,0.00)</small></label>
+                        <input type="text" name="format" value="${escapeHtml(component.format || '')}" class="widefat" placeholder="0,0.00">
+                        <p class="description">Leave empty for default formatting</p>
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Data Cell <small>(Output cell reference)</small></label>
+                        <input type="text" name="dataCell" value="${escapeHtml(component.dataCell || '')}" class="widefat" placeholder="Z1">
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'heading':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Heading Text</label>
+                        <input type="text" name="text" value="${escapeHtml(component.text || '')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Heading Level</label>
+                        <select name="level" class="widefat">
+                            <option value="h1" ${component.level === 'h1' ? 'selected' : ''}>H1</option>
+                            <option value="h2" ${component.level === 'h2' ? 'selected' : ''}>H2</option>
+                            <option value="h3" ${component.level === 'h3' ? 'selected' : ''}>H3</option>
+                            <option value="h4" ${component.level === 'h4' ? 'selected' : ''}>H4</option>
+                            <option value="h5" ${component.level === 'h5' ? 'selected' : ''}>H5</option>
+                            <option value="h6" ${component.level === 'h6' ? 'selected' : ''}>H6</option>
+                        </select>
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'paragraph':
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>Paragraph Text</label>
+                        <textarea name="text" class="widefat" rows="4">${escapeHtml(component.text || '')}</textarea>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'row':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Number of Columns</label>
+                        <select name="columns" class="widefat">
+                            <option value="1" ${component.columns === 1 ? 'selected' : ''}>1 Column</option>
+                            <option value="2" ${component.columns === 2 ? 'selected' : ''}>2 Columns</option>
+                            <option value="3" ${component.columns === 3 ? 'selected' : ''}>3 Columns</option>
+                            <option value="4" ${component.columns === 4 ? 'selected' : ''}>4 Columns</option>
+                        </select>
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Layout Preset</label>
+                        <select name="layout" class="widefat wpcalx-layout-select">
+                            <option value="equal" ${component.layout === 'equal' ? 'selected' : ''}>Equal Width</option>
+                            ${component.columns === 2 ? `
+                                <option value="67-33" ${component.layout === '67-33' ? 'selected' : ''}>67% - 33%</option>
+                                <option value="33-67" ${component.layout === '33-67' ? 'selected' : ''}>33% - 67%</option>
+                                <option value="75-25" ${component.layout === '75-25' ? 'selected' : ''}>75% - 25%</option>
+                                <option value="25-75" ${component.layout === '25-75' ? 'selected' : ''}>25% - 75%</option>
+                            ` : ''}
+                            ${component.columns === 3 ? `
+                                <option value="50-25-25" ${component.layout === '50-25-25' ? 'selected' : ''}>50% - 25% - 25%</option>
+                                <option value="25-50-25" ${component.layout === '25-50-25' ? 'selected' : ''}>25% - 50% - 25%</option>
+                                <option value="25-25-50" ${component.layout === '25-25-50' ? 'selected' : ''}>25% - 25% - 50%</option>
+                            ` : ''}
+                            <option value="custom" ${component.layout === 'custom' ? 'selected' : ''}>Custom</option>
+                        </select>
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+
+                // Custom column widths
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-custom-widths" style="display: ${component.layout === 'custom' ? 'block' : 'none'}">
+                        <label>Custom Column Widths <small>(in percentages, e.g., "50, 30, 20")</small></label>
+                        <input type="text" name="customWidths" value="${escapeHtml(component.customWidths || '')}" class="widefat" placeholder="50, 30, 20">
+                        <p class="description">Enter widths separated by commas. Total should be 100%.</p>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'section':
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>Section Title <small>(Optional)</small></label>
+                        <input type="text" name="title" value="${escapeHtml(component.title || '')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>Background Color <small>(Optional)</small></label>
+                        <input type="color" name="bgColor" value="${escapeHtml(component.bgColor || '#f9f9f9')}">
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>
+                            <input type="checkbox" name="showBorder" ${component.showBorder ? 'checked' : ''}>
+                            Show Border
+                        </label>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'divider':
+                fields.push('</div>'); // Close grid
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'table':
+                const headers = component.headers || [];
+                const baseCell = component.baseCell || 'A1';
+                const cellData = component.cellData || {};
+
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Base Cell <small>(Starting position)</small></label>
+                        <input type="text" name="baseCell" value="${escapeHtml(baseCell)}" class="widefat" placeholder="A1" pattern="[A-Z]+[0-9]+">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Number of Rows</label>
+                        <input type="number" name="rows" value="${component.rows || 3}" min="1" max="20" class="widefat wpcalx-table-rows">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Number of Columns</label>
+                        <input type="number" name="columns" value="${component.columns || 3}" min="1" max="10" class="widefat wpcalx-table-columns">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>
+                            <input type="checkbox" name="showHeaders" ${component.showHeaders ? 'checked' : ''} class="wpcalx-table-show-headers">
+                            Show Headers
+                        </label>
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+
+                // Headers section
+                if (component.showHeaders) {
+                    fields.push(`
+                        <div class="wpcalx-field wpcalx-field-full wpcalx-table-headers-section">
+                            <label>Column Headers</label>
+                            <div class="wpcalx-table-headers-grid">
+                    `);
+                    for (let c = 0; c < (component.columns || 3); c++) {
+                        const cellRef = getCellRef(baseCell, c, 0);
+                        const headerText = headers[c] || `Column ${c + 1}`;
+                        fields.push(`
+                            <div class="wpcalx-table-header-item">
+                                <label>${cellRef}</label>
+                                <input type="text" name="header_${c}" value="${escapeHtml(headerText)}" class="widefat" placeholder="Header ${c + 1}">
+                            </div>
+                        `);
+                    }
+                    fields.push(`
+                            </div>
+                        </div>
+                    `);
+                }
+
+                // Cell data editor
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>Cell Values/Formulas <small>(Optional - leave empty for user input)</small></label>
+                        <button type="button" class="button wpcalx-toggle-cell-editor">
+                            <span class="dashicons dashicons-edit"></span> Edit Cell Contents
+                        </button>
+                        <div class="wpcalx-cell-editor" style="display: none;">
+                            <div class="wpcalx-cell-editor-grid" data-table-base="${escapeHtml(baseCell)}">
+                                <!-- Dynamically generated cell inputs -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+
+            case 'chart':
+                fields.push(`
+                    <div class="wpcalx-field">
+                        <label>Chart Title</label>
+                        <input type="text" name="chartTitle" value="${escapeHtml(component.chartTitle || 'Chart Title')}" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Chart Type</label>
+                        <select name="chartType" class="widefat">
+                            <option value="bar" ${component.chartType === 'bar' ? 'selected' : ''}>Bar Chart</option>
+                            <option value="line" ${component.chartType === 'line' ? 'selected' : ''}>Line Chart</option>
+                            <option value="pie" ${component.chartType === 'pie' ? 'selected' : ''}>Pie Chart</option>
+                            <option value="doughnut" ${component.chartType === 'doughnut' ? 'selected' : ''}>Doughnut Chart</option>
+                        </select>
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Width (px)</label>
+                        <input type="number" name="width" value="${component.width || 400}" min="200" max="1200" class="widefat">
+                    </div>
+                    <div class="wpcalx-field">
+                        <label>Height (px)</label>
+                        <input type="number" name="height" value="${component.height || 300}" min="150" max="800" class="widefat">
+                    </div>
+                `);
+                fields.push('</div>'); // Close grid
+
+                fields.push(`
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>Data Source</label>
+                        <select name="dataSource" class="widefat wpcalx-chart-data-source">
+                            <option value="manual" ${component.dataSource === 'manual' ? 'selected' : ''}>Manual Entry</option>
+                            <option value="cell-range" ${component.dataSource === 'cell-range' ? 'selected' : ''}>Cell Range</option>
+                        </select>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-chart-manual-section" style="display: ${component.dataSource === 'manual' ? 'block' : 'none'};">
+                        <label>Chart Data</label>
+                        <div class="wpcalx-chart-data-list">
+                `);
+
+                const labels = component.labels || ['Label 1', 'Label 2', 'Label 3'];
+                const dataValues = component.dataValues || [10, 20, 30];
+                for (let i = 0; i < labels.length; i++) {
+                    fields.push(`
+                        <div class="wpcalx-chart-data-item">
+                            <input type="text" class="chart-label" value="${escapeHtml(labels[i])}" placeholder="Label">
+                            <input type="number" class="chart-value" value="${dataValues[i]}" placeholder="Value">
+                            <button type="button" class="button wpcalx-remove-chart-data">
+                                <span class="dashicons dashicons-no"></span>
+                            </button>
+                        </div>
+                    `);
+                }
+
+                fields.push(`
+                        </div>
+                        <button type="button" class="button wpcalx-add-chart-data">
+                            <span class="dashicons dashicons-plus-alt"></span> Add Data Point
+                        </button>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full wpcalx-chart-range-section" style="display: ${component.dataSource === 'cell-range' ? 'block' : 'none'};">
+                        <label>Cell Range <small>(e.g., A1:A10 for values)</small></label>
+                        <input type="text" name="cellRange" value="${escapeHtml(component.cellRange || '')}" class="widefat" placeholder="A1:A10">
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>
+                            <input type="checkbox" name="showLegend" ${component.showLegend ? 'checked' : ''}>
+                            Show Legend
+                        </label>
+                    </div>
+                    <div class="wpcalx-field wpcalx-field-full">
+                        <label>CSS Class <small>(Optional)</small></label>
+                        <input type="text" name="cssClass" value="${escapeHtml(component.cssClass || '')}" class="widefat">
+                    </div>
+                `);
+                break;
+        }
+
+        return fields.join('');
+    }
+
+    /**
+     * Initialize option handlers for select/radio
+     */
+    function initOptionHandlers($modal) {
+        // Add option
+        $modal.find('.wpcalx-add-option').on('click', function() {
+            const $list = $(this).siblings('.wpcalx-options-list');
+            const index = $list.find('.wpcalx-option-item').length;
+            const $newOption = $(`
+                <div class="wpcalx-option-item" data-index="${index}">
+                    <input type="text" name="option_label_${index}" value="" placeholder="Label" class="option-label">
+                    <input type="text" name="option_value_${index}" value="" placeholder="Value" class="option-value">
+                    <button type="button" class="button wpcalx-remove-option" data-index="${index}">
+                        <span class="dashicons dashicons-trash"></span>
+                    </button>
+                </div>
+            `);
+            $list.append($newOption);
+
+            // Add remove handler
+            $newOption.find('.wpcalx-remove-option').on('click', function() {
+                $(this).closest('.wpcalx-option-item').remove();
+            });
+        });
+
+        // Remove option
+        $modal.find('.wpcalx-remove-option').on('click', function() {
+            $(this).closest('.wpcalx-option-item').remove();
+        });
+
+        // Formula button handlers
+        $modal.find('.wpcalx-formula-btn').on('click', function() {
+            const insertText = $(this).data('insert');
+            const $editor = $(this).closest('.wpcalx-formula-editor');
+            const $textarea = $editor.find('.wpcalx-formula-input');
+
+            // Check if CodeMirror is initialized
+            if ($editor.data('codemirror')) {
+                const cm = $editor.data('codemirror');
+                const doc = cm.getDoc();
+                const cursor = doc.getCursor();
+                doc.replaceRange(insertText, cursor);
+
+                // Position cursor
+                if (insertText.includes('()')) {
+                    const newPos = { line: cursor.line, ch: cursor.ch + insertText.length - 1 };
+                    doc.setCursor(newPos);
+                } else {
+                    const newPos = { line: cursor.line, ch: cursor.ch + insertText.length };
+                    doc.setCursor(newPos);
+                }
+                cm.focus();
+            } else {
+                // Fallback for plain textarea
+                const textarea = $textarea[0];
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const text = $textarea.val();
+
+                // Insert at cursor position
+                const newText = text.substring(0, start) + insertText + text.substring(end);
+                $textarea.val(newText);
+
+                // Set cursor position
+                const cursorPos = start + insertText.length - (insertText.includes('()') ? 1 : 0);
+                textarea.setSelectionRange(cursorPos, cursorPos);
+                textarea.focus();
+            }
+        });
+    }
+
+    /**
+     * Initialize chart data handlers
+     */
+    function initChartDataHandlers($modal) {
+        // Toggle between manual and cell-range data source
+        $modal.find('.wpcalx-chart-data-source').on('change', function() {
+            const dataSource = $(this).val();
+            if (dataSource === 'manual') {
+                $modal.find('.wpcalx-chart-manual-section').show();
+                $modal.find('.wpcalx-chart-range-section').hide();
+            } else {
+                $modal.find('.wpcalx-chart-manual-section').hide();
+                $modal.find('.wpcalx-chart-range-section').show();
+            }
+        });
+
+        // Add chart data point
+        $modal.find('.wpcalx-add-chart-data').on('click', function() {
+            const $list = $(this).siblings('.wpcalx-chart-data-list');
+            const index = $list.find('.wpcalx-chart-data-item').length;
+            const $newItem = $(`
+                <div class="wpcalx-chart-data-item">
+                    <input type="text" class="chart-label" value="" placeholder="Label">
+                    <input type="number" class="chart-value" value="0" placeholder="Value">
+                    <button type="button" class="button wpcalx-remove-chart-data">
+                        <span class="dashicons dashicons-no"></span>
+                    </button>
+                </div>
+            `);
+            $list.append($newItem);
+
+            // Add remove handler
+            $newItem.find('.wpcalx-remove-chart-data').on('click', function() {
+                $(this).closest('.wpcalx-chart-data-item').remove();
+            });
+        });
+
+        // Remove chart data point
+        $modal.find('.wpcalx-remove-chart-data').on('click', function() {
+            $(this).closest('.wpcalx-chart-data-item').remove();
+        });
+    }
+
+    /**
+     * Initialize CodeMirror for formula editors
+     */
+    function initFormulaEditors($modal) {
+        if (typeof CodeMirror === 'undefined') {
+            console.warn('CodeMirror not loaded');
+            return;
+        }
+
+        // Initialize CodeMirror for all formula textareas (both main formula and data-formula)
+        $modal.find('textarea.wpcalx-formula-input').each(function() {
+            const textarea = this;
+            const $textarea = $(textarea);
+            const $editor = $textarea.closest('.wpcalx-formula-editor');
+
+            // Initialize CodeMirror
+            const cm = CodeMirror.fromTextArea(textarea, {
+                mode: 'javascript',
+                lineNumbers: true,
+                lineWrapping: true,
+                theme: 'default',
+                indentUnit: 2,
+                tabSize: 2,
+                matchBrackets: true,
+                autoCloseBrackets: true,
+                viewportMargin: Infinity,
+                extraKeys: {
+                    'Ctrl-Space': 'autocomplete'
+                }
+            });
+
+            // Store CodeMirror instance
+            $editor.data('codemirror', cm);
+
+            // Update textarea on change
+            cm.on('change', function() {
+                cm.save();
+            });
+        });
+    }
+
+    /**
+     * Initialize row layout handlers
+     */
+    function initRowLayoutHandlers($modal) {
+        const $columnsSelect = $modal.find('select[name="columns"]');
+        const $layoutSelect = $modal.find('select[name="layout"]');
+        const $customWidths = $modal.find('.wpcalx-custom-widths');
+
+        // Update layout presets when columns change
+        $columnsSelect.on('change', function() {
+            const columns = parseInt($(this).val());
+            updateLayoutPresets($layoutSelect, columns);
+        });
+
+        // Show/hide custom widths field
+        $layoutSelect.on('change', function() {
+            if ($(this).val() === 'custom') {
+                $customWidths.show();
+            } else {
+                $customWidths.hide();
+            }
+        });
+    }
+
+    /**
+     * Update layout presets based on column count
+     */
+    function updateLayoutPresets($select, columns) {
+        const currentValue = $select.val();
+        let options = '<option value="equal">Equal Width</option>';
+
+        if (columns === 2) {
+            options += `
+                <option value="67-33">67% - 33%</option>
+                <option value="33-67">33% - 67%</option>
+                <option value="75-25">75% - 25%</option>
+                <option value="25-75">25% - 75%</option>
+            `;
+        } else if (columns === 3) {
+            options += `
+                <option value="50-25-25">50% - 25% - 25%</option>
+                <option value="25-50-25">25% - 50% - 25%</option>
+                <option value="25-25-50">25% - 25% - 50%</option>
+            `;
+        }
+
+        options += '<option value="custom">Custom</option>';
+        $select.html(options);
+
+        // Try to maintain the current value if it's still valid
+        if ($select.find(`option[value="${currentValue}"]`).length > 0) {
+            $select.val(currentValue);
+        } else {
+            $select.val('equal');
+        }
+    }
+
+    /**
+     * Initialize table editor handlers
+     */
+    function initTableEditorHandlers($modal, component) {
+        const $toggleBtn = $modal.find('.wpcalx-toggle-cell-editor');
+        const $cellEditor = $modal.find('.wpcalx-cell-editor');
+        const $cellEditorGrid = $modal.find('.wpcalx-cell-editor-grid');
+
+        // Generate cell editor grid
+        function regenerateCellGrid() {
+            const rows = parseInt($modal.find('input[name="rows"]').val()) || 3;
+            const cols = parseInt($modal.find('input[name="columns"]').val()) || 3;
+            const showHeaders = $modal.find('input[name="showHeaders"]').is(':checked');
+            const baseCell = $modal.find('input[name="baseCell"]').val() || 'A1';
+            const cellData = component.cellData || {};
+
+            $cellEditorGrid.empty().attr('data-table-base', baseCell);
+            $cellEditorGrid.css('grid-template-columns', `repeat(${cols}, 1fr)`);
+
+            const startRow = showHeaders ? 1 : 0;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cellRef = getCellRef(baseCell, c, startRow + r);
+                    const cellValue = cellData[cellRef] || '';
+
+                    const $cellInput = $(`
+                        <div class="wpcalx-cell-input-wrapper">
+                            <label>${cellRef}</label>
+                            <input type="text"
+                                   class="widefat wpcalx-cell-input"
+                                   data-cell-ref="${cellRef}"
+                                   value="${escapeHtml(cellValue)}"
+                                   placeholder="Value or formula">
+                        </div>
+                    `);
+
+                    $cellEditorGrid.append($cellInput);
+                }
+            }
+        }
+
+        // Toggle cell editor visibility
+        $toggleBtn.on('click', function(e) {
+            e.preventDefault();
+            if ($cellEditor.is(':visible')) {
+                $cellEditor.slideUp(200);
+                $(this).find('.dashicons').removeClass('dashicons-no').addClass('dashicons-edit');
+            } else {
+                regenerateCellGrid();
+                $cellEditor.slideDown(200);
+                $(this).find('.dashicons').removeClass('dashicons-edit').addClass('dashicons-no');
+            }
+        });
+
+        // Update headers when columns change
+        $modal.find('.wpcalx-table-columns').on('change', function() {
+            const cols = parseInt($(this).val()) || 3;
+            const $headersSection = $modal.find('.wpcalx-table-headers-grid');
+            if ($headersSection.length) {
+                $headersSection.empty();
+                const baseCell = $modal.find('input[name="baseCell"]').val() || 'A1';
+                const headers = component.headers || [];
+
+                for (let c = 0; c < cols; c++) {
+                    const cellRef = getCellRef(baseCell, c, 0);
+                    const headerText = headers[c] || `Column ${c + 1}`;
+                    $headersSection.append(`
+                        <div class="wpcalx-table-header-item">
+                            <label>${cellRef}</label>
+                            <input type="text" name="header_${c}" value="${escapeHtml(headerText)}" class="widefat" placeholder="Header ${c + 1}">
+                        </div>
+                    `);
+                }
+            }
+
+            if ($cellEditor.is(':visible')) {
+                regenerateCellGrid();
+            }
+        });
+
+        // Update on rows change
+        $modal.find('.wpcalx-table-rows').on('change', function() {
+            if ($cellEditor.is(':visible')) {
+                regenerateCellGrid();
+            }
+        });
+
+        // Update on base cell change
+        $modal.find('input[name="baseCell"]').on('change', function() {
+            if ($cellEditor.is(':visible')) {
+                regenerateCellGrid();
+            }
+        });
+
+        // Toggle headers section
+        $modal.find('.wpcalx-table-show-headers').on('change', function() {
+            const $headersSection = $modal.find('.wpcalx-table-headers-section');
+            if ($(this).is(':checked')) {
+                if ($headersSection.length === 0) {
+                    // Recreate headers section
+                    const cols = parseInt($modal.find('.wpcalx-table-columns').val()) || 3;
+                    const baseCell = $modal.find('input[name="baseCell"]').val() || 'A1';
+                    const headers = component.headers || [];
+
+                    let headersHtml = '<div class="wpcalx-field wpcalx-field-full wpcalx-table-headers-section"><label>Column Headers</label><div class="wpcalx-table-headers-grid">';
+                    for (let c = 0; c < cols; c++) {
+                        const cellRef = getCellRef(baseCell, c, 0);
+                        const headerText = headers[c] || `Column ${c + 1}`;
+                        headersHtml += `
+                            <div class="wpcalx-table-header-item">
+                                <label>${cellRef}</label>
+                                <input type="text" name="header_${c}" value="${escapeHtml(headerText)}" class="widefat" placeholder="Header ${c + 1}">
+                            </div>
+                        `;
+                    }
+                    headersHtml += '</div></div>';
+
+                    $modal.find('.wpcalx-fields-grid').after(headersHtml);
+                }
+            } else {
+                $headersSection.remove();
+            }
+
+            if ($cellEditor.is(':visible')) {
+                regenerateCellGrid();
+            }
+        });
+    }
+
+    /**
+     * Save component from modal
+     */
+    function saveComponentFromModal(component, $modal) {
+        // Save all CodeMirror instances to textareas before reading values
+        $modal.find('.wpcalx-formula-editor').each(function() {
+            const cm = $(this).data('codemirror');
+            if (cm) {
+                cm.save();
+            }
+        });
+
+        // Get form data
+        const $body = $modal.find('.wpcalx-edit-modal-body');
+
+        // Common fields
+        component.label = $body.find('input[name="label"]').val().trim();
+        component.name = $body.find('input[name="name"]').val().trim();
+
+        // Type-specific fields
+        switch(component.type) {
+            case 'text':
+                component.placeholder = $body.find('input[name="placeholder"]').val();
+                component.value = $body.find('input[name="value"]').val();
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.dataFormula = $body.find('textarea[name="dataFormula"]').val().trim();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'number':
+            case 'currency':
+                component.min = parseFloat($body.find('input[name="min"]').val()) || 0;
+                component.max = parseFloat($body.find('input[name="max"]').val()) || 1000000;
+                component.step = parseFloat($body.find('input[name="step"]').val()) || 1;
+                component.value = parseFloat($body.find('input[name="value"]').val()) || 0;
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.dataFormula = $body.find('textarea[name="dataFormula"]').val().trim();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                if (component.type === 'currency') {
+                    component.currencySymbol = $body.find('input[name="currencySymbol"]').val() || '$';
+                }
+                break;
+
+            case 'slider':
+                component.min = parseFloat($body.find('input[name="min"]').val()) || 0;
+                component.max = parseFloat($body.find('input[name="max"]').val()) || 100;
+                component.step = parseFloat($body.find('input[name="step"]').val()) || 1;
+                component.value = parseFloat($body.find('input[name="value"]').val()) || 0;
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.dataFormula = $body.find('textarea[name="dataFormula"]').val().trim();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                component.showValue = $body.find('input[name="showValue"]').is(':checked');
+                break;
+
+            case 'date':
+                component.value = $body.find('input[name="value"]').val();
+                component.format = $body.find('input[name="format"]').val() || 'YYYY-MM-DD';
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.dataFormula = $body.find('textarea[name="dataFormula"]').val().trim();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'select':
+            case 'radio':
+                const options = [];
+                $body.find('.wpcalx-option-item').each(function() {
+                    const label = $(this).find('.option-label').val().trim();
+                    const value = $(this).find('.option-value').val().trim();
+                    if (label && value) {
+                        options.push({ label, value });
+                    }
+                });
+                component.options = options.length > 0 ? options : [{ label: 'Option 1', value: '1' }];
+                component.value = $body.find('input[name="value"]').val();
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.dataFormula = $body.find('textarea[name="dataFormula"]').val().trim();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'checkbox':
+                component.value = $body.find('input[name="value"]').is(':checked');
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.dataFormula = $body.find('textarea[name="dataFormula"]').val().trim();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'result':
+            case 'display':
+                component.formula = $body.find('textarea[name="formula"]').val().trim();
+                component.format = $body.find('input[name="format"]').val().trim();
+                component.dataCell = $body.find('input[name="dataCell"]').val().trim().toUpperCase();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'heading':
+                component.text = $body.find('input[name="text"]').val();
+                component.level = $body.find('select[name="level"]').val();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'paragraph':
+                component.text = $body.find('textarea[name="text"]').val();
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'row':
+                const newColumns = parseInt($body.find('select[name="columns"]').val());
+                const newLayout = $body.find('select[name="layout"]').val();
+                const customWidths = $body.find('input[name="customWidths"]').val();
+
+                // If columns changed, we need to adjust children
+                if (newColumns !== component.columns) {
+                    // Preserve existing children or create empty arrays
+                    const oldChildren = component.children || [];
+                    const newChildren = [];
+
+                    for (let i = 0; i < newColumns; i++) {
+                        newChildren.push(oldChildren[i] || []);
+                    }
+
+                    component.children = newChildren;
+                }
+
+                component.columns = newColumns;
+                component.layout = newLayout;
+                component.customWidths = customWidths;
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'section':
+                component.title = $body.find('input[name="title"]').val();
+                component.bgColor = $body.find('input[name="bgColor"]').val();
+                component.showBorder = $body.find('input[name="showBorder"]').is(':checked');
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'divider':
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+                break;
+
+            case 'table':
+                component.baseCell = $body.find('input[name="baseCell"]').val().trim().toUpperCase() || 'A1';
+                component.rows = parseInt($body.find('input[name="rows"]').val()) || 3;
+                component.columns = parseInt($body.find('input[name="columns"]').val()) || 3;
+                component.showHeaders = $body.find('input[name="showHeaders"]').is(':checked');
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+
+                // Save headers
+                component.headers = [];
+                for (let i = 0; i < component.columns; i++) {
+                    const headerVal = $body.find(`input[name="header_${i}"]`).val();
+                    component.headers.push(headerVal || `Column ${i + 1}`);
+                }
+
+                // Save cell data
+                component.cellData = {};
+                $body.find('.wpcalx-cell-input').each(function() {
+                    const cellRef = $(this).data('cell-ref');
+                    const cellValue = $(this).val().trim();
+                    if (cellValue) {
+                        component.cellData[cellRef] = cellValue;
+                    }
+                });
+                break;
+
+            case 'chart':
+                component.chartTitle = $body.find('input[name="chartTitle"]').val().trim();
+                component.chartType = $body.find('select[name="chartType"]').val();
+                component.width = parseInt($body.find('input[name="width"]').val()) || 400;
+                component.height = parseInt($body.find('input[name="height"]').val()) || 300;
+                component.dataSource = $body.find('select[name="dataSource"]').val();
+                component.showLegend = $body.find('input[name="showLegend"]').is(':checked');
+                component.cssClass = $body.find('input[name="cssClass"]').val().trim();
+
+                if (component.dataSource === 'manual') {
+                    component.labels = [];
+                    component.dataValues = [];
+                    $body.find('.wpcalx-chart-data-item').each(function() {
+                        const label = $(this).find('.chart-label').val().trim();
+                        const value = parseFloat($(this).find('.chart-value').val()) || 0;
+                        if (label) {
+                            component.labels.push(label);
+                            component.dataValues.push(value);
+                        }
+                    });
+                } else {
+                    component.cellRange = $body.find('input[name="cellRange"]').val().trim();
+                }
+                break;
+        }
+
+        // Close modal and re-render
+        closeEditModal($modal);
+        renderComponents();
+    }
+
+    /**
+     * Close edit modal
+     */
+    function closeEditModal($modal) {
+        $modal.fadeOut(200, function() {
+            $(this).remove();
+        });
+    }
+
+    /**
+     * Change row layout
+     */
+    function changeRowLayout(component) {
+        const layoutPresets = getLayoutPresets();
+        let options = layoutPresets.map((preset, idx) =>
+            `${idx + 1}. ${preset.label}`
+        ).join('\n');
+
+        const choice = prompt(`Choose layout:\n${options}\n\nEnter number (1-${layoutPresets.length}):`);
+        if (choice !== null) {
+            const index = parseInt(choice) - 1;
+            if (index >= 0 && index < layoutPresets.length) {
+                const oldColumns = component.children ? component.children.length : 0;
+                const newPreset = layoutPresets[index];
+
+                component.layout = newPreset.value;
+                component.columns = newPreset.columns;
+
+                // Restructure children array to match new column count
+                const oldChildren = component.children || [];
+                const newChildren = Array(newPreset.columns).fill(null).map(() => []);
+
+                // Redistribute existing children
+                let childIndex = 0;
+                for (let i = 0; i < oldColumns && i < oldChildren.length; i++) {
+                    if (Array.isArray(oldChildren[i])) {
+                        oldChildren[i].forEach(child => {
+                            if (childIndex < newChildren.length) {
+                                newChildren[childIndex % newChildren.length].push(child);
+                                childIndex++;
+                            }
+                        });
+                    }
+                }
+
+                component.children = newChildren;
+                renderComponents();
+            }
+        }
+    }
+
+    /**
+     * Reorder component in the canvas
+     */
+    function reorderComponent(draggedId, targetId, insertBefore) {
+        const draggedIndex = builderData.components.findIndex(c => c.id === draggedId);
+        const targetIndex = builderData.components.findIndex(c => c.id === targetId);
+
+        if (draggedIndex === -1 || targetIndex === -1) return;
+
+        // Remove the dragged component
+        const [draggedComponent] = builderData.components.splice(draggedIndex, 1);
+
+        // Calculate new index
+        let newIndex = targetIndex;
+        if (draggedIndex < targetIndex && !insertBefore) {
+            newIndex = targetIndex;
+        } else if (draggedIndex < targetIndex && insertBefore) {
+            newIndex = targetIndex - 1;
+        } else if (draggedIndex > targetIndex && insertBefore) {
+            newIndex = targetIndex;
+        } else if (draggedIndex > targetIndex && !insertBefore) {
+            newIndex = targetIndex + 1;
+        }
+
+        // Insert at new position
+        builderData.components.splice(newIndex, 0, draggedComponent);
+
+        // Re-render
+        renderComponents();
+    }
+
+    /**
+     * Delete component
+     */
+    function deleteComponent(componentId) {
+        if (!confirm('Are you sure you want to delete this component?')) {
+            return;
+        }
+
+        builderData.components = builderData.components.filter(c => c.id !== componentId);
+        renderComponents();
+
+        if (builderData.components.length === 0) {
+            showEmptyState();
+        }
+    }
+
+    /**
+     * Show empty state
+     */
+    function showEmptyState() {
+        $('#wpcalx-canvas-drop-zone').html(`
+            <div class="wpcalx-canvas-empty">
+                <span class="dashicons dashicons-plus-alt"></span>
+                <p>Drop components here to start building</p>
+            </div>
+        `);
+    }
+
+    /**
+     * Initialize toolbar actions
+     */
+    function initToolbarActions() {
+        $('#wpcalx-toggle-drawer').on('click', function() {
+            $('#wpcalx-drawer').toggleClass('mobile-open');
+        });
+
+        $('#wpcalx-close-drawer').on('click', function() {
+            $('#wpcalx-drawer').removeClass('mobile-open');
+        });
+
+        $('#wpcalx-preview-calc').on('click', function() {
+            alert('Preview functionality coming soon!');
+        });
+
+        $('#wpcalx-view-json').on('click', function() {
+            const json = JSON.stringify(builderData, null, 2);
+            const $modal = $('<div class="wpcalx-json-modal">')
+                .html(`
+                    <div class="wpcalx-json-modal-content">
+                        <div class="wpcalx-json-modal-header">
+                            <h3>JSON Configuration</h3>
+                            <button type="button" class="wpcalx-json-modal-close">&times;</button>
+                        </div>
+                        <div class="wpcalx-json-modal-body">
+                            <textarea readonly>${escapeHtml(json)}</textarea>
+                        </div>
+                        <div class="wpcalx-json-modal-footer">
+                            <button type="button" class="button" onclick="navigator.clipboard.writeText(${JSON.stringify(json)})">Copy to Clipboard</button>
+                            <button type="button" class="button button-primary wpcalx-json-modal-close">Close</button>
+                        </div>
+                    </div>
+                `);
+
+            $('body').append($modal);
+            $modal.fadeIn(200);
+
+            $modal.find('.wpcalx-json-modal-close').on('click', function() {
+                $modal.fadeOut(200, function() {
+                    $(this).remove();
+                });
+            });
+        });
+    }
+
+    /**
+     * Initialize save configuration
+     */
+    function initSaveConfig() {
+        $('#wpcalx-save-config').on('click', function() {
+            saveConfiguration();
+        });
+    }
+
+    /**
+     * Save configuration
+     */
+    function saveConfiguration() {
+        const $button = $('#wpcalx-save-config');
+        const originalText = $button.text();
+
+        $.ajax({
+            url: wpcalxAdmin.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'wpcalx_save_calculator',
+                nonce: wpcalxAdmin.nonce,
+                id: $('#wpcalx-calculator-id').val(),
+                config: JSON.stringify(builderData)
+            },
+            beforeSend: function() {
+                $button.prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span> Saving...');
+            },
+            success: function(response) {
+                if (response.success) {
+                    $button.html('<span class="dashicons dashicons-yes"></span> Saved!');
+                    setTimeout(function() {
+                        $button.html(originalText);
+                    }, 2000);
+                } else {
+                    alert('Error: ' + (response.data || 'Failed to save configuration'));
+                }
+            },
+            error: function() {
+                alert('Error: Failed to save configuration');
+            },
+            complete: function() {
+                $button.prop('disabled', false);
+            }
+        });
+    }
+
+    /**
+     * Escape HTML
+     */
+    function escapeHtml(text) {
+        if (!text) return '';
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+})(jQuery);

@@ -1,0 +1,105 @@
+<?php
+/**
+ * Plugin Name: WP CalxJS
+ * Plugin URI: https://github.com/xsanisty/calx.js
+ * Description: Add powerful spreadsheet-like calculations to your WordPress site with CalxJS
+ * Version: 1.0.0
+ * Author: Sanisty
+ * Author URI: https://github.com/xsanisty
+ * License: MIT
+ * Text Domain: wpcalx
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Define plugin constants
+define('WPCALX_VERSION', '1.0.0');
+define('WPCALX_PLUGIN_DIR', plugin_dir_path(__FILE__));
+define('WPCALX_PLUGIN_URL', plugin_dir_url(__FILE__));
+
+// Include required files
+require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-database.php';
+require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-shortcode.php';
+require_once WPCALX_PLUGIN_DIR . 'admin/class-wpcalx-admin.php';
+
+/**
+ * Main WPCalx Class
+ */
+class WPCalx {
+    private static $instance = null;
+
+    public static function get_instance() {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    private function __construct() {
+        // Initialize plugin
+        add_action('plugins_loaded', array($this, 'init'));
+
+        // Register activation/deactivation hooks
+        register_activation_hook(__FILE__, array($this, 'activate'));
+        register_deactivation_hook(__FILE__, array($this, 'deactivate'));
+    }
+
+    public function init() {
+        // Initialize database
+        WPCalx_Database::get_instance();
+
+        // Initialize shortcode
+        WPCalx_Shortcode::get_instance();
+
+        // Initialize admin if in admin area
+        if (is_admin()) {
+            WPCalx_Admin::get_instance();
+        }
+
+        // Enqueue scripts and styles
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_frontend_assets'));
+    }
+
+    public function enqueue_frontend_assets() {
+        // Enqueue CalxJS library
+        wp_enqueue_script(
+            'calx-js',
+            WPCALX_PLUGIN_URL . 'assets/js/calx.js',
+            array(),
+            WPCALX_VERSION,
+            true
+        );
+
+        // Enqueue plugin CSS
+        wp_enqueue_style(
+            'wpcalx-frontend',
+            WPCALX_PLUGIN_URL . 'assets/css/frontend.css',
+            array(),
+            WPCALX_VERSION
+        );
+
+        // Enqueue plugin JS
+        wp_enqueue_script(
+            'wpcalx-frontend',
+            WPCALX_PLUGIN_URL . 'assets/js/frontend.js',
+            array('calx-js'),
+            WPCALX_VERSION,
+            true
+        );
+    }
+
+    public function activate() {
+        WPCalx_Database::create_tables();
+        flush_rewrite_rules();
+    }
+
+    public function deactivate() {
+        flush_rewrite_rules();
+    }
+}
+
+// Initialize the plugin
+WPCalx::get_instance();

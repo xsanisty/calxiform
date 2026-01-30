@@ -1,0 +1,105 @@
+/**
+ * Frontend styles for WPCalx
+ */
+
+.wpcalx-calculator {
+    margin: 20px 0;
+}
+
+.wpcalx-calculator-wrapper {
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.wpcalx-calculator h2 {
+    margin-top: 0;
+    color: #333;
+}
+
+.wpcalx-calculator .form-group {
+    margin: 15px 0;
+}
+
+.wpcalx-calculator label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #555;
+}
+
+.wpcalx-calculator input[type="number"],
+.wpcalx-calculator input[type="text"],
+.wpcalx-calculator input[type="date"],
+.wpcalx-calculator select {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    width: 100%;
+    max-width: 300px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.wpcalx-calculator input:focus,
+.wpcalx-calculator select:focus {
+    outline: none;
+    border-color: #0073aa;
+}
+
+.wpcalx-calculator .result {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #f7f7f7;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #333;
+    min-width: 100px;
+}
+
+.wpcalx-calculator .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.wpcalx-error {
+    padding: 15px;
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    margin: 20px 0;
+}
+
+.wpcalx-placeholder {
+    padding: 20px;
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+    border-radius: 4px;
+    text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .wpcalx-calculator-wrapper {
+        padding: 15px;
+    }
+
+    .wpcalx-calculator input[type="number"],
+    .wpcalx-calculator input[type="text"],
+    .wpcalx-calculator input[type="date"],
+    .wpcalx-calculator select {
+        max-width: 100%;
+    }
+
+    .wpcalx-calculator .grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,430 @@
+/**
+ * Admin JavaScript for WPCalx
+ */
+
+(function($) {
+    'use strict';
+
+    let dataTable;
+    let isEditMode = false;
+
+    $(document).ready(function() {
+        initDataTable();
+        initModalHandlers();
+        initFormHandlers();
+    });
+
+    /**
+     * Initialize DataTable
+     */
+    function initDataTable() {
+        if (!$('#wpcalx-calculators-table').length) {
+            return;
+        }
+
+        dataTable = $('#wpcalx-calculators-table').DataTable({
+            ajax: {
+                url: wpcalxAdmin.ajaxUrl,
+                type: 'POST',
+                data: {
+                    action: 'wpcalx_get_calculators',
+                    nonce: wpcalxAdmin.nonce
+                },
+                dataSrc: function(json) {
+                    if (json.success) {
+                        return json.data;
+                    }
+                    return [];
+                }
+            },
+            columns: [
+                {
+                    data: 'name',
+                    width: '20%',
+                    render: function(data, type, row) {
+                        return '<strong>' + escapeHtml(data) + '</strong>';
+                    }
+                },
+                {
+                    data: 'shortcode',
+                    width: '25%',
+                    render: function(data, type, row) {
+                        return '<code>[wpcalx id="' + escapeHtml(data) + '"]</code> ' +
+                               '<button type="button" class="button button-small copy-shortcode" data-shortcode="' + escapeHtml(data) + '">Copy</button>';
+                    }
+                },
+                {
+                    data: 'description',
+                    width: '30%',
+                    render: function(data, type, row) {
+                        if (!data) return '';
+                        return escapeHtml(data.substring(0, 100)) + (data.length > 100 ? '...' : '');
+                    }
+                },
+                {
+                    data: 'created_at',
+                    width: '12%',
+                    render: function(data, type, row) {
+                        return formatDate(data);
+                    }
+                },
+                {
+                    data: null,
+                    width: '13%',
+                    orderable: false,
+                    render: function(data, type, row) {
+                        return '<div class="action-buttons">' +
+                               '<button type="button" class="button button-small edit-calculator" data-id="' + row.id + '">Edit</button> ' +
+                               '<button type="button" class="button button-small button-link-delete delete-calculator" data-id="' + row.id + '">Delete</button>' +
+                               '</div>';
+                    }
+                }
+            ],
+            order: [[3, 'desc']],
+            pageLength: 10,
+            language: {
+                emptyTable: 'No calculators found. Click "Add New" to create your first calculator.'
+            }
+        });
+
+        // Handle action buttons
+        $('#wpcalx-calculators-table').on('click', '.edit-calculator', function() {
+            const id = $(this).data('id');
+            editCalculator(id);
+        });
+
+        $('#wpcalx-calculators-table').on('click', '.delete-calculator', function() {
+            const id = $(this).data('id');
+            deleteCalculator(id);
+        });
+
+        $('#wpcalx-calculators-table').on('click', '.copy-shortcode', function() {
+            const shortcode = '[wpcalx id="' + $(this).data('shortcode') + '"]';
+            copyToClipboard(shortcode);
+            showMessage('Shortcode copied to clipboard!');
+        });
+    }
+
+    /**
+     * Initialize modal handlers
+     */
+    function initModalHandlers() {
+        // Add new calculator
+        $('#add-new-calculator').on('click', function() {
+            openModal(false);
+        });
+
+        // Close modal
+        $('.wpcalx-modal-close, #cancel-calculator').on('click', function() {
+            closeModal();
+        });
+
+        // Close on outside click
+        $('.wpcalx-modal').on('click', function(e) {
+            if ($(e.target).hasClass('wpcalx-modal')) {
+                closeModal();
+            }
+        });
+
+        // Save calculator
+        $('#save-calculator').on('click', function() {
+            saveCalculator();
+        });
+    }
+
+    /**
+     * Initialize form handlers
+     */
+    function initFormHandlers() {
+        // Auto-generate shortcode from name
+        $('#calculator-name').on('blur', function() {
+            const shortcodeField = $('#calculator-shortcode');
+            if (!shortcodeField.val() || !isEditMode) {
+                const shortcode = $(this).val()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '');
+                shortcodeField.val(shortcode);
+                updateShortcodePreview(shortcode);
+            }
+        });
+
+        // Update shortcode preview
+        $('#calculator-shortcode').on('input', function() {
+            updateShortcodePreview($(this).val());
+        });
+
+        // Format JSON on blur
+        $('#calculator-config').on('blur', function() {
+            try {
+                const json = JSON.parse($(this).val());
+                $(this).val(JSON.stringify(json, null, 2));
+            } catch (e) {
+                // Invalid JSON, don't format
+            }
+        });
+
+        // Preview calculator
+        $('#preview-calculator').on('click', function() {
+            previewCalculator();
+        });
+    }
+
+    /**
+     * Open modal
+     */
+    function openModal(editMode = false) {
+        isEditMode = editMode;
+        $('#modal-title').text(editMode ? 'Edit Calculator' : 'Add New Calculator');
+
+        // Hide any existing modal messages
+        $('#modal-message').hide();
+
+        // Only reset form in create mode
+        if (!editMode) {
+            $('#calculator-form')[0].reset();
+            $('#calculator-id').val('');
+            $('#calculator-preview').hide();
+            $('#shortcode-preview').hide();
+        }
+
+        $('.wpcalx-modal').fadeIn(300);
+    }
+
+    /**
+     * Close modal
+     */
+    function closeModal() {
+        $('.wpcalx-modal').fadeOut(300);
+        $('#calculator-form')[0].reset();
+        isEditMode = false;
+    }
+
+    /**
+     * Edit calculator
+     */
+    function editCalculator(id) {
+        const $button = $('.edit-calculator[data-id="' + id + '"]');
+        const originalText = $button.text();
+
+        $.ajax({
+            url: wpcalxAdmin.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'wpcalx_get_calculator',
+                nonce: wpcalxAdmin.nonce,
+                id: id
+            },
+            beforeSend: function() {
+                $button.prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span> Loading...');
+            },
+            success: function(response) {
+                if (response.success) {
+                    const calc = response.data;
+                    // Fill form data before opening modal
+                    $('#calculator-id').val(calc.id);
+                    $('#calculator-name').val(calc.name);
+                    $('#calculator-shortcode').val(calc.shortcode);
+                    $('#calculator-description').val(calc.description);
+                    $('#calculator-config').val(calc.config);
+                    $('#calculator-preview').hide();
+                    updateShortcodePreview(calc.shortcode);
+                    // Open modal in edit mode
+                    openModal(true);
+                } else {
+                    showMessage(response.data || 'Failed to load calculator', 'error');
+                }
+            },
+            error: function() {
+                showMessage('Failed to load calculator', 'error');
+            },
+            complete: function() {
+                $button.prop('disabled', false).text(originalText);
+            }
+        });
+    }
+
+    /**
+     * Save calculator
+     */
+    function saveCalculator() {
+        const form = $('#calculator-form');
+
+        // Validate
+        if (!form[0].checkValidity()) {
+            form[0].reportValidity();
+            return;
+        }
+
+        // Validate JSON
+        try {
+            JSON.parse($('#calculator-config').val());
+        } catch (e) {
+            showMessage('Invalid JSON configuration: ' + e.message, 'error', true);
+            return;
+        }
+
+        const data = {
+            action: 'wpcalx_save_calculator',
+            nonce: wpcalxAdmin.nonce,
+            id: $('#calculator-id').val(),
+            name: $('#calculator-name').val(),
+            shortcode: $('#calculator-shortcode').val(),
+            description: $('#calculator-description').val(),
+            config: $('#calculator-config').val()
+        };
+
+        $.ajax({
+            url: wpcalxAdmin.ajaxUrl,
+            type: 'POST',
+            data: data,
+            beforeSend: function() {
+                $('#save-calculator').prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span> Saving...');
+                $('#cancel-calculator').prop('disabled', true);
+                // Hide any existing modal messages
+                $('#modal-message').hide();
+            },
+            success: function(response) {
+                if (response.success) {
+                    showMessage(response.data.message);
+                    closeModal();
+                    dataTable.ajax.reload();
+                } else {
+                    // Error response - show in modal
+                    const errorMsg = typeof response.data === 'string' ? response.data : (response.data || 'Failed to save calculator');
+                    showMessage(errorMsg, 'error', true);
+                }
+            },
+            error: function() {
+                showMessage('Failed to save calculator', 'error', true);
+            },
+            complete: function() {
+                $('#save-calculator').prop('disabled', false).text('Save Calculator');
+                $('#cancel-calculator').prop('disabled', false);
+            }
+        });
+    }
+
+    /**
+     * Delete calculator
+     */
+    function deleteCalculator(id) {
+        if (!confirm('Are you sure you want to delete this calculator?')) {
+            return;
+        }
+
+        const $button = $('.delete-calculator[data-id="' + id + '"]');
+        const originalText = $button.text();
+
+        $.ajax({
+            url: wpcalxAdmin.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'wpcalx_delete_calculator',
+                nonce: wpcalxAdmin.nonce,
+                id: id
+            },
+            beforeSend: function() {
+                $button.prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span> Deleting...');
+                // Disable edit button for this row as well
+                $('.edit-calculator[data-id="' + id + '"]').prop('disabled', true);
+            },
+            success: function(response) {
+                if (response.success) {
+                    showMessage(response.data.message);
+                    dataTable.ajax.reload();
+                } else {
+                    showMessage(response.data || 'Failed to delete calculator', 'error');
+                }
+            },
+            error: function() {
+                showMessage('Failed to delete calculator', 'error');
+            },
+            complete: function() {
+                // Re-enable will happen automatically on table reload
+                // If error, restore button state
+                $button.prop('disabled', false).text(originalText);
+                $('.edit-calculator[data-id="' + id + '"]').prop('disabled', false);
+            }
+        });
+    }
+
+    /**
+     * Preview calculator
+     */
+    function previewCalculator() {
+        try {
+            const config = JSON.parse($('#calculator-config').val());
+            $('#calculator-preview-content').html(config.html || '<p>No HTML content in configuration</p>');
+            $('#calculator-preview').slideDown();
+        } catch (e) {
+            showMessage('Invalid JSON configuration: ' + e.message, 'error', true);
+        }
+    }
+
+    /**
+     * Update shortcode preview
+     */
+    function updateShortcodePreview(shortcode) {
+        if (shortcode) {
+            $('#shortcode-display').text('[wpcalx id="' + shortcode + '"]');
+            $('#shortcode-preview').show();
+        } else {
+            $('#shortcode-preview').hide();
+        }
+    }
+
+    /**
+     * Show message
+     */
+    function showMessage(message, type = 'success', inModal = false) {
+        const $message = inModal ? $('#modal-message') : $('#calculator-message');
+        $message.removeClass('notice-success notice-error')
+                .addClass('notice-' + type)
+                .find('p').text(message);
+        $message.slideDown();
+
+        setTimeout(function() {
+            $message.slideUp();
+        }, 5000);
+    }
+
+    /**
+     * Copy to clipboard
+     */
+    function copyToClipboard(text) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text);
+        } else {
+            // Fallback for older browsers
+            const $temp = $('<textarea>');
+            $('body').append($temp);
+            $temp.val(text).select();
+            document.execCommand('copy');
+            $temp.remove();
+        }
+    }
+
+    /**
+     * Format date
+     */
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+
+    /**
+     * Escape HTML
+     */
+    function escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+})(jQuery);
