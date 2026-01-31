@@ -118,10 +118,80 @@ class WPCalx_Admin {
 
         // Enqueue builder JS only on builder page
         if ($hook === 'admin_page_wpcalx-build') {
+            // Enqueue CodeMirror
+            wp_enqueue_style(
+                'codemirror',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css',
+                array(),
+                '5.65.16'
+            );
+
+            wp_enqueue_style(
+                'codemirror-theme-monokai',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css',
+                array('codemirror'),
+                '5.65.16'
+            );
+
+            wp_enqueue_style(
+                'codemirror-hint',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css',
+                array('codemirror'),
+                '5.65.16'
+            );
+
+            wp_enqueue_script(
+                'codemirror',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js',
+                array(),
+                '5.65.16',
+                true
+            );
+
+            wp_enqueue_script(
+                'codemirror-mode-javascript',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js',
+                array('codemirror'),
+                '5.65.16',
+                true
+            );
+
+            wp_enqueue_script(
+                'codemirror-closebrackets',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js',
+                array('codemirror'),
+                '5.65.16',
+                true
+            );
+
+            wp_enqueue_script(
+                'codemirror-matchbrackets',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js',
+                array('codemirror'),
+                '5.65.16',
+                true
+            );
+
+            wp_enqueue_script(
+                'codemirror-show-hint',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js',
+                array('codemirror'),
+                '5.65.16',
+                true
+            );
+
+            wp_enqueue_script(
+                'codemirror-javascript-hint',
+                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js',
+                array('codemirror', 'codemirror-show-hint'),
+                '5.65.16',
+                true
+            );
+
             wp_enqueue_style(
                 'wpcalx-builder',
                 WPCALX_PLUGIN_URL . 'assets/css/builder.css',
-                array(),
+                array('codemirror'),
                 WPCALX_VERSION
             );
 
@@ -134,13 +204,22 @@ class WPCalx_Admin {
                 true
             );
 
+            // Enqueue modular builder (ES6 modules)
             wp_enqueue_script(
                 'wpcalx-builder',
-                WPCALX_PLUGIN_URL . 'assets/js/builder.js',
+                WPCALX_PLUGIN_URL . 'assets/js/builder/builder-init.js',
                 array('jquery', 'wpcalx-preview-renderer'),
                 WPCALX_VERSION,
                 true
             );
+
+            // Set script as module
+            add_filter('script_loader_tag', function($tag, $handle) {
+                if ('wpcalx-builder' === $handle) {
+                    $tag = str_replace(' src', ' type="module" src', $tag);
+                }
+                return $tag;
+            }, 10, 2);
         }
 
         // Localize script with Ajax URL and nonce
@@ -182,6 +261,11 @@ class WPCalx_Admin {
         } else {
             wp_die('Calculator ID is required');
         }
+
+        // Add body class for builder page
+        add_filter('admin_body_class', function($classes) {
+            return $classes . ' wpcalx-page';
+        });
 
         include WPCALX_PLUGIN_DIR . 'admin/views/calculator-builder.php';
     }

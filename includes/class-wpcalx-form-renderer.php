@@ -613,6 +613,34 @@ class WPCalx_Form_Renderer {
     }
 
     /**
+     * Render fieldset
+     */
+    private function render_fieldset($component) {
+        $legend = !empty($component['legend']) ? $component['legend'] : '';
+        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
+        $children = !empty($component['components']) ? $component['components'] : array();
+
+        $html = '<fieldset class="wpcalx-fieldset ' . esc_attr($cssClass) . '">';
+
+        if ($legend) {
+            $html .= '<legend class="wpcalx-fieldset-legend">' . esc_html($legend) . '</legend>';
+        }
+
+        $html .= '<div class="wpcalx-fieldset-inner">';
+
+        if (is_array($children)) {
+            foreach ($children as $child) {
+                $html .= $this->render_component($child);
+            }
+        }
+
+        $html .= '</div>';
+        $html .= '</fieldset>';
+
+        return $html;
+    }
+
+    /**
      * Render table
      */
     private function render_table($component) {

@@ -255,6 +255,26 @@
     /* Nested content */
 }
 
+/* Fieldset */
+.wpcalx-fieldset {
+    padding: 20px;
+    margin: 20px 0;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.wpcalx-fieldset-legend {
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+}
+
+.wpcalx-fieldset-inner {
+    margin-top: 10px;
+}
+
 /* Table */
 .wpcalx-table-wrapper {
     overflow-x: auto;

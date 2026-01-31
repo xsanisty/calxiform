@@ -3108,15 +3108,7 @@
         });
 
         $('#wpcalx-preview-calc').on('click', function() {
-            // Render preview HTML using builderData
-            const previewHtml = renderPreview(builderData);
-            $('#wpcalx-preview-content').html(previewHtml);
-            $('#wpcalx-preview-modal').fadeIn(300);
-
-            // Initialize Calx on preview elements after a short delay
-            setTimeout(function() {
-                initPreviewCalx();
-            }, 100);
+            openPreviewModal();
         });
 
         $('#wpcalx-view-json').on('click', function() {
@@ -3150,75 +3142,381 @@
     }
 
     /**
-     * Initialize preview modal
+     * Open preview modal with form renderer
      */
-    function initPreviewModal() {
-        // Close modal on close button click or outside click
-        $(document).on('click', '.wpcalx-modal-close', function() {
-            $('.wpcalx-modal').fadeOut(300);
+    function openPreviewModal() {
+        const $modal = $(`
+            <div class="wpcalx-preview-modal">
+                <div class="wpcalx-preview-modal-content">
+                    <div class="wpcalx-preview-modal-header">
+                        <h3>Calculator Preview</h3>
+                        <button type="button" class="wpcalx-preview-modal-close">&times;</button>
+                    </div>
+                    <div class="wpcalx-preview-modal-body">
+                        <div class="wpcalx-preview-wrapper"></div>
+                    </div>
+                    <div class="wpcalx-preview-modal-footer">
+                        <button type="button" class="button button-primary wpcalx-preview-modal-close">Close Preview</button>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        // Generate preview HTML from components
+        const previewHtml = renderPreviewForm(builderData.components || []);
+        $modal.find('.wpcalx-preview-wrapper').html(previewHtml);
+
+        // Append to body and show
+        $('body').append($modal);
+        $modal.fadeIn(200);
+
+        // Initialize Calx after short delay
+        setTimeout(function() {
+            const $form = $modal.find('.wpcalx-preview-form');
+            if (typeof $.fn.calx !== 'undefined') {
+                try {
+                    $form.calx();
+
+                    // Handle slider value display
+                    $form.find('.wpcalx-preview-slider[data-show-value="true"]').on('input', function() {
+                        const $slider = $(this);
+                        const $valueDisplay = $slider.closest('.wpcalx-preview-field').find('.wpcalx-preview-slider-value');
+                        $valueDisplay.text($slider.val());
+                    });
+
+                    console.log('CalxJS initialized on preview');
+                } catch (e) {
+                    console.error('Error initializing CalxJS:', e);
+                }
+            }
+        }, 100);
+
+        // Close handlers
+        $modal.find('.wpcalx-preview-modal-close').on('click', function() {
+            $modal.fadeOut(200, function() {
+                $(this).remove();
+            });
         });
 
         // Close on outside click
-        $(document).on('click', '.wpcalx-modal', function(e) {
-            if ($(e.target).hasClass('wpcalx-modal')) {
-                $('.wpcalx-modal').fadeOut(300);
+        $modal.on('click', function(e) {
+            if ($(e.target).hasClass('wpcalx-preview-modal')) {
+                $modal.fadeOut(200, function() {
+                    $(this).remove();
+                });
             }
         });
     }
 
     /**
-     * Render preview HTML for calculator
+     * Render preview form HTML (similar to frontend renderer)
      */
-    function renderPreview(data) {
-        // Render all components in read-only mode
-        if (!data || !data.components) return '<div>No components to preview.</div>';
-        return '<div class="wpcalx-preview-root">' +
-            data.components.map(renderPreviewComponent).join('') +
-            '</div>';
+    function renderPreviewForm(components) {
+        if (!components || components.length === 0) {
+            return '<div class="wpcalx-preview-empty">No components added yet. Add components from the drawer to preview.</div>';
+        }
+
+        let html = '<form class="wpcalx-preview-form">';
+        components.forEach(function(component) {
+            html += renderPreviewComponent(component);
+        });
+        html += '</form>';
+        return html;
     }
 
     /**
      * Render individual component for preview
      */
     function renderPreviewComponent(component) {
-        // Render each component type as it would appear to end users
+        if (!component || !component.type) return '';
+
+        const dataCell = component.dataCell || '';
+        const dataFormula = component.dataFormula || component.formula || '';
+        const label = component.label || '';
+        const value = component.value || '';
+        const cssClass = component.cssClass || '';
+
         switch (component.type) {
             case 'text':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="text" data-cell="${component.dataCell || component.id}" value="${escapeHtml(component.value || '')}" /></div>`;
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <input type="text" class="wpcalx-preview-input"
+                               data-cell="${escapeHtml(dataCell)}"
+                               ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                               value="${escapeHtml(value)}"
+                               placeholder="${escapeHtml(component.placeholder || '')}" />
+                    </div>`;
+
             case 'number':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="number" data-cell="${component.dataCell || component.id}" data-type="number" value="${escapeHtml(component.value || '')}" /></div>`;
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <input type="number" class="wpcalx-preview-input"
+                               data-cell="${escapeHtml(dataCell)}"
+                               ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                               value="${escapeHtml(value)}"
+                               min="${component.min || ''}"
+                               max="${component.max || ''}"
+                               step="${component.step || ''}" />
+                    </div>`;
+
             case 'currency':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="text" data-cell="${component.dataCell || component.id}" data-type="currency" value="${escapeHtml(component.value || '')}" /></div>`;
-            case 'date':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="date" data-cell="${component.dataCell || component.id}" data-type="date" value="${escapeHtml(component.value || '')}" /></div>`;
+                const symbol = component.currencySymbol || '$';
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <div class="wpcalx-preview-currency-wrapper">
+                            <span class="wpcalx-preview-currency-symbol">${escapeHtml(symbol)}</span>
+                            <input type="number" class="wpcalx-preview-input wpcalx-preview-input-currency"
+                                   data-cell="${escapeHtml(dataCell)}"
+                                   ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                                   value="${escapeHtml(value)}"
+                                   min="${component.min || ''}"
+                                   max="${component.max || ''}"
+                                   step="${component.step || ''}" />
+                        </div>
+                    </div>`;
+
             case 'slider':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="range" data-cell="${component.dataCell || component.id}" data-type="number" value="${escapeHtml(component.value || '')}" /></div>`;
+                const showValue = component.showValue;
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}${showValue ? ` <span class="wpcalx-preview-slider-value">${value}</span>` : ''}</label>` : ''}
+                        <input type="range" class="wpcalx-preview-slider"
+                               data-cell="${escapeHtml(dataCell)}"
+                               ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                               ${showValue ? 'data-show-value="true"' : ''}
+                               value="${escapeHtml(value)}"
+                               min="${component.min || 0}"
+                               max="${component.max || 100}"
+                               step="${component.step || 1}" />
+                    </div>`;
+
+            case 'date':
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <input type="date" class="wpcalx-preview-input"
+                               data-cell="${escapeHtml(dataCell)}"
+                               ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                               value="${escapeHtml(value)}" />
+                    </div>`;
+
             case 'select':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><select data-cell="${component.dataCell || component.id}">${(component.options||[]).map(opt=>`<option>${escapeHtml(opt)}</option>`).join('')}</select></div>`;
+                const options = component.options || [];
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <select class="wpcalx-preview-input"
+                                data-cell="${escapeHtml(dataCell)}"
+                                ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}>
+                            ${options.map(opt => {
+                                const optVal = opt.value || opt;
+                                const optLabel = opt.label || opt;
+                                const selected = optVal == value ? 'selected' : '';
+                                return `<option value="${escapeHtml(optVal)}" ${selected}>${escapeHtml(optLabel)}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>`;
+
             case 'radio':
-                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label>${(component.options||[]).map(opt=>`<label><input type="radio" data-cell="${component.dataCell || component.id}" name="${escapeHtml(component.id)}" />${escapeHtml(opt)}</label>`).join('')}</div>`;
+                const radioOptions = component.options || [];
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <div class="wpcalx-preview-radio-group">
+                            ${radioOptions.map((opt, idx) => {
+                                const optVal = opt.value || opt;
+                                const optLabel = opt.label || opt;
+                                const checked = optVal == value ? 'checked' : '';
+                                return `
+                                    <label class="wpcalx-preview-radio-label">
+                                        <input type="radio" name="${escapeHtml(component.name || component.id)}"
+                                               value="${escapeHtml(optVal)}"
+                                               data-cell="${escapeHtml(dataCell)}"
+                                               ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                                               ${checked} />
+                                        <span>${escapeHtml(optLabel)}</span>
+                                    </label>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+
             case 'checkbox':
-                return `<div class="wpcalx-preview-field"><label><input type="checkbox" data-cell="${component.dataCell || component.id}" />${escapeHtml(component.label || '')}</label></div>`;
+                const checked = component.value ? 'checked' : '';
+                return `
+                    <div class="wpcalx-preview-field ${cssClass}">
+                        <label class="wpcalx-preview-checkbox-label">
+                            <input type="checkbox"
+                                   data-cell="${escapeHtml(dataCell)}"
+                                   ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                                   ${checked} />
+                            <span>${escapeHtml(label)}</span>
+                        </label>
+                    </div>`;
+
             case 'result':
             case 'display':
-                return `<div class="wpcalx-preview-result"><label>${escapeHtml(component.label || '')}</label><div class="wpcalx-preview-value" data-cell="${component.dataCell || component.id}" data-formula="${escapeHtml(component.formula || '')}">=</div></div>`;
-            case 'row':
-                return `<div class="wpcalx-preview-row">${(component.children||[]).map((col,i)=>`<div class="wpcalx-preview-col">${(col||[]).map(renderPreviewComponent).join('')}</div>`).join('')}</div>`;
-            case 'section':
-                return `<div class="wpcalx-preview-section">${component.title ? `<div class="wpcalx-preview-section-title">${escapeHtml(component.title)}</div>` : ''}${(component.children||[]).map(renderPreviewComponent).join('')}</div>`;
+                const format = component.format || '';
+                return `
+                    <div class="wpcalx-preview-field wpcalx-preview-field-result ${cssClass}">
+                        ${label ? `<label>${escapeHtml(label)}</label>` : ''}
+                        <div class="wpcalx-preview-display"
+                             data-cell="${escapeHtml(dataCell)}"
+                             ${dataFormula ? `data-formula="${escapeHtml(dataFormula)}"` : ''}
+                             ${format ? `data-format="${escapeHtml(format)}"` : ''}>0</div>
+                    </div>`;
+
             case 'heading':
-                return `<div class="wpcalx-preview-heading"><strong>${escapeHtml(component.text||'Heading')}</strong></div>`;
+                const level = component.level || 'h2';
+                return `<${level} class="wpcalx-preview-heading ${cssClass}">${escapeHtml(component.text || 'Heading')}</${level}>`;
+
             case 'paragraph':
-                return `<div class="wpcalx-preview-paragraph">${escapeHtml(component.text||'')}</div>`;
+                return `<p class="wpcalx-preview-paragraph ${cssClass}">${escapeHtml(component.text || '')}</p>`;
+
             case 'divider':
-                return `<hr class="wpcalx-preview-divider" />`;
+                return `<hr class="wpcalx-preview-divider ${cssClass}" />`;
+
+            case 'row':
+                const columns = component.columns || 2;
+                const children = component.children || [];
+                return `
+                    <div class="wpcalx-preview-row wpcalx-preview-row-${columns} ${cssClass}">
+                        ${children.map((col, idx) => `
+                            <div class="wpcalx-preview-column">
+                                ${(col || []).map(child => renderPreviewComponent(child)).join('')}
+                            </div>
+                        `).join('')}
+                    </div>`;
+
+            case 'section':
+                const sectionChildren = component.children || [];
+                const bgColor = component.bgColor || '';
+                const showBorder = component.showBorder;
+                const borderClass = showBorder ? 'wpcalx-preview-section-bordered' : '';
+                return `
+                    <div class="wpcalx-preview-section ${borderClass} ${cssClass}" ${bgColor ? `style="background-color: ${escapeHtml(bgColor)}"` : ''}>
+                        ${component.title ? `<h3 class="wpcalx-preview-section-title">${escapeHtml(component.title)}</h3>` : ''}
+                        <div class="wpcalx-preview-section-content">
+                            ${sectionChildren.map(child => renderPreviewComponent(child)).join('')}
+                        </div>
+                    </div>`;
+
             case 'table':
-                return getTablePreview(component);
+                return renderPreviewTable(component);
+
             case 'chart':
-                return getChartPreview(component);
+                return renderPreviewChart(component);
+
             default:
                 return '';
         }
+    }
+
+    /**
+     * Render table for preview
+     */
+    function renderPreviewTable(component) {
+        const baseCell = component.baseCell || 'A1';
+        const rows = component.rows || 3;
+        const columns = component.columns || 3;
+        const showHeaders = component.showHeaders !== false;
+        const headers = component.headers || [];
+        const cellData = component.cellData || {};
+        const cellStyles = component.cellStyles || {};
+        const headerStyles = component.headerStyles || {};
+        const cssClass = component.cssClass || '';
+
+        let html = `<div class="wpcalx-preview-table-wrapper ${cssClass}">`;
+        html += '<table class="wpcalx-preview-table">';
+
+        // Render headers
+        if (showHeaders) {
+            html += '<thead><tr>';
+            for (let c = 0; c < columns; c++) {
+                const cellRef = getCellRef(baseCell, c, 0);
+                const headerText = headers[c] || `Column ${c + 1}`;
+                const headerStyle = headerStyles[c] || {};
+                const inlineStyle = buildCellStyle(headerStyle);
+                const headerClass = headerStyle.cssClass ? ` ${headerStyle.cssClass}` : '';
+
+                html += `<th class="wpcalx-preview-table-header${headerClass}"${inlineStyle ? ` style="${inlineStyle}"` : ''}>`;
+                html += escapeHtml(headerText);
+                html += '</th>';
+            }
+            html += '</tr></thead>';
+        }
+
+        // Render data rows
+        html += '<tbody>';
+        const startRow = showHeaders ? 1 : 0;
+        for (let r = 0; r < rows; r++) {
+            html += '<tr>';
+            for (let c = 0; c < columns; c++) {
+                const cellRef = getCellRef(baseCell, c, startRow + r);
+                const cellValue = cellData[cellRef] || '';
+                const cellStyle = cellStyles[cellRef] || {};
+                const inlineStyle = buildCellStyle(cellStyle);
+                const cellClass = cellStyle.cssClass ? ` ${cellStyle.cssClass}` : '';
+
+                html += `<td class="wpcalx-preview-table-cell${cellClass}"${inlineStyle ? ` style="${inlineStyle}"` : ''}>`;
+
+                if (cellValue) {
+                    if (cellValue.startsWith('=')) {
+                        html += `<span data-cell="${escapeHtml(cellRef)}" data-formula="${escapeHtml(cellValue)}">0</span>`;
+                    } else {
+                        html += `<input type="text" class="wpcalx-preview-table-input" value="${escapeHtml(cellValue)}" data-cell="${escapeHtml(cellRef)}" />`;
+                    }
+                } else {
+                    html += `<input type="text" class="wpcalx-preview-table-input" data-cell="${escapeHtml(cellRef)}" />`;
+                }
+
+                html += '</td>';
+            }
+            html += '</tr>';
+        }
+        html += '</tbody></table></div>';
+
+        return html;
+    }
+
+    /**
+     * Render chart for preview
+     */
+    function renderPreviewChart(component) {
+        const title = component.chartTitle || '';
+        const type = component.chartType || 'bar';
+        const width = component.width || 400;
+        const height = component.height || 300;
+        const cssClass = component.cssClass || '';
+
+        let html = `<div class="wpcalx-preview-chart-wrapper ${cssClass}">`;
+        if (title) {
+            html += `<h4 class="wpcalx-preview-chart-title">${escapeHtml(title)}</h4>`;
+        }
+        html += `<div class="wpcalx-preview-chart-placeholder" style="width: ${width}px; height: ${height}px;">`;
+        html += `<p>📊 ${escapeHtml(type.toUpperCase())} Chart</p>`;
+        html += `<p style="font-size: 12px; color: #666;">Chart will be rendered with live data</p>`;
+        html += `</div></div>`;
+
+        return html;
+    }
+
+    /**
+     * Build inline style from cell style object
+     */
+    function buildCellStyle(style) {
+        if (!style) return '';
+
+        const css = [];
+        if (style.bgColor) css.push(`background-color: ${style.bgColor}`);
+        if (style.textColor) css.push(`color: ${style.textColor}`);
+        if (style.align) css.push(`text-align: ${style.align}`);
+        if (style.weight) css.push(`font-weight: ${style.weight}`);
+        if (style.fontStyle) css.push(`font-style: ${style.fontStyle}`);
+
+        return css.join('; ');
     }
 
     /**
