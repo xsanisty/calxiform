@@ -6,8 +6,6 @@ if (!defined('ABSPATH')) {
 
 <div class="wrap">
     <h1 class="wp-heading-inline">Build Calculator: <?php echo esc_html($calculator->name); ?></h1>
-    <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="page-title-action">Back to List</a>
-    <button type="button" class="page-title-action" id="wpcalx-save-config">Save Configuration</button>
     <hr class="wp-header-end">
 
     <!-- Load CodeMirror for formula syntax highlighting -->
@@ -31,11 +29,17 @@ if (!defined('ABSPATH')) {
                     </button>
                 </div>
                 <div class="wpcalx-toolbar-section">
+                    <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="button">
+                        <span class="dashicons dashicons-arrow-left-alt2"></span> Back to List
+                    </a>
                     <button type="button" class="button" id="wpcalx-preview-calc">
                         <span class="dashicons dashicons-visibility"></span> Preview
                     </button>
                     <button type="button" class="button" id="wpcalx-view-json">
                         <span class="dashicons dashicons-editor-code"></span> View JSON
+                    </button>
+                    <button type="button" class="button button-primary" id="wpcalx-save-config">
+                        <span class="dashicons dashicons-saved"></span> Save Configuration
                     </button>
                 </div>
             </div>
@@ -260,7 +264,7 @@ if (!defined('ABSPATH')) {
 
     <!-- Hidden input for calculator ID and config -->
     <input type="hidden" id="wpcalx-calculator-id" value="<?php echo esc_attr($calculator->id); ?>">
-    <textarea id="wpcalx-calculator-config" style="display: none;"><?php echo esc_html($calculator->config); ?></textarea>
+    <textarea id="wpcalx-calculator-config" style="display: none;"><?php echo esc_attr($calculator->config); ?></textarea>
 </div>
 
 <script>

@@ -277,11 +277,20 @@ class WPCalx_Admin {
 
         $db = WPCalx_Database::get_instance();
 
+        // Validate and sanitize JSON config
+        $config = isset($_POST['config']) ? $_POST['config'] : '{}';
+        $config_decoded = json_decode(stripslashes($config), true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            wp_send_json_error('Invalid JSON configuration');
+            return;
+        }
+        $config_sanitized = json_encode($config_decoded);
+
         $data = array(
             'name' => sanitize_text_field($_POST['name']),
             'description' => sanitize_textarea_field($_POST['description']),
             'shortcode' => sanitize_text_field($_POST['shortcode']),
-            'config' => wp_kses_post($_POST['config'])
+            'config' => $config_sanitized
         );
 
         // Check for duplicate shortcode

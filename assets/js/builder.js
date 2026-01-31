@@ -31,12 +31,43 @@
                 const config = JSON.parse(configText);
                 if (config.components && config.components.length > 0) {
                     builderData = config;
+
+                    // Update component counter to avoid ID conflicts
+                    updateComponentCounter(builderData.components);
+
                     renderComponents();
                 }
             } catch (e) {
                 console.error('Failed to parse config:', e);
             }
         }
+    }
+
+    /**
+     * Update component counter based on existing components
+     */
+    function updateComponentCounter(components) {
+        components.forEach(component => {
+            // Extract numeric ID from component.id (e.g., "component_5" -> 5)
+            const match = component.id.match(/component_(\d+)/);
+            if (match) {
+                const num = parseInt(match[1]);
+                if (num > componentCounter) {
+                    componentCounter = num;
+                }
+            }
+
+            // Recursively check children
+            if (component.type === 'row' && Array.isArray(component.children)) {
+                component.children.forEach(column => {
+                    if (Array.isArray(column)) {
+                        updateComponentCounter(column);
+                    }
+                });
+            } else if (component.type === 'section' && Array.isArray(component.children)) {
+                updateComponentCounter(component.children);
+            }
+        });
     }
 
     /**
