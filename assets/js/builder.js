@@ -75,7 +75,15 @@
         // Drop zone events
         dropZone.addEventListener('dragover', function(e) {
             e.preventDefault();
-            e.dataTransfer.dropEffect = 'copy';
+
+            // Check if dragging a child component or a new component from drawer
+            const draggingChild = document.querySelector('.dragging-child');
+            if (draggingChild) {
+                e.dataTransfer.dropEffect = 'move';
+            } else {
+                e.dataTransfer.dropEffect = 'copy';
+            }
+
             this.classList.add('drag-over');
         });
 
@@ -94,6 +102,8 @@
             const sourceParentId = e.dataTransfer.getData('sourceParentId');
             const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
             const componentId = e.dataTransfer.getData('componentId');
+
+            console.log('Main canvas drop:', { componentType, childId, sourceParentId, sourceColumnIndex, componentId });
 
             // Skip if this is a canvas component reorder (handled by component drop handlers)
             if (componentId) {
@@ -123,8 +133,37 @@
 
             dropZone.addEventListener('dragover', function(e) {
                 e.preventDefault();
+
+                // Check if a child from THIS row is being dragged
+                const draggingChild = document.querySelector('.dragging-child');
+                if (draggingChild) {
+                    const $draggingChild = $(draggingChild);
+                    const dragSourceParentId = $draggingChild.data('parent-id');
+
+                    // If dragging FROM this row's column
+                    if (dragSourceParentId === parentComponentId) {
+                        const dragSourceColumnIndex = $draggingChild.data('column-index');
+                        // If dropping into a DIFFERENT column of the same row, accept the drop
+                        if (String(dragSourceColumnIndex) !== String(columnIndex)) {
+                            e.stopPropagation();
+                            $(this).addClass('drag-over-column');
+                            return;
+                        }
+                        // Same column - check if it's a reorder (only if there are other children)
+                        const columnChildren = $(this).find('.wpcalx-row-child-component').length;
+                        if (columnChildren <= 1) {
+                            // Only one child (the one being dragged) - allow bubble to main canvas
+                            return;
+                        }
+                        // Multiple children - this will be handled by child dragover for reordering
+                        return;
+                    }
+                }
+
+                // For external sources (drawer, canvas, other rows/sections), always accept
                 e.stopPropagation();
-                e.dataTransfer.dropEffect = 'copy';
+                const draggingComponent = document.querySelector('.wpcalx-canvas-component.dragging');
+                e.dataTransfer.dropEffect = (draggingChild || draggingComponent) ? 'move' : 'copy';
                 $(this).addClass('drag-over-column');
             });
 
@@ -137,7 +176,6 @@
 
             dropZone.addEventListener('drop', function(e) {
                 e.preventDefault();
-                e.stopPropagation();
                 $(this).removeClass('drag-over-column');
 
                 const componentType = e.dataTransfer.getData('componentType');
@@ -147,6 +185,14 @@
                 const componentId = e.dataTransfer.getData('componentId');
 
                 console.log('Row drop:', { componentType, childId, sourceParentId, sourceColumnIndex, componentId, targetParentId: parentComponentId, targetColumnIndex: columnIndex });
+
+                // If a child from THIS row is being dragged to the same column, skip (let it bubble)
+                if (childId && sourceParentId === parentComponentId && String(sourceColumnIndex) === String(columnIndex)) {
+                    // Don't stop propagation - might be moving to main canvas
+                    return;
+                }
+
+                e.stopPropagation();
 
                 // Adding new component from drawer
                 if (componentType && componentType !== 'row' && componentType !== 'section') {
@@ -159,7 +205,7 @@
                         moveCanvasComponentToRow(componentId, parentComponentId, columnIndex);
                     }
                 }
-                // Moving existing child component
+                // Moving existing child component (from different row/section or different column)
                 else if (childId) {
                     moveChildComponent(childId, sourceParentId, sourceColumnIndex, parentComponentId, columnIndex, 'row');
                 }
@@ -176,8 +222,30 @@
 
         dropZone.addEventListener('dragover', function(e) {
             e.preventDefault();
+
+            // Check if a child from THIS section is being dragged
+            const draggingChild = document.querySelector('.dragging-child');
+            if (draggingChild) {
+                const $draggingChild = $(draggingChild);
+                const dragSourceParentId = $draggingChild.data('parent-id');
+
+                // If dragging FROM this section
+                if (dragSourceParentId === parentComponentId) {
+                    // Check if there are other children for reordering
+                    const sectionChildren = $(this).find('.wpcalx-section-child-component').length;
+                    if (sectionChildren <= 1) {
+                        // Only one child (the one being dragged) - allow bubble to main canvas
+                        return;
+                    }
+                    // Multiple children - this will be handled by child dragover for reordering
+                    return;
+                }
+            }
+
+            // For external sources (drawer, canvas, other rows/sections), always accept
             e.stopPropagation();
-            e.dataTransfer.dropEffect = 'copy';
+            const draggingComponent = document.querySelector('.wpcalx-canvas-component.dragging');
+            e.dataTransfer.dropEffect = (draggingChild || draggingComponent) ? 'move' : 'copy';
             $(this).addClass('drag-over-section');
         });
 
@@ -190,7 +258,6 @@
 
         dropZone.addEventListener('drop', function(e) {
             e.preventDefault();
-            e.stopPropagation();
             $(this).removeClass('drag-over-section');
 
             const componentType = e.dataTransfer.getData('componentType');
@@ -200,6 +267,14 @@
             const componentId = e.dataTransfer.getData('componentId');
 
             console.log('Section drop:', { componentType, childId, sourceParentId, sourceColumnIndex, componentId, targetParentId: parentComponentId });
+
+            // If a child from THIS section is being dragged, skip (let it bubble to main canvas)
+            if (childId && sourceParentId === parentComponentId) {
+                // Don't stop propagation - might be moving to main canvas
+                return;
+            }
+
+            e.stopPropagation();
 
             // Adding new component from drawer
             if (componentType && componentType !== 'row' && componentType !== 'section') {
@@ -234,7 +309,9 @@
      * Add component to row column
      */
     function addComponentToRow(rowComponentId, columnIndex, componentType) {
-        const rowComponent = builderData.components.find(c => c.id === rowComponentId);
+        // Find the row component (could be nested)
+        const result = findComponentRecursive(rowComponentId, builderData.components);
+        const rowComponent = result ? result.component : builderData.components.find(c => c.id === rowComponentId);
         if (!rowComponent || !rowComponent.children) return;
 
         componentCounter++;
@@ -250,43 +327,12 @@
     }
 
     /**
-     * Initialize drop zone for section
-     */
-    function initSectionDropZone($sectionElement, parentComponentId) {
-        const dropZone = $sectionElement.find('.wpcalx-section-drop-zone')[0];
-        if (!dropZone) return;
-
-        dropZone.addEventListener('dragover', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.dataTransfer.dropEffect = 'copy';
-            $(this).addClass('drag-over-section');
-        });
-
-        dropZone.addEventListener('dragleave', function(e) {
-            e.stopPropagation();
-            if (!this.contains(e.relatedTarget)) {
-                $(this).removeClass('drag-over-section');
-            }
-        });
-
-        dropZone.addEventListener('drop', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            $(this).removeClass('drag-over-section');
-
-            const componentType = e.dataTransfer.getData('componentType');
-            if (componentType && componentType !== 'row' && componentType !== 'section') {
-                addComponentToSection(parentComponentId, componentType);
-            }
-        });
-    }
-
-    /**
      * Add component to section
      */
     function addComponentToSection(sectionComponentId, componentType) {
-        const sectionComponent = builderData.components.find(c => c.id === sectionComponentId);
+        // Find the section component (could be nested)
+        const result = findComponentRecursive(sectionComponentId, builderData.components);
+        const sectionComponent = result ? result.component : builderData.components.find(c => c.id === sectionComponentId);
         if (!sectionComponent) return;
 
         componentCounter++;
@@ -302,35 +348,80 @@
     }
 
     /**
+     * Find a component by ID recursively in the component tree
+     * Returns { component, parent, columnIndex } or null
+     */
+    function findComponentRecursive(componentId, components, parent = null, columnIndex = null) {
+        for (let i = 0; i < components.length; i++) {
+            const comp = components[i];
+            if (comp.id === componentId) {
+                return { component: comp, parent, columnIndex, index: i, array: components };
+            }
+            // Search in row children (array of arrays)
+            if (comp.type === 'row' && Array.isArray(comp.children)) {
+                for (let colIdx = 0; colIdx < comp.children.length; colIdx++) {
+                    const column = comp.children[colIdx];
+                    if (Array.isArray(column)) {
+                        const found = findComponentRecursive(componentId, column, comp, colIdx);
+                        if (found) return found;
+                    }
+                }
+            }
+            // Search in section children (flat array)
+            if (comp.type === 'section' && Array.isArray(comp.children)) {
+                const found = findComponentRecursive(componentId, comp.children, comp, null);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Remove a component from its current location
+     */
+    function removeComponentFromLocation(componentId) {
+        // First check if it's in the main canvas
+        const mainIndex = builderData.components.findIndex(c => c.id === componentId);
+        if (mainIndex !== -1) {
+            return builderData.components.splice(mainIndex, 1)[0];
+        }
+
+        // Search recursively
+        const found = findComponentRecursive(componentId, builderData.components);
+        if (found && found.array) {
+            return found.array.splice(found.index, 1)[0];
+        }
+
+        return null;
+    }
+
+    /**
      * Move child component between containers (row to row, row to section, section to row, etc.)
      */
     function moveChildComponent(childId, sourceParentId, sourceColumnIndex, targetParentId, targetColumnIndex, targetType) {
-        let childComponent = null;
-        let sourceParent = builderData.components.find(c => c.id === sourceParentId);
+        // Prevent moving a component into itself
+        if (childId === targetParentId) return;
 
-        if (!sourceParent) return;
-
-        // Find and remove child from source
-        if (sourceParent.type === 'row' && sourceColumnIndex !== null && sourceColumnIndex !== undefined) {
-            const columnChildren = sourceParent.children[parseInt(sourceColumnIndex)] || [];
-            const childIndex = columnChildren.findIndex(c => c.id === childId);
-            if (childIndex !== -1) {
-                childComponent = columnChildren.splice(childIndex, 1)[0];
-            }
-        } else if (sourceParent.type === 'section' && Array.isArray(sourceParent.children)) {
-            const childIndex = sourceParent.children.findIndex(c => c.id === childId);
-            if (childIndex !== -1) {
-                childComponent = sourceParent.children.splice(childIndex, 1)[0];
-            }
-        }
-
+        // Remove the child from its source location
+        const childComponent = removeComponentFromLocation(childId);
         if (!childComponent) return;
 
-        // Add to target
-        const targetParent = builderData.components.find(c => c.id === targetParentId);
-        if (!targetParent) return;
+        // Find the target parent
+        const targetResult = findComponentRecursive(targetParentId, builderData.components);
+        let targetParent = targetResult ? targetResult.component : builderData.components.find(c => c.id === targetParentId);
 
+        if (!targetParent) {
+            // If target not found, re-add to canvas as fallback
+            builderData.components.push(childComponent);
+            renderComponents();
+            return;
+        }
+
+        // Add to target
         if (targetType === 'row' && targetColumnIndex !== null && targetColumnIndex !== undefined) {
+            if (!Array.isArray(targetParent.children)) {
+                targetParent.children = [];
+            }
             if (!Array.isArray(targetParent.children[targetColumnIndex])) {
                 targetParent.children[targetColumnIndex] = [];
             }
@@ -349,25 +440,8 @@
      * Move child component from row/section to main canvas
      */
     function moveChildToCanvas(childId, sourceParentId, sourceColumnIndex) {
-        let childComponent = null;
-        let sourceParent = builderData.components.find(c => c.id === sourceParentId);
-
-        if (!sourceParent) return;
-
-        // Find and remove child from source
-        if (sourceParent.type === 'row' && sourceColumnIndex !== null && sourceColumnIndex !== undefined) {
-            const columnChildren = sourceParent.children[parseInt(sourceColumnIndex)] || [];
-            const childIndex = columnChildren.findIndex(c => c.id === childId);
-            if (childIndex !== -1) {
-                childComponent = columnChildren.splice(childIndex, 1)[0];
-            }
-        } else if (sourceParent.type === 'section' && Array.isArray(sourceParent.children)) {
-            const childIndex = sourceParent.children.findIndex(c => c.id === childId);
-            if (childIndex !== -1) {
-                childComponent = sourceParent.children.splice(childIndex, 1)[0];
-            }
-        }
-
+        // Remove the child from its source location using the helper
+        const childComponent = removeComponentFromLocation(childId);
         if (!childComponent) return;
 
         // Add to canvas
@@ -376,17 +450,42 @@
     }
 
     /**
-     * Move canvas component into row column
+     * Move component into row column (from canvas, other row, or section)
      */
     function moveCanvasComponentToRow(componentId, targetRowId, targetColumnIndex) {
-        const componentIndex = builderData.components.findIndex(c => c.id === componentId);
-        if (componentIndex === -1) return;
+        // Prevent moving a row/section into itself or its children
+        if (componentId === targetRowId) return;
 
-        const component = builderData.components.splice(componentIndex, 1)[0];
-        const targetRow = builderData.components.find(c => c.id === targetRowId);
-        if (!targetRow || targetRow.type !== 'row') return;
+        // Check if target row is inside the component being moved (prevent circular nesting)
+        const movingComponent = findComponentRecursive(componentId, builderData.components);
+        if (movingComponent && movingComponent.component) {
+            const targetInMoving = findComponentRecursive(targetRowId,
+                movingComponent.component.children ?
+                    (movingComponent.component.type === 'row' ? movingComponent.component.children.flat() : movingComponent.component.children)
+                    : []
+            );
+            if (targetInMoving) return; // Prevent circular reference
+        }
+
+        // Remove component from its current location
+        const component = removeComponentFromLocation(componentId);
+        if (!component) return;
+
+        // Find target row (it might be nested)
+        const targetResult = findComponentRecursive(targetRowId, builderData.components);
+        const targetRow = targetResult ? targetResult.component : builderData.components.find(c => c.id === targetRowId);
+
+        if (!targetRow || targetRow.type !== 'row') {
+            // Re-add to canvas if target not found
+            builderData.components.push(component);
+            renderComponents();
+            return;
+        }
 
         // Ensure children array has arrays for each column
+        if (!Array.isArray(targetRow.children)) {
+            targetRow.children = [];
+        }
         if (!Array.isArray(targetRow.children[targetColumnIndex])) {
             targetRow.children[targetColumnIndex] = [];
         }
@@ -396,15 +495,37 @@
     }
 
     /**
-     * Move canvas component into section
+     * Move component into section (from canvas, row, or other section)
      */
     function moveCanvasComponentToSection(componentId, targetSectionId) {
-        const componentIndex = builderData.components.findIndex(c => c.id === componentId);
-        if (componentIndex === -1) return;
+        // Prevent moving a section into itself
+        if (componentId === targetSectionId) return;
 
-        const component = builderData.components.splice(componentIndex, 1)[0];
-        const targetSection = builderData.components.find(c => c.id === targetSectionId);
-        if (!targetSection || targetSection.type !== 'section') return;
+        // Check if target section is inside the component being moved (prevent circular nesting)
+        const movingComponent = findComponentRecursive(componentId, builderData.components);
+        if (movingComponent && movingComponent.component) {
+            const targetInMoving = findComponentRecursive(targetSectionId,
+                movingComponent.component.children ?
+                    (movingComponent.component.type === 'row' ? movingComponent.component.children.flat() : movingComponent.component.children)
+                    : []
+            );
+            if (targetInMoving) return; // Prevent circular reference
+        }
+
+        // Remove component from its current location
+        const component = removeComponentFromLocation(componentId);
+        if (!component) return;
+
+        // Find target section (it might be nested)
+        const targetResult = findComponentRecursive(targetSectionId, builderData.components);
+        const targetSection = targetResult ? targetResult.component : builderData.components.find(c => c.id === targetSectionId);
+
+        if (!targetSection || targetSection.type !== 'section') {
+            // Re-add to canvas if target not found
+            builderData.components.push(component);
+            renderComponents();
+            return;
+        }
 
         // Ensure children array exists
         if (!Array.isArray(targetSection.children)) {
@@ -734,6 +855,13 @@
 
         $wrapper[0].addEventListener('dragover', function(e) {
             e.preventDefault();
+
+            // Don't interfere if dragging a child component - let inner drop zones handle it
+            const draggingChild = document.querySelector('.dragging-child');
+            if (draggingChild) {
+                return; // Don't stop propagation, let it bubble or be handled by inner zones
+            }
+
             e.stopPropagation();
 
             const draggingComponent = document.querySelector('.wpcalx-canvas-component.dragging');
@@ -761,6 +889,14 @@
 
         $wrapper[0].addEventListener('drop', function(e) {
             e.preventDefault();
+
+            // Check if this is a child component drop - if so, let inner drop zones handle it
+            const childId = e.dataTransfer.getData('childId');
+            if (childId) {
+                // Don't stop propagation for child drops - inner zones should handle
+                return;
+            }
+
             e.stopPropagation();
 
             const draggedId = e.dataTransfer.getData('componentId');
@@ -889,6 +1025,91 @@
 
             childEl.addEventListener('dragend', function(e) {
                 $(this).removeClass('dragging-child');
+                $('.wpcalx-row-child-component').removeClass('drag-over-top drag-over-bottom');
+            });
+
+            childEl.addEventListener('dragover', function(e) {
+                const draggingChild = document.querySelector('.dragging-child');
+                const draggingComponent = document.querySelector('.wpcalx-canvas-component.dragging');
+
+                // Handle dragging a child component
+                if (draggingChild && draggingChild !== this) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const $draggingChild = $(draggingChild);
+                    const dragSourceParentId = $draggingChild.data('parent-id');
+                    const dragSourceColumnIndex = $draggingChild.data('column-index');
+                    const dragSourceType = $draggingChild.hasClass('wpcalx-row-child-component') ? 'row' : 'section';
+
+                    const targetParentId = $childEl.data('parent-id');
+                    const targetColumnIndex = $childEl.data('column-index');
+
+                    // Show reordering UI if within the same row column
+                    if (dragSourceType === 'row' && dragSourceParentId === targetParentId && dragSourceColumnIndex === targetColumnIndex) {
+                        const rect = this.getBoundingClientRect();
+                        const midpoint = rect.top + rect.height / 2;
+
+                        $('.wpcalx-row-child-component').removeClass('drag-over-top drag-over-bottom');
+
+                        if (e.clientY < midpoint) {
+                            $(this).addClass('drag-over-top');
+                        } else {
+                            $(this).addClass('drag-over-bottom');
+                        }
+                    }
+                }
+                // Handle dragging a canvas component
+                else if (draggingComponent) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+
+            childEl.addEventListener('dragleave', function(e) {
+                if (!this.contains(e.relatedTarget)) {
+                    $(this).removeClass('drag-over-top drag-over-bottom');
+                }
+            });
+
+            childEl.addEventListener('drop', function(e) {
+                const draggedChildId = e.dataTransfer.getData('childId');
+                const sourceParentId = e.dataTransfer.getData('sourceParentId');
+                const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+                const sourceType = e.dataTransfer.getData('sourceType');
+                const componentId = e.dataTransfer.getData('componentId');
+
+                const targetChildId = $childEl.data('child-id');
+                const targetParentId = $childEl.data('parent-id');
+                const targetColumnIndex = $childEl.data('column-index');
+
+                // Handle reordering within the same row column
+                if (draggedChildId && sourceType === 'row' && sourceParentId === targetParentId && String(sourceColumnIndex) === String(targetColumnIndex) && draggedChildId !== targetChildId) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const rect = this.getBoundingClientRect();
+                    const midpoint = rect.top + rect.height / 2;
+                    const insertBefore = e.clientY < midpoint;
+
+                    reorderRowChild(draggedChildId, targetChildId, sourceParentId, parseInt(sourceColumnIndex), insertBefore);
+
+                    $(this).removeClass('drag-over-top drag-over-bottom');
+                }
+                // Handle cross-container move (child from another row/section to this row)
+                else if (draggedChildId && (sourceParentId !== targetParentId || String(sourceColumnIndex) !== String(targetColumnIndex))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    moveChildComponent(draggedChildId, sourceParentId, sourceColumnIndex, targetParentId, targetColumnIndex, 'row');
+                }
+                // Handle moving canvas component into this row
+                else if (componentId && componentId !== targetParentId) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    moveCanvasComponentToRow(componentId, targetParentId, targetColumnIndex);
+                }
             });
         });
 
@@ -913,6 +1134,88 @@
 
             childEl.addEventListener('dragend', function(e) {
                 $(this).removeClass('dragging-child');
+                $('.wpcalx-section-child-component').removeClass('drag-over-top drag-over-bottom');
+            });
+
+            childEl.addEventListener('dragover', function(e) {
+                const draggingChild = document.querySelector('.dragging-child');
+                const draggingComponent = document.querySelector('.wpcalx-canvas-component.dragging');
+
+                // Handle dragging a child component
+                if (draggingChild && draggingChild !== this) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const $draggingChild = $(draggingChild);
+                    const dragSourceParentId = $draggingChild.data('parent-id');
+                    const dragSourceType = $draggingChild.hasClass('wpcalx-section-child-component') ? 'section' : 'row';
+
+                    const targetParentId = $childEl.data('parent-id');
+
+                    // Show reordering UI if within the same section
+                    if (dragSourceType === 'section' && dragSourceParentId === targetParentId) {
+                        const rect = this.getBoundingClientRect();
+                        const midpoint = rect.top + rect.height / 2;
+
+                        $('.wpcalx-section-child-component').removeClass('drag-over-top drag-over-bottom');
+
+                        if (e.clientY < midpoint) {
+                            $(this).addClass('drag-over-top');
+                        } else {
+                            $(this).addClass('drag-over-bottom');
+                        }
+                    }
+                }
+                // Handle dragging a canvas component
+                else if (draggingComponent) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+
+            childEl.addEventListener('dragleave', function(e) {
+                if (!this.contains(e.relatedTarget)) {
+                    $(this).removeClass('drag-over-top drag-over-bottom');
+                }
+            });
+
+            childEl.addEventListener('drop', function(e) {
+                const draggedChildId = e.dataTransfer.getData('childId');
+                const sourceParentId = e.dataTransfer.getData('sourceParentId');
+                const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+                const sourceType = e.dataTransfer.getData('sourceType');
+                const componentId = e.dataTransfer.getData('componentId');
+
+                const targetChildId = $childEl.data('child-id');
+                const targetParentId = $childEl.data('parent-id');
+
+                // Handle reordering within the same section
+                if (draggedChildId && sourceType === 'section' && sourceParentId === targetParentId && draggedChildId !== targetChildId) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const rect = this.getBoundingClientRect();
+                    const midpoint = rect.top + rect.height / 2;
+                    const insertBefore = e.clientY < midpoint;
+
+                    reorderSectionChild(draggedChildId, targetChildId, sourceParentId, insertBefore);
+
+                    $(this).removeClass('drag-over-top drag-over-bottom');
+                }
+                // Handle cross-container move (child from row or another section to this section)
+                else if (draggedChildId && sourceParentId !== targetParentId) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    moveChildComponent(draggedChildId, sourceParentId, sourceColumnIndex, targetParentId, null, 'section');
+                }
+                // Handle moving canvas component into this section
+                else if (componentId && componentId !== targetParentId) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    moveCanvasComponentToSection(componentId, targetParentId);
+                }
             });
         });
 
@@ -2443,6 +2746,84 @@
 
         // Insert at new position
         builderData.components.splice(newIndex, 0, draggedComponent);
+
+        // Re-render
+        renderComponents();
+    }
+
+    /**
+     * Reorder child component within a row column
+     */
+    function reorderRowChild(draggedChildId, targetChildId, parentId, columnIndex, insertBefore) {
+        // Find the parent row (could be nested)
+        const result = findComponentRecursive(parentId, builderData.components);
+        const parentComponent = result ? result.component : builderData.components.find(c => c.id === parentId);
+        if (!parentComponent || parentComponent.type !== 'row') return;
+
+        const columnChildren = parentComponent.children[columnIndex];
+        if (!Array.isArray(columnChildren)) return;
+
+        const draggedIndex = columnChildren.findIndex(c => c.id === draggedChildId);
+        const targetIndex = columnChildren.findIndex(c => c.id === targetChildId);
+
+        if (draggedIndex === -1 || targetIndex === -1) return;
+
+        // Remove the dragged child
+        const [draggedChild] = columnChildren.splice(draggedIndex, 1);
+
+        // Calculate new index
+        let newIndex = targetIndex;
+        if (draggedIndex < targetIndex && !insertBefore) {
+            newIndex = targetIndex;
+        } else if (draggedIndex < targetIndex && insertBefore) {
+            newIndex = targetIndex - 1;
+        } else if (draggedIndex > targetIndex && insertBefore) {
+            newIndex = targetIndex;
+        } else if (draggedIndex > targetIndex && !insertBefore) {
+            newIndex = targetIndex + 1;
+        }
+
+        // Insert at new position
+        columnChildren.splice(newIndex, 0, draggedChild);
+
+        // Re-render
+        renderComponents();
+    }
+
+    /**
+     * Reorder child component within a section
+     */
+    function reorderSectionChild(draggedChildId, targetChildId, parentId, insertBefore) {
+        // Find the parent section (could be nested)
+        const result = findComponentRecursive(parentId, builderData.components);
+        const parentComponent = result ? result.component : builderData.components.find(c => c.id === parentId);
+        if (!parentComponent || parentComponent.type !== 'section') return;
+
+        const children = parentComponent.children;
+        if (!Array.isArray(children)) return;
+
+        const draggedIndex = children.findIndex(c => c.id === draggedChildId);
+        const targetIndex = children.findIndex(c => c.id === targetChildId);
+
+        if (draggedIndex === -1 || targetIndex === -1) return;
+
+        // Remove the dragged child
+        const [draggedChild] = children.splice(draggedIndex, 1);
+
+        // Calculate new index
+        let newIndex = targetIndex;
+        if (draggedIndex < targetIndex && !insertBefore) {
+            newIndex = targetIndex;
+        } else if (draggedIndex < targetIndex && insertBefore) {
+            newIndex = targetIndex - 1;
+        } else if (draggedIndex > targetIndex && insertBefore) {
+            newIndex = targetIndex;
+        } else if (draggedIndex > targetIndex && !insertBefore) {
+            newIndex = targetIndex + 1;
+        }
+
+        // Insert at new position
+        children.splice(newIndex, 0, draggedChild);
 
         // Re-render
         renderComponents();
