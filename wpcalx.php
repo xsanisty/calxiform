@@ -22,6 +22,7 @@ define('WPCALX_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 // Include required files
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-database.php';
+require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-form-renderer.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-shortcode.php';
 require_once WPCALX_PLUGIN_DIR . 'admin/class-wpcalx-admin.php';
 

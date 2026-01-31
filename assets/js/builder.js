@@ -2040,40 +2040,12 @@
                 `);
                 fields.push('</div>'); // Close grid
 
-                // Headers section
-                if (component.showHeaders) {
-                    fields.push(`
-                        <div class="wpcalx-field wpcalx-field-full wpcalx-table-headers-section">
-                            <label>Column Headers</label>
-                            <div class="wpcalx-table-headers-grid">
-                    `);
-                    for (let c = 0; c < (component.columns || 3); c++) {
-                        const cellRef = getCellRef(baseCell, c, 0);
-                        const headerText = headers[c] || `Column ${c + 1}`;
-                        fields.push(`
-                            <div class="wpcalx-table-header-item">
-                                <label>${cellRef}</label>
-                                <input type="text" name="header_${c}" value="${escapeHtml(headerText)}" class="widefat" placeholder="Header ${c + 1}">
-                            </div>
-                        `);
-                    }
-                    fields.push(`
-                            </div>
-                        </div>
-                    `);
-                }
-
-                // Cell data editor
+                // Interactive table editor
                 fields.push(`
                     <div class="wpcalx-field wpcalx-field-full">
-                        <label>Cell Values/Formulas <small>(Optional - leave empty for user input)</small></label>
-                        <button type="button" class="button wpcalx-toggle-cell-editor">
-                            <span class="dashicons dashicons-edit"></span> Edit Cell Contents
-                        </button>
-                        <div class="wpcalx-cell-editor" style="display: none;">
-                            <div class="wpcalx-cell-editor-grid" data-table-base="${escapeHtml(baseCell)}">
-                                <!-- Dynamically generated cell inputs -->
-                            </div>
+                        <label>Table Content Editor</label>
+                        <div class="wpcalx-interactive-table-editor">
+                            <!-- Will be generated dynamically -->
                         </div>
                     </div>
                     <div class="wpcalx-field wpcalx-field-full">
@@ -2376,132 +2348,367 @@
     }
 
     /**
-     * Initialize table editor handlers
+     * Initialize interactive table editor handlers
      */
     function initTableEditorHandlers($modal, component) {
-        const $toggleBtn = $modal.find('.wpcalx-toggle-cell-editor');
-        const $cellEditor = $modal.find('.wpcalx-cell-editor');
-        const $cellEditorGrid = $modal.find('.wpcalx-cell-editor-grid');
+        const $interactiveEditor = $modal.find('.wpcalx-interactive-table-editor');
 
-        // Generate cell editor grid
-        function regenerateCellGrid() {
+        // Generate interactive table
+        function regenerateInteractiveTable() {
             const rows = parseInt($modal.find('input[name="rows"]').val()) || 3;
             const cols = parseInt($modal.find('input[name="columns"]').val()) || 3;
             const showHeaders = $modal.find('input[name="showHeaders"]').is(':checked');
             const baseCell = $modal.find('input[name="baseCell"]').val() || 'A1';
             const cellData = component.cellData || {};
+            const headers = component.headers || [];
 
-            $cellEditorGrid.empty().attr('data-table-base', baseCell);
-            $cellEditorGrid.css('grid-template-columns', `repeat(${cols}, 1fr)`);
+            let tableHtml = '<table class="wpcalx-editable-table">';
 
-            const startRow = showHeaders ? 1 : 0;
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const cellRef = getCellRef(baseCell, c, startRow + r);
-                    const cellValue = cellData[cellRef] || '';
-
-                    const $cellInput = $(`
-                        <div class="wpcalx-cell-input-wrapper">
-                            <label>${cellRef}</label>
-                            <input type="text"
-                                   class="widefat wpcalx-cell-input"
-                                   data-cell-ref="${cellRef}"
-                                   value="${escapeHtml(cellValue)}"
-                                   placeholder="Value or formula">
-                        </div>
-                    `);
-
-                    $cellEditorGrid.append($cellInput);
-                }
-            }
-        }
-
-        // Toggle cell editor visibility
-        $toggleBtn.on('click', function(e) {
-            e.preventDefault();
-            if ($cellEditor.is(':visible')) {
-                $cellEditor.slideUp(200);
-                $(this).find('.dashicons').removeClass('dashicons-no').addClass('dashicons-edit');
-            } else {
-                regenerateCellGrid();
-                $cellEditor.slideDown(200);
-                $(this).find('.dashicons').removeClass('dashicons-edit').addClass('dashicons-no');
-            }
-        });
-
-        // Update headers when columns change
-        $modal.find('.wpcalx-table-columns').on('change', function() {
-            const cols = parseInt($(this).val()) || 3;
-            const $headersSection = $modal.find('.wpcalx-table-headers-grid');
-            if ($headersSection.length) {
-                $headersSection.empty();
-                const baseCell = $modal.find('input[name="baseCell"]').val() || 'A1';
-                const headers = component.headers || [];
-
+            // Headers row
+            if (showHeaders) {
+                tableHtml += '<thead><tr>';
                 for (let c = 0; c < cols; c++) {
                     const cellRef = getCellRef(baseCell, c, 0);
                     const headerText = headers[c] || `Column ${c + 1}`;
-                    $headersSection.append(`
-                        <div class="wpcalx-table-header-item">
-                            <label>${cellRef}</label>
-                            <input type="text" name="header_${c}" value="${escapeHtml(headerText)}" class="widefat" placeholder="Header ${c + 1}">
+                    const headerStyle = (component.headerStyles || {})[c] || {};
+
+                    // Build inline style for header
+                    let inlineStyle = '';
+                    if (headerStyle.bgColor) inlineStyle += `background-color: ${headerStyle.bgColor};`;
+                    if (headerStyle.textColor) inlineStyle += `color: ${headerStyle.textColor};`;
+                    if (headerStyle.align) inlineStyle += `text-align: ${headerStyle.align};`;
+                    if (headerStyle.weight) inlineStyle += `font-weight: ${headerStyle.weight};`;
+                    if (headerStyle.fontStyle) inlineStyle += `font-style: ${headerStyle.fontStyle};`;
+
+                    const headerClass = headerStyle.cssClass ? ` ${headerStyle.cssClass}` : '';
+
+                    tableHtml += `
+                        <th class="wpcalx-editable-cell wpcalx-header-cell${headerClass}" data-cell-ref="${cellRef}" data-col="${c}" style="${inlineStyle}">
+                            <div class="cell-ref-label">${cellRef}</div>
+                            <div class="cell-content">${escapeHtml(headerText) || '<span class="cell-placeholder">Click to edit</span>'}</div>
+                            <span class="dashicons dashicons-edit cell-edit-icon"></span>
+                        </th>
+                    `;
+                }
+                tableHtml += '</tr></thead>';
+            }
+
+            // Data rows
+            tableHtml += '<tbody>';
+            const startRow = showHeaders ? 1 : 0;
+            for (let r = 0; r < rows; r++) {
+                tableHtml += '<tr>';
+                for (let c = 0; c < cols; c++) {
+                    const cellRef = getCellRef(baseCell, c, startRow + r);
+                    const cellValue = cellData[cellRef] || '';
+                    const cellStyle = (component.cellStyles || {})[cellRef] || {};
+
+                    // Build inline style
+                    let inlineStyle = '';
+                    if (cellStyle.bgColor) inlineStyle += `background-color: ${cellStyle.bgColor};`;
+                    if (cellStyle.textColor) inlineStyle += `color: ${cellStyle.textColor};`;
+                    if (cellStyle.align) inlineStyle += `text-align: ${cellStyle.align};`;
+                    if (cellStyle.weight) inlineStyle += `font-weight: ${cellStyle.weight};`;
+                    if (cellStyle.fontStyle) inlineStyle += `font-style: ${cellStyle.fontStyle};`;
+
+                    const cellClass = cellStyle.cssClass ? ` ${cellStyle.cssClass}` : '';
+
+                    tableHtml += `
+                        <td class="wpcalx-editable-cell${cellClass}" data-cell-ref="${cellRef}" style="${inlineStyle}">
+                            <div class="cell-ref-label">${cellRef}</div>
+                            <div class="cell-content">${escapeHtml(cellValue) || '<span class="cell-placeholder">Click to edit</span>'}</div>
+                            <span class="dashicons dashicons-edit cell-edit-icon"></span>
+                        </td>
+                    `;
+                }
+                tableHtml += '</tr>';
+            }
+            tableHtml += '</tbody></table>';
+
+            $interactiveEditor.html(tableHtml);
+
+            // Add click handlers to cells
+            $interactiveEditor.find('.wpcalx-editable-cell').on('click', function() {
+                const cellRef = $(this).data('cell-ref');
+                const isHeader = $(this).hasClass('wpcalx-header-cell');
+                const col = $(this).data('col');
+
+                if (isHeader) {
+                    openHeaderEditModal(cellRef, col);
+                } else {
+                    openCellEditModal(cellRef);
+                }
+            });
+        }
+
+        // Open cell edit modal
+        function openCellEditModal(cellRef) {
+            const cellData = component.cellData || {};
+            const cellStyles = component.cellStyles || {};
+            const currentValue = cellData[cellRef] || '';
+            const currentStyle = cellStyles[cellRef] || {};
+
+            const $cellModal = $(`
+                <div class="wpcalx-cell-edit-modal">
+                    <div class="wpcalx-cell-edit-content">
+                        <div class="wpcalx-cell-edit-header">
+                            <h4>Edit Cell ${cellRef}</h4>
+                            <button type="button" class="wpcalx-cell-edit-close">&times;</button>
                         </div>
-                    `);
-                }
-            }
-
-            if ($cellEditor.is(':visible')) {
-                regenerateCellGrid();
-            }
-        });
-
-        // Update on rows change
-        $modal.find('.wpcalx-table-rows').on('change', function() {
-            if ($cellEditor.is(':visible')) {
-                regenerateCellGrid();
-            }
-        });
-
-        // Update on base cell change
-        $modal.find('input[name="baseCell"]').on('change', function() {
-            if ($cellEditor.is(':visible')) {
-                regenerateCellGrid();
-            }
-        });
-
-        // Toggle headers section
-        $modal.find('.wpcalx-table-show-headers').on('change', function() {
-            const $headersSection = $modal.find('.wpcalx-table-headers-section');
-            if ($(this).is(':checked')) {
-                if ($headersSection.length === 0) {
-                    // Recreate headers section
-                    const cols = parseInt($modal.find('.wpcalx-table-columns').val()) || 3;
-                    const baseCell = $modal.find('input[name="baseCell"]').val() || 'A1';
-                    const headers = component.headers || [];
-
-                    let headersHtml = '<div class="wpcalx-field wpcalx-field-full wpcalx-table-headers-section"><label>Column Headers</label><div class="wpcalx-table-headers-grid">';
-                    for (let c = 0; c < cols; c++) {
-                        const cellRef = getCellRef(baseCell, c, 0);
-                        const headerText = headers[c] || `Column ${c + 1}`;
-                        headersHtml += `
-                            <div class="wpcalx-table-header-item">
-                                <label>${cellRef}</label>
-                                <input type="text" name="header_${c}" value="${escapeHtml(headerText)}" class="widefat" placeholder="Header ${c + 1}">
+                        <div class="wpcalx-cell-edit-body">
+                            <div class="wpcalx-cell-edit-section">
+                                <label>Cell Value or Formula</label>
+                                <textarea class="widefat wpcalx-cell-value-input" rows="3" placeholder="Enter value or formula (e.g., =A1+B1)">${escapeHtml(currentValue)}</textarea>
+                                <p class="description">Leave empty to allow user input in the calculator.</p>
                             </div>
-                        `;
-                    }
-                    headersHtml += '</div></div>';
 
-                    $modal.find('.wpcalx-fields-grid').after(headersHtml);
+                            <div class="wpcalx-cell-edit-section">
+                                <h4 class="wpcalx-section-title">Cell Styling</h4>
+                                <div class="wpcalx-style-grid">
+                                    <div class="wpcalx-style-field">
+                                        <label>CSS Class</label>
+                                        <input type="text" class="widefat wpcalx-cell-css-class" value="${escapeHtml(currentStyle.cssClass || '')}" placeholder="custom-class">
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Background Color</label>
+                                        <input type="color" class="wpcalx-cell-bg-color" value="${currentStyle.bgColor || '#ffffff'}">
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Text Color</label>
+                                        <input type="color" class="wpcalx-cell-text-color" value="${currentStyle.textColor || '#000000'}">
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Text Align</label>
+                                        <select class="widefat wpcalx-cell-align">
+                                            <option value="">Default</option>
+                                            <option value="left" ${currentStyle.align === 'left' ? 'selected' : ''}>Left</option>
+                                            <option value="center" ${currentStyle.align === 'center' ? 'selected' : ''}>Center</option>
+                                            <option value="right" ${currentStyle.align === 'right' ? 'selected' : ''}>Right</option>
+                                        </select>
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Font Weight</label>
+                                        <select class="widefat wpcalx-cell-weight">
+                                            <option value="">Normal</option>
+                                            <option value="bold" ${currentStyle.weight === 'bold' ? 'selected' : ''}>Bold</option>
+                                            <option value="600" ${currentStyle.weight === '600' ? 'selected' : ''}>Semi-Bold</option>
+                                            <option value="300" ${currentStyle.weight === '300' ? 'selected' : ''}>Light</option>
+                                        </select>
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Font Style</label>
+                                        <select class="widefat wpcalx-cell-font-style">
+                                            <option value="">Normal</option>
+                                            <option value="italic" ${currentStyle.fontStyle === 'italic' ? 'selected' : ''}>Italic</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wpcalx-cell-edit-footer">
+                            <button type="button" class="button wpcalx-cell-edit-clear">Clear All</button>
+                            <button type="button" class="button button-primary wpcalx-cell-edit-save">Save</button>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            $('body').append($cellModal);
+            $cellModal.fadeIn(200);
+
+            // Focus on input
+            $cellModal.find('.wpcalx-cell-value-input').focus();
+
+            // Save handler
+            $cellModal.find('.wpcalx-cell-edit-save').on('click', function() {
+                const newValue = $cellModal.find('.wpcalx-cell-value-input').val();
+                const cssClass = $cellModal.find('.wpcalx-cell-css-class').val().trim();
+                const bgColor = $cellModal.find('.wpcalx-cell-bg-color').val();
+                const textColor = $cellModal.find('.wpcalx-cell-text-color').val();
+                const align = $cellModal.find('.wpcalx-cell-align').val();
+                const weight = $cellModal.find('.wpcalx-cell-weight').val();
+                const fontStyle = $cellModal.find('.wpcalx-cell-font-style').val();
+
+                // Save cell value
+                if (!component.cellData) component.cellData = {};
+                component.cellData[cellRef] = newValue;
+
+                // Save cell styles
+                if (!component.cellStyles) component.cellStyles = {};
+                component.cellStyles[cellRef] = {
+                    cssClass: cssClass,
+                    bgColor: bgColor !== '#ffffff' ? bgColor : '',
+                    textColor: textColor !== '#000000' ? textColor : '',
+                    align: align,
+                    weight: weight,
+                    fontStyle: fontStyle
+                };
+
+                // Regenerate the table to apply styles
+                regenerateInteractiveTable();
+
+                $cellModal.fadeOut(200, function() { $(this).remove(); });
+            });
+
+            // Clear handler
+            $cellModal.find('.wpcalx-cell-edit-clear').on('click', function() {
+                if (component.cellData) {
+                    delete component.cellData[cellRef];
                 }
-            } else {
-                $headersSection.remove();
-            }
+                if (component.cellStyles) {
+                    delete component.cellStyles[cellRef];
+                }
 
-            if ($cellEditor.is(':visible')) {
-                regenerateCellGrid();
-            }
-        });
+                regenerateInteractiveTable();
+
+                $cellModal.fadeOut(200, function() { $(this).remove(); });
+            });
+
+            // Close handlers
+            $cellModal.find('.wpcalx-cell-edit-close, .wpcalx-cell-edit-modal').on('click', function(e) {
+                if (e.target === this) {
+                    $cellModal.fadeOut(200, function() { $(this).remove(); });
+                }
+            });
+        }
+
+        // Open header edit modal
+        function openHeaderEditModal(cellRef, colIndex) {
+            const headers = component.headers || [];
+            const headerStyles = component.headerStyles || {};
+            const currentHeader = headers[colIndex] || '';
+            const currentStyle = headerStyles[colIndex] || {};
+
+            const $headerModal = $(`
+                <div class="wpcalx-cell-edit-modal">
+                    <div class="wpcalx-cell-edit-content">
+                        <div class="wpcalx-cell-edit-header">
+                            <h4>Edit Header ${cellRef}</h4>
+                            <button type="button" class="wpcalx-cell-edit-close">&times;</button>
+                        </div>
+                        <div class="wpcalx-cell-edit-body">
+                            <div class="wpcalx-cell-edit-section">
+                                <label>Header Text</label>
+                                <input type="text" class="widefat wpcalx-header-value-input" value="${escapeHtml(currentHeader)}" placeholder="Column ${colIndex + 1}">
+                            </div>
+
+                            <div class="wpcalx-cell-edit-section">
+                                <h4 class="wpcalx-section-title">Header Styling</h4>
+                                <div class="wpcalx-style-grid">
+                                    <div class="wpcalx-style-field">
+                                        <label>CSS Class</label>
+                                        <input type="text" class="widefat wpcalx-header-css-class" value="${escapeHtml(currentStyle.cssClass || '')}" placeholder="custom-class">
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Background Color</label>
+                                        <input type="color" class="wpcalx-header-bg-color" value="${currentStyle.bgColor || '#f0f0f1'}">
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Text Color</label>
+                                        <input type="color" class="wpcalx-header-text-color" value="${currentStyle.textColor || '#000000'}">
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Text Align</label>
+                                        <select class="widefat wpcalx-header-align">
+                                            <option value="">Default</option>
+                                            <option value="left" ${currentStyle.align === 'left' ? 'selected' : ''}>Left</option>
+                                            <option value="center" ${currentStyle.align === 'center' ? 'selected' : ''}>Center</option>
+                                            <option value="right" ${currentStyle.align === 'right' ? 'selected' : ''}>Right</option>
+                                        </select>
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Font Weight</label>
+                                        <select class="widefat wpcalx-header-weight">
+                                            <option value="">Normal</option>
+                                            <option value="bold" ${currentStyle.weight === 'bold' ? 'selected' : ''}>Bold</option>
+                                            <option value="600" ${currentStyle.weight === '600' ? 'selected' : ''}>Semi-Bold</option>
+                                            <option value="300" ${currentStyle.weight === '300' ? 'selected' : ''}>Light</option>
+                                        </select>
+                                    </div>
+                                    <div class="wpcalx-style-field">
+                                        <label>Font Style</label>
+                                        <select class="widefat wpcalx-header-font-style">
+                                            <option value="">Normal</option>
+                                            <option value="italic" ${currentStyle.fontStyle === 'italic' ? 'selected' : ''}>Italic</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wpcalx-cell-edit-footer">
+                            <button type="button" class="button wpcalx-header-edit-clear">Clear All</button>
+                            <button type="button" class="button button-primary wpcalx-header-edit-save">Save</button>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            $('body').append($headerModal);
+            $headerModal.fadeIn(200);
+
+            // Focus on input
+            $headerModal.find('.wpcalx-header-value-input').focus().select();
+
+            // Save handler
+            $headerModal.find('.wpcalx-header-edit-save').on('click', function() {
+                const newHeader = $headerModal.find('.wpcalx-header-value-input').val();
+                const cssClass = $headerModal.find('.wpcalx-header-css-class').val().trim();
+                const bgColor = $headerModal.find('.wpcalx-header-bg-color').val();
+                const textColor = $headerModal.find('.wpcalx-header-text-color').val();
+                const align = $headerModal.find('.wpcalx-header-align').val();
+                const weight = $headerModal.find('.wpcalx-header-weight').val();
+                const fontStyle = $headerModal.find('.wpcalx-header-font-style').val();
+
+                // Save header text
+                if (!component.headers) component.headers = [];
+                component.headers[colIndex] = newHeader;
+
+                // Save header styles
+                if (!component.headerStyles) component.headerStyles = {};
+                component.headerStyles[colIndex] = {
+                    cssClass: cssClass,
+                    bgColor: bgColor !== '#f0f0f1' ? bgColor : '',
+                    textColor: textColor !== '#000000' ? textColor : '',
+                    align: align,
+                    weight: weight,
+                    fontStyle: fontStyle
+                };
+
+                // Regenerate the table to apply styles
+                regenerateInteractiveTable();
+
+                $headerModal.fadeOut(200, function() { $(this).remove(); });
+            });
+
+            // Clear handler
+            $headerModal.find('.wpcalx-header-edit-clear').on('click', function() {
+                if (component.headers) {
+                    component.headers[colIndex] = '';
+                }
+                if (component.headerStyles) {
+                    delete component.headerStyles[colIndex];
+                }
+
+                regenerateInteractiveTable();
+
+                $headerModal.fadeOut(200, function() { $(this).remove(); });
+            });
+
+            // Close handlers
+            $headerModal.find('.wpcalx-cell-edit-close, .wpcalx-cell-edit-modal').on('click', function(e) {
+                if (e.target === this) {
+                    $headerModal.fadeOut(200, function() { $(this).remove(); });
+                }
+            });
+        }
+
+        // Initial generation
+        regenerateInteractiveTable();
+
+        // Update table when dimensions change
+        $modal.find('.wpcalx-table-columns, .wpcalx-table-rows').on('change', regenerateInteractiveTable);
+        $modal.find('input[name="baseCell"]').on('change', regenerateInteractiveTable);
+        $modal.find('.wpcalx-table-show-headers').on('change', regenerateInteractiveTable);
     }
 
     /**
@@ -3175,6 +3382,9 @@
                 action: 'wpcalx_save_calculator',
                 nonce: wpcalxAdmin.nonce,
                 id: $('#wpcalx-calculator-id').val(),
+                name: $('#wpcalx-calculator-name').val(),
+                description: $('#wpcalx-calculator-description').val(),
+                shortcode: $('#wpcalx-calculator-shortcode').val(),
                 config: JSON.stringify(builderData)
             },
             beforeSend: function() {

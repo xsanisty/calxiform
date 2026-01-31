@@ -196,16 +196,25 @@ class WPCalx_Admin {
         $db = WPCalx_Database::get_instance();
 
         $data = array(
-            'name' => $_POST['name'],
-            'description' => $_POST['description'],
-            'shortcode' => $_POST['shortcode'],
-            'config' => $_POST['config']
+            'name' => sanitize_text_field($_POST['name']),
+            'description' => sanitize_textarea_field($_POST['description']),
+            'shortcode' => sanitize_text_field($_POST['shortcode'])
         );
 
+        // Check for duplicate shortcode
+        $existing = $db->get_calculator_by_shortcode($data['shortcode']);
+        if ($existing && (empty($_POST['calculator_id']) || $existing->id != intval($_POST['calculator_id']))) {
+            wp_die('A calculator with this shortcode already exists. Please use a different shortcode.');
+        }
+
         if (isset($_POST['calculator_id']) && !empty($_POST['calculator_id'])) {
+            // When editing from the form, only update name, description, and shortcode
+            // Config should only be updated from the builder
             $db->update_calculator(intval($_POST['calculator_id']), $data);
             $message = 'Calculator updated successfully';
         } else {
+            // When creating new, include default empty config
+            $data['config'] = '{"components":[]}';
             $db->create_calculator($data);
             $message = 'Calculator created successfully';
         }
@@ -290,8 +299,11 @@ class WPCalx_Admin {
             'name' => sanitize_text_field($_POST['name']),
             'description' => sanitize_textarea_field($_POST['description']),
             'shortcode' => sanitize_text_field($_POST['shortcode']),
-            'config' => $config_sanitized
         );
+
+        if (isset($config_sanitized) ) {
+            $data['config'] = $config_sanitized;
+        }
 
         // Check for duplicate shortcode
         $existing = $db->get_calculator_by_shortcode($data['shortcode']);
@@ -300,6 +312,11 @@ class WPCalx_Admin {
         }
 
         if (!empty($_POST['id'])) {
+            if (isset($_POST['source']) && $_POST['source'] === 'list') {
+                // When saving from the list, only update name, description, and shortcode
+                unset($data['config']);
+            }
+
             $result = $db->update_calculator(intval($_POST['id']), $data);
             $message = 'Calculator updated successfully';
         } else {

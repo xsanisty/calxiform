@@ -58,6 +58,31 @@ if (!defined('ABSPATH')) {
             </div>
             <!-- End Preview Modal -->
 
+            <!-- Calculator Settings -->
+            <div class="wpcalx-calculator-settings" style="background: #fff; border: 1px solid #ccd0d4; box-shadow: 0 1px 1px rgba(0,0,0,.04); margin-bottom: 20px;">
+                <div class="wpcalx-settings-header" style="padding: 15px 20px; border-bottom: 1px solid #e5e5e5; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                    <h3 style="margin: 0; font-size: 16px;">Calculator Settings</h3>
+                    <span class="dashicons dashicons-arrow-down-alt2 wpcalx-settings-toggle"></span>
+                </div>
+                <div class="wpcalx-settings-content" style="padding: 20px; display: none;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label for="wpcalx-calculator-name" style="display: block; font-weight: 600; margin-bottom: 5px;">Calculator Name</label>
+                            <input type="text" id="wpcalx-calculator-name" class="regular-text" value="<?php echo esc_attr($calculator->name); ?>" placeholder="Enter calculator name" style="width: 100%;">
+                        </div>
+                        <div>
+                            <label for="wpcalx-calculator-shortcode" style="display: block; font-weight: 600; margin-bottom: 5px;">Shortcode</label>
+                            <input type="text" id="wpcalx-calculator-shortcode" class="regular-text" value="<?php echo esc_attr($calculator->shortcode); ?>" placeholder="my-calculator" style="width: 100%;">
+                            <p class="description" style="margin-top: 5px;">Use: <code>[wpcalx id="<?php echo esc_attr($calculator->shortcode); ?>"]</code></p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label for="wpcalx-calculator-description" style="display: block; font-weight: 600; margin-bottom: 5px;">Description (Optional)</label>
+                        <textarea id="wpcalx-calculator-description" class="large-text" rows="2" placeholder="Brief description of this calculator" style="width: 100%;"><?php echo esc_textarea($calculator->description); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
             <div class="wpcalx-canvas">
                 <div class="wpcalx-canvas-header">
                     <h2>Calculator Canvas</h2>
@@ -262,7 +287,7 @@ if (!defined('ABSPATH')) {
         </div>
     </div>
 
-    <!-- Hidden input for calculator ID and config -->
+    <!-- Hidden inputs for calculator ID and config -->
     <input type="hidden" id="wpcalx-calculator-id" value="<?php echo esc_attr($calculator->id); ?>">
     <textarea id="wpcalx-calculator-config" style="display: none;"><?php echo esc_attr($calculator->config); ?></textarea>
 </div>
@@ -279,6 +304,15 @@ jQuery(document).ready(function($) {
 
         $('.wpcalx-tab-content').removeClass('active');
         $(`.wpcalx-tab-content[data-tab-content="${tabName}"]`).addClass('active');
+    });
+
+    // Calculator Settings Toggle
+    $('.wpcalx-settings-header').on('click', function() {
+        const $content = $('.wpcalx-settings-content');
+        const $toggle = $('.wpcalx-settings-toggle');
+
+        $content.slideToggle(200);
+        $toggle.toggleClass('dashicons-arrow-down-alt2 dashicons-arrow-up-alt2');
     });
 });
 
