@@ -40,6 +40,20 @@ if (!defined('ABSPATH')) {
                 </div>
             </div>
 
+            <!-- Preview Modal -->
+            <div id="wpcalx-preview-modal" class="wpcalx-modal" style="display: none;">
+                <div class="wpcalx-modal-content">
+                    <div class="wpcalx-modal-header">
+                        <h2>Calculator Preview</h2>
+                        <span class="wpcalx-modal-close">&times;</span>
+                    </div>
+                    <div class="wpcalx-modal-body">
+                        <div id="wpcalx-preview-content"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Preview Modal -->
+
             <div class="wpcalx-canvas">
                 <div class="wpcalx-canvas-header">
                     <h2>Calculator Canvas</h2>

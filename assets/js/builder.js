@@ -144,12 +144,20 @@
                 const childId = e.dataTransfer.getData('childId');
                 const sourceParentId = e.dataTransfer.getData('sourceParentId');
                 const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+                const componentId = e.dataTransfer.getData('componentId');
 
-                console.log('Row drop:', { componentType, childId, sourceParentId, sourceColumnIndex, targetParentId: parentComponentId, targetColumnIndex: columnIndex });
+                console.log('Row drop:', { componentType, childId, sourceParentId, sourceColumnIndex, componentId, targetParentId: parentComponentId, targetColumnIndex: columnIndex });
 
                 // Adding new component from drawer
                 if (componentType && componentType !== 'row' && componentType !== 'section') {
                     addComponentToRow(parentComponentId, columnIndex, componentType);
+                }
+                // Moving canvas component into row
+                else if (componentId) {
+                    // Prevent moving a component into itself or its children
+                    if (componentId !== parentComponentId) {
+                        moveCanvasComponentToRow(componentId, parentComponentId, columnIndex);
+                    }
                 }
                 // Moving existing child component
                 else if (childId) {
@@ -189,12 +197,17 @@
             const childId = e.dataTransfer.getData('childId');
             const sourceParentId = e.dataTransfer.getData('sourceParentId');
             const sourceColumnIndex = e.dataTransfer.getData('sourceColumnIndex');
+            const componentId = e.dataTransfer.getData('componentId');
 
-            console.log('Section drop:', { componentType, childId, sourceParentId, sourceColumnIndex, targetParentId: parentComponentId });
+            console.log('Section drop:', { componentType, childId, sourceParentId, sourceColumnIndex, componentId, targetParentId: parentComponentId });
 
             // Adding new component from drawer
             if (componentType && componentType !== 'row' && componentType !== 'section') {
                 addComponentToSection(parentComponentId, componentType);
+            }
+            // Moving canvas component into section
+            else if (componentId) {
+                moveCanvasComponentToSection(componentId, parentComponentId);
             }
             // Moving existing child component
             else if (childId) {
@@ -359,6 +372,46 @@
 
         // Add to canvas
         builderData.components.push(childComponent);
+        renderComponents();
+    }
+
+    /**
+     * Move canvas component into row column
+     */
+    function moveCanvasComponentToRow(componentId, targetRowId, targetColumnIndex) {
+        const componentIndex = builderData.components.findIndex(c => c.id === componentId);
+        if (componentIndex === -1) return;
+
+        const component = builderData.components.splice(componentIndex, 1)[0];
+        const targetRow = builderData.components.find(c => c.id === targetRowId);
+        if (!targetRow || targetRow.type !== 'row') return;
+
+        // Ensure children array has arrays for each column
+        if (!Array.isArray(targetRow.children[targetColumnIndex])) {
+            targetRow.children[targetColumnIndex] = [];
+        }
+
+        targetRow.children[targetColumnIndex].push(component);
+        renderComponents();
+    }
+
+    /**
+     * Move canvas component into section
+     */
+    function moveCanvasComponentToSection(componentId, targetSectionId) {
+        const componentIndex = builderData.components.findIndex(c => c.id === componentId);
+        if (componentIndex === -1) return;
+
+        const component = builderData.components.splice(componentIndex, 1)[0];
+        const targetSection = builderData.components.find(c => c.id === targetSectionId);
+        if (!targetSection || targetSection.type !== 'section') return;
+
+        // Ensure children array exists
+        if (!Array.isArray(targetSection.children)) {
+            targetSection.children = [];
+        }
+
+        targetSection.children.push(component);
         renderComponents();
     }
 
@@ -2436,7 +2489,15 @@
         });
 
         $('#wpcalx-preview-calc').on('click', function() {
-            alert('Preview functionality coming soon!');
+            // Render preview HTML using builderData
+            const previewHtml = renderPreview(builderData);
+            $('#wpcalx-preview-content').html(previewHtml);
+            $('#wpcalx-preview-modal').fadeIn(300);
+
+            // Initialize Calx on preview elements after a short delay
+            setTimeout(function() {
+                initPreviewCalx();
+            }, 100);
         });
 
         $('#wpcalx-view-json').on('click', function() {
@@ -2467,6 +2528,216 @@
                 });
             });
         });
+    }
+
+    /**
+     * Initialize preview modal
+     */
+    function initPreviewModal() {
+        // Close modal on close button click or outside click
+        $(document).on('click', '.wpcalx-modal-close', function() {
+            $('.wpcalx-modal').fadeOut(300);
+        });
+
+        // Close on outside click
+        $(document).on('click', '.wpcalx-modal', function(e) {
+            if ($(e.target).hasClass('wpcalx-modal')) {
+                $('.wpcalx-modal').fadeOut(300);
+            }
+        });
+    }
+
+    /**
+     * Render preview HTML for calculator
+     */
+    function renderPreview(data) {
+        // Render all components in read-only mode
+        if (!data || !data.components) return '<div>No components to preview.</div>';
+        return '<div class="wpcalx-preview-root">' +
+            data.components.map(renderPreviewComponent).join('') +
+            '</div>';
+    }
+
+    /**
+     * Render individual component for preview
+     */
+    function renderPreviewComponent(component) {
+        // Render each component type as it would appear to end users
+        switch (component.type) {
+            case 'text':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="text" data-cell="${component.dataCell || component.id}" value="${escapeHtml(component.value || '')}" /></div>`;
+            case 'number':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="number" data-cell="${component.dataCell || component.id}" data-type="number" value="${escapeHtml(component.value || '')}" /></div>`;
+            case 'currency':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="text" data-cell="${component.dataCell || component.id}" data-type="currency" value="${escapeHtml(component.value || '')}" /></div>`;
+            case 'date':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="date" data-cell="${component.dataCell || component.id}" data-type="date" value="${escapeHtml(component.value || '')}" /></div>`;
+            case 'slider':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><input type="range" data-cell="${component.dataCell || component.id}" data-type="number" value="${escapeHtml(component.value || '')}" /></div>`;
+            case 'select':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label><select data-cell="${component.dataCell || component.id}">${(component.options||[]).map(opt=>`<option>${escapeHtml(opt)}</option>`).join('')}</select></div>`;
+            case 'radio':
+                return `<div class="wpcalx-preview-field"><label>${escapeHtml(component.label || '')}</label>${(component.options||[]).map(opt=>`<label><input type="radio" data-cell="${component.dataCell || component.id}" name="${escapeHtml(component.id)}" />${escapeHtml(opt)}</label>`).join('')}</div>`;
+            case 'checkbox':
+                return `<div class="wpcalx-preview-field"><label><input type="checkbox" data-cell="${component.dataCell || component.id}" />${escapeHtml(component.label || '')}</label></div>`;
+            case 'result':
+            case 'display':
+                return `<div class="wpcalx-preview-result"><label>${escapeHtml(component.label || '')}</label><div class="wpcalx-preview-value" data-cell="${component.dataCell || component.id}" data-formula="${escapeHtml(component.formula || '')}">=</div></div>`;
+            case 'row':
+                return `<div class="wpcalx-preview-row">${(component.children||[]).map((col,i)=>`<div class="wpcalx-preview-col">${(col||[]).map(renderPreviewComponent).join('')}</div>`).join('')}</div>`;
+            case 'section':
+                return `<div class="wpcalx-preview-section">${component.title ? `<div class="wpcalx-preview-section-title">${escapeHtml(component.title)}</div>` : ''}${(component.children||[]).map(renderPreviewComponent).join('')}</div>`;
+            case 'heading':
+                return `<div class="wpcalx-preview-heading"><strong>${escapeHtml(component.text||'Heading')}</strong></div>`;
+            case 'paragraph':
+                return `<div class="wpcalx-preview-paragraph">${escapeHtml(component.text||'')}</div>`;
+            case 'divider':
+                return `<hr class="wpcalx-preview-divider" />`;
+            case 'table':
+                return getTablePreview(component);
+            case 'chart':
+                return getChartPreview(component);
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Initialize Calx on preview elements
+     */
+    function initPreviewCalx() {
+        var $previewContent = $('#wpcalx-preview-content');
+        var $previewModal = $('#wpcalx-preview-modal');
+
+        // Clear any previous error messages
+        $previewContent.find('.wpcalx-preview-error').remove();
+
+        if (typeof $ === 'undefined' || typeof $.fn.calx === 'undefined') {
+            showPreviewError('CalxJS jQuery plugin is not loaded. Please refresh the page and try again.');
+            return;
+        }
+
+        var container = document.getElementById('wpcalx-preview-content');
+        if (!container) {
+            showPreviewError('Preview container not found.');
+            return;
+        }
+
+        try {
+            // Validate components before initializing Calx
+            var elements = container.querySelectorAll('[data-cell]');
+            var errors = [];
+            var processedCells = 0;
+            var usedCellAddresses = {};
+            var inputCount = 0;
+            var resultCount = 0;
+
+            elements.forEach(function(element) {
+                try {
+                    var cellAddress = element.getAttribute('data-cell');
+                    var formula = element.getAttribute('data-formula');
+                    var type = element.getAttribute('data-type');
+
+                    if (!cellAddress) {
+                        errors.push('Element missing data-cell attribute');
+                        return;
+                    }
+
+                    // Check for duplicate cell addresses
+                    if (usedCellAddresses[cellAddress]) {
+                        errors.push('Duplicate cell address: ' + cellAddress + ' (each component needs a unique cell address)');
+                        return;
+                    }
+                    usedCellAddresses[cellAddress] = true;
+
+                    // Validate cell address format
+                    if (!/^[A-Z]+[0-9]+$/.test(cellAddress)) {
+                        errors.push('Invalid cell address format: ' + cellAddress + ' (should be like A1, B2, etc.)');
+                        return;
+                    }
+
+                    if (formula) {
+                        // Validate formula
+                        if (!formula.startsWith('=')) {
+                            formula = '=' + formula;
+                            element.setAttribute('data-formula', formula);
+                        }
+
+                        // Basic formula validation
+                        try {
+                            // Check for empty formulas
+                            if (formula === '=') {
+                                errors.push('Empty formula in cell ' + cellAddress);
+                                return;
+                            }
+                            // Check for extremely long formulas
+                            if (formula.length > 10000) {
+                                errors.push('Formula too long for cell ' + cellAddress);
+                                return;
+                            }
+                            // Basic syntax check - ensure it has valid characters
+                            if (!/^=[A-Z0-9+\-*/().,\s]+$/.test(formula.replace(/\s/g, ''))) {
+                                // Allow more complex formulas but warn about potential issues
+                                console.warn('Complex formula detected in cell ' + cellAddress + ': ' + formula);
+                            }
+                        } catch (formulaError) {
+                            errors.push('Invalid formula syntax in cell ' + cellAddress + ': ' + formulaError.message);
+                            return;
+                        }
+                        resultCount++;
+                    } else if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.tagName === 'SELECT') {
+                        inputCount++;
+                    }
+
+                    processedCells++;
+
+                } catch (elementError) {
+                    errors.push('Error processing element: ' + elementError.message);
+                }
+            });
+
+            if (errors.length > 0) {
+                showPreviewError('Some components could not be initialized:<br>' + errors.join('<br>'));
+                return;
+            }
+
+            if (processedCells === 0) {
+                showPreviewError('No interactive components found to initialize.');
+                return;
+            }
+
+            // Initialize Calx on the container using jQuery plugin
+            $previewContent.calx();
+
+            // Check for minimum requirements and show warnings
+            var warnings = [];
+            if (inputCount === 0) {
+                warnings.push('No input components found. Your calculator will not be interactive without at least one input field.');
+            }
+            if (resultCount === 0) {
+                warnings.push('No result/output components found. Your calculator will not display any calculated results.');
+            }
+
+            if (warnings.length > 0) {
+                showPreviewError('Calculator initialized but with warnings:<br>' + warnings.join('<br>'));
+            } else {
+                console.log('Preview Calx initialized successfully with ' + processedCells + ' cells (' + inputCount + ' inputs, ' + resultCount + ' results)');
+            }
+
+        } catch (error) {
+            console.error('Error initializing preview Calx:', error);
+            showPreviewError('Failed to initialize calculator preview: ' + error.message);
+        }
+    }
+
+    /**
+     * Display error message in preview modal
+     */
+    function showPreviewError(message) {
+        var $previewContent = $('#wpcalx-preview-content');
+        var $errorDiv = $('<div class="wpcalx-preview-error notice notice-error"></div>');
+        $errorDiv.html('<p><strong>Preview Error:</strong></p><p>' + message + '</p>');
+        $previewContent.prepend($errorDiv);
     }
 
     /**

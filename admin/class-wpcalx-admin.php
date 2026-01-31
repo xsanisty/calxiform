@@ -125,10 +125,19 @@ class WPCalx_Admin {
                 WPCALX_VERSION
             );
 
+            // Enqueue preview renderer first
+            wp_enqueue_script(
+                'wpcalx-preview-renderer',
+                WPCALX_PLUGIN_URL . 'assets/js/calx-preview-renderer.js',
+                array(),
+                WPCALX_VERSION,
+                true
+            );
+
             wp_enqueue_script(
                 'wpcalx-builder',
                 WPCALX_PLUGIN_URL . 'assets/js/builder.js',
-                array('jquery'),
+                array('jquery', 'wpcalx-preview-renderer'),
                 WPCALX_VERSION,
                 true
             );
