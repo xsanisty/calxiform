@@ -442,7 +442,7 @@ export class EditorModal {
                                     <button type="button" class="button wpcalx-formula-btn" data-insert="(">(</button>
                                     <button type="button" class="button wpcalx-formula-btn" data-insert=")">)</button>
                                     <button type="button" class="button wpcalx-formula-btn" data-insert="SUM()">SUM</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="AVG()">AVG</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="AVERAGE()">AVERAGE</button>
                                     <button type="button" class="button wpcalx-formula-btn" data-insert="MIN()">MIN</button>
                                     <button type="button" class="button wpcalx-formula-btn" data-insert="MAX()">MAX</button>
                                     <button type="button" class="button wpcalx-formula-btn" data-insert="IF()">IF</button>

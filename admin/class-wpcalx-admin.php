@@ -201,9 +201,9 @@ class WPCalx_Admin {
             // Enqueue Chart.js for chart components
             wp_enqueue_script(
                 'chartjs',
-                'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+                WPCALX_PLUGIN_URL . 'assets/js/chart.js',
                 array(),
-                '4.4.0',
+                WPCALX_VERSION,
                 true
             );
 

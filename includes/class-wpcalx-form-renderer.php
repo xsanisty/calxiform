@@ -1,7 +1,8 @@
 <?php
 /**
- * CalxJS Form Renderer
- * Renders calculator configuration into HTML forms with CalxJS integration
+ * Turns a calculator made in the builder into HTML
+ *
+ * assets/js/frontend.js starts Calx on the result.
  */
 
 if (!defined('ABSPATH')) {
@@ -9,851 +10,527 @@ if (!defined('ABSPATH')) {
 }
 
 class WPCalx_Form_Renderer {
-    private $calculator_id;
-    private $config;
-    private $component_counter = 0;
+    // Rows between two tables, so each table has its own cells
+    const TABLE_ROWS = 10000;
 
-    public function __construct($calculator_id, $config) {
-        $this->calculator_id = $calculator_id;
-        $this->config = is_array($config) ? $config : json_decode($config, true);
-    }
+    private $components;
+
+    // Makes the element IDs unique, also when a page shows a calculator twice
+    private $prefix;
+
+    // Calx address by component ID
+    private $addresses = array();
+
+    // Calx address by the name used in formulas, in lower case
+    private $names = array();
+
+    // Row offset by component ID
+    private $table_offsets = array();
+
+    private $has_chart = false;
 
     /**
-     * Render the complete calculator form
+     * @param array $config Saved configuration, with the list of components
      */
+    public function __construct($config) {
+        $this->components = !empty($config['components']) ? $config['components'] : array();
+        $this->prefix = wp_unique_id('wpcalx-');
+        $this->assign_addresses($this->components);
+    }
+
     public function render() {
-        if (empty($this->config) || !is_array($this->config)) {
-            return '<div class="wpcalx-error">Invalid calculator configuration</div>';
+        return '<form class="wpcalx-form">' . $this->render_components($this->components) . '</form>';
+    }
+
+    /**
+     * True if Chart.js is needed
+     */
+    public function has_chart() {
+        return $this->has_chart;
+    }
+
+    /* ---------- Addresses and formulas ---------- */
+
+    /**
+     * Give each field and table cell an address. Calx only accepts addresses like A1,
+     * while the builder uses names such as "price" and "T1_A1".
+     */
+    private function assign_addresses($components) {
+        foreach ($components as $c) {
+            if ($c['type'] === 'table') {
+                $this->assign_table_addresses($c);
+            } else {
+                $address = 'FIELD' . (count($this->addresses) + 1);
+                $this->addresses[$c['id']] = $address;
+                $this->names[strtolower($this->get($c, 'name', $c['id']))] = $address;
+            }
+
+            if ($c['type'] === 'chart') {
+                $this->has_chart = true;
+            }
+
+            $this->assign_addresses($this->get($c, 'components', array()));
+        }
+    }
+
+    private function assign_table_addresses($c) {
+        $offset = (count($this->table_offsets) + 1) * self::TABLE_ROWS;
+        $this->table_offsets[$c['id']] = $offset;
+        $table = $this->get($c, 'tableId', 'T1');
+
+        foreach ($this->table_cells($c) as $row) {
+            foreach ($row as $cell) {
+                $address = $this->move_down($cell, $offset);
+                $this->names[strtolower($table . '_' . $cell)] = $address;
+
+                // Without the table ID, the first table that has the cell is used
+                $this->names += array(strtolower($cell) => $address);
+            }
+        }
+    }
+
+    /**
+     * Cells of a table by row, as shown in the builder
+     */
+    private function table_cells($c) {
+        if (!preg_match('/^([A-Z]+)(\d+)$/', strtoupper($this->get($c, 'startAddress', 'A1')), $start)) {
+            $start = array('', 'A', 1);
         }
 
-        $html = '<form class="wpcalx-form" data-calculator-id="' . esc_attr($this->calculator_id) . '">';
-
-        // Render all components
-        if (!empty($this->config['components']) && is_array($this->config['components'])) {
-            foreach ($this->config['components'] as $component) {
-                $html .= $this->render_component($component);
+        $rows = array();
+        for ($r = 0; $r < (int) $this->get($c, 'rows', 3); $r++) {
+            $column = $start[1];
+            for ($i = 0; $i < (int) $this->get($c, 'cols', 3); $i++) {
+                $rows[$r][] = $column . ($start[2] + $r);
+                $column++; // Z is followed by AA
             }
         }
 
-        $html .= '</form>';
+        return $rows;
+    }
 
-        return $html;
+    private function move_down($cell, $offset) {
+        preg_match('/^([A-Z]+)(\d+)$/', $cell, $parts);
+        return $parts[1] . ($parts[2] + $offset);
     }
 
     /**
-     * Render a single component
+     * Replace the names in a formula with addresses
+     *
+     * @param string $formula
+     * @param array  $own_names Names that go first, by lower case name
      */
-    private function render_component($component) {
-        if (empty($component['type'])) {
-            return '';
-        }
+    private function translate($formula, $own_names = array()) {
+        $names = $own_names + $this->names;
 
-        $method = 'render_' . str_replace('-', '_', $component['type']);
+        // Matches texts to skip them, and names that are not a function
+        return preg_replace_callback(
+            '/"[^"]*"|(?<![\w.])[a-z_][\w.]*+(?!\s*\()/i',
+            function ($match) use ($names) {
+                $name = strtolower($match[0]);
+                return isset($names[$name]) ? $names[$name] : $match[0];
+            },
+            ltrim(trim($formula), '=')
+        );
+    }
 
-        if (method_exists($this, $method)) {
-            return $this->$method($component);
-        }
+    /* ---------- Helpers ---------- */
 
-        return '<!-- Unknown component type: ' . esc_html($component['type']) . ' -->';
+    /**
+     * Setting of a component, or the default if it is empty
+     */
+    private function get($component, $key, $default = '') {
+        return isset($component[$key]) && $component[$key] !== '' ? $component[$key] : $default;
     }
 
     /**
-     * Render text input
+     * Build an element. Attributes that are null, false or '' are left out, except value.
+     *
+     * @param string      $tag
+     * @param array       $attributes
+     * @param string|null $content    HTML, null for an element without content
      */
-    private function render_text($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $placeholder = !empty($component['placeholder']) ? $component['placeholder'] : '';
-        $value = !empty($component['value']) ? $component['value'] : '';
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-text ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<input type="text" ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-input" ';
-
-        if ($placeholder) {
-            $html .= 'placeholder="' . esc_attr($placeholder) . '" ';
-        }
-
-        if ($value) {
-            $html .= 'value="' . esc_attr($value) . '" ';
-        }
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        $html .= '/>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render number input
-     */
-    private function render_number($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $value = isset($component['value']) ? $component['value'] : '';
-        $min = isset($component['min']) ? $component['min'] : '';
-        $max = isset($component['max']) ? $component['max'] : '';
-        $step = isset($component['step']) ? $component['step'] : '';
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-number ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<input type="number" ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-input" ';
-
-        if ($value !== '') {
-            $html .= 'value="' . esc_attr($value) . '" ';
-        }
-
-        if ($min !== '') {
-            $html .= 'min="' . esc_attr($min) . '" ';
-        }
-
-        if ($max !== '') {
-            $html .= 'max="' . esc_attr($max) . '" ';
-        }
-
-        if ($step !== '') {
-            $html .= 'step="' . esc_attr($step) . '" ';
-        }
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        $html .= '/>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render currency input
-     */
-    private function render_currency($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $value = isset($component['value']) ? $component['value'] : '';
-        $min = isset($component['min']) ? $component['min'] : '';
-        $max = isset($component['max']) ? $component['max'] : '';
-        $step = isset($component['step']) ? $component['step'] : '';
-        $symbol = !empty($component['currencySymbol']) ? $component['currencySymbol'] : '$';
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-currency ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<div class="wpcalx-currency-wrapper">';
-        $html .= '<span class="wpcalx-currency-symbol">' . esc_html($symbol) . '</span>';
-        $html .= '<input type="number" ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-input wpcalx-input-currency" ';
-
-        if ($value !== '') {
-            $html .= 'value="' . esc_attr($value) . '" ';
-        }
-
-        if ($min !== '') {
-            $html .= 'min="' . esc_attr($min) . '" ';
-        }
-
-        if ($max !== '') {
-            $html .= 'max="' . esc_attr($max) . '" ';
-        }
-
-        if ($step !== '') {
-            $html .= 'step="' . esc_attr($step) . '" ';
-        }
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        $html .= '/>';
-        $html .= '</div>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render slider
-     */
-    private function render_slider($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $value = isset($component['value']) ? $component['value'] : '';
-        $min = isset($component['min']) ? $component['min'] : 0;
-        $max = isset($component['max']) ? $component['max'] : 100;
-        $step = isset($component['step']) ? $component['step'] : 1;
-        $showValue = !empty($component['showValue']);
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-slider ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label);
-            if ($showValue) {
-                $html .= ' <span class="wpcalx-slider-value">' . esc_html($value) . '</span>';
-            }
-            $html .= '</label>';
-        }
-
-        $html .= '<input type="range" ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-input wpcalx-slider" ';
-        $html .= 'min="' . esc_attr($min) . '" ';
-        $html .= 'max="' . esc_attr($max) . '" ';
-        $html .= 'step="' . esc_attr($step) . '" ';
-
-        if ($value !== '') {
-            $html .= 'value="' . esc_attr($value) . '" ';
-        }
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        if ($showValue) {
-            $html .= 'data-show-value="true" ';
-        }
-
-        $html .= '/>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render date input
-     */
-    private function render_date($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $value = !empty($component['value']) ? $component['value'] : '';
-        $format = !empty($component['format']) ? $component['format'] : 'YYYY-MM-DD';
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-date ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<input type="date" ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-input" ';
-
-        if ($value) {
-            $html .= 'value="' . esc_attr($value) . '" ';
-        }
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        if ($format) {
-            $html .= 'data-format="' . esc_attr($format) . '" ';
-        }
-
-        $html .= '/>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render select dropdown
-     */
-    private function render_select($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $value = !empty($component['value']) ? $component['value'] : '';
-        $options = !empty($component['options']) ? $component['options'] : array();
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-select ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<select ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-input" ';
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        $html .= '>';
-
-        foreach ($options as $option) {
-            $optionValue = !empty($option['value']) ? $option['value'] : '';
-            $optionLabel = !empty($option['label']) ? $option['label'] : $optionValue;
-            $selected = ($optionValue == $value) ? ' selected' : '';
-
-            $html .= '<option value="' . esc_attr($optionValue) . '"' . $selected . '>';
-            $html .= esc_html($optionLabel);
-            $html .= '</option>';
-        }
-
-        $html .= '</select>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render radio buttons
-     */
-    private function render_radio($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $value = !empty($component['value']) ? $component['value'] : '';
-        $options = !empty($component['options']) ? $component['options'] : array();
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-radio ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label>' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<div class="wpcalx-radio-group">';
-
-        $counter = 0;
-        foreach ($options as $option) {
-            $optionValue = !empty($option['value']) ? $option['value'] : '';
-            $optionLabel = !empty($option['label']) ? $option['label'] : $optionValue;
-            $checked = ($optionValue == $value) ? ' checked' : '';
-            $radioId = $id . '-' . $counter;
-
-            $html .= '<label class="wpcalx-radio-label">';
-            $html .= '<input type="radio" ';
-            $html .= 'id="' . esc_attr($radioId) . '" ';
-            $html .= 'name="' . esc_attr($name) . '" ';
-            $html .= 'value="' . esc_attr($optionValue) . '" ';
-            $html .= 'class="wpcalx-radio" ';
-
-            if ($dataCell) {
-                $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-            }
-
-            if ($dataFormula) {
-                $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-            }
-
-            $html .= $checked . '/>';
-            $html .= ' <span>' . esc_html($optionLabel) . '</span>';
-            $html .= '</label>';
-
-            $counter++;
-        }
-
-        $html .= '</div>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render checkbox
-     */
-    private function render_checkbox($component) {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $checked = !empty($component['value']);
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $dataFormula = !empty($component['dataFormula']) ? $component['dataFormula'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-checkbox ' . esc_attr($cssClass) . '">';
-        $html .= '<label class="wpcalx-checkbox-label">';
-        $html .= '<input type="checkbox" ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'name="' . esc_attr($name) . '" ';
-        $html .= 'class="wpcalx-checkbox" ';
-
-        if ($checked) {
-            $html .= 'checked ';
-        }
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($dataFormula) {
-            $html .= 'data-formula="' . esc_attr($dataFormula) . '" ';
-        }
-
-        $html .= '/>';
-        $html .= ' <span>' . esc_html($label) . '</span>';
-        $html .= '</label>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render result/display field
-     */
-    private function render_result($component) {
-        return $this->render_display($component, 'result');
-    }
-
-    private function render_display($component, $type = 'display') {
-        $id = 'wpcalx-' . $this->calculator_id . '-' . $component['id'];
-        $name = !empty($component['name']) ? $component['name'] : 'component-' . $component['id'];
-        $label = !empty($component['label']) ? $component['label'] : '';
-        $formula = !empty($component['formula']) ? $component['formula'] : '';
-        $format = !empty($component['format']) ? $component['format'] : '';
-        $dataCell = !empty($component['dataCell']) ? $component['dataCell'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-field wpcalx-field-' . esc_attr($type) . ' ' . esc_attr($cssClass) . '">';
-
-        if ($label) {
-            $html .= '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-        }
-
-        $html .= '<div ';
-        $html .= 'id="' . esc_attr($id) . '" ';
-        $html .= 'class="wpcalx-display" ';
-
-        if ($dataCell) {
-            $html .= 'data-cell="' . esc_attr($dataCell) . '" ';
-        }
-
-        if ($formula) {
-            $html .= 'data-formula="' . esc_attr($formula) . '" ';
-        }
-
-        if ($format) {
-            $html .= 'data-format="' . esc_attr($format) . '" ';
-        }
-
-        $html .= '>0</div>';
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
-     * Render heading
-     */
-    private function render_heading($component) {
-        $text = !empty($component['text']) ? $component['text'] : '';
-        $level = !empty($component['level']) ? $component['level'] : 'h2';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<' . esc_attr($level) . ' class="wpcalx-heading ' . esc_attr($cssClass) . '">';
-        $html .= esc_html($text);
-        $html .= '</' . esc_attr($level) . '>';
-
-        return $html;
-    }
-
-    /**
-     * Render paragraph
-     */
-    private function render_paragraph($component) {
-        $text = !empty($component['text']) ? $component['text'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<p class="wpcalx-paragraph ' . esc_attr($cssClass) . '">';
-        $html .= wp_kses_post($text);
-        $html .= '</p>';
-
-        return $html;
-    }
-
-    /**
-     * Render divider
-     */
-    private function render_divider($component) {
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-        return '<hr class="wpcalx-divider ' . esc_attr($cssClass) . '" />';
-    }
-
-    /**
-     * Render row
-     */
-    private function render_row($component) {
-        $columns = !empty($component['columns']) ? $component['columns'] : 2;
-        $layout = !empty($component['layout']) ? $component['layout'] : 'equal';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-        $children = !empty($component['children']) ? $component['children'] : array();
-
-        // The builder saves one list, with the column of each component
-        if (!empty($component['components']) && is_array($component['components'])) {
-            $children = array();
-            foreach ($component['components'] as $child) {
-                $column = isset($child['column']) ? (int) $child['column'] : 0;
-                $children[$column][] = $child;
+    private function tag($tag, $attributes, $content = null) {
+        $html = '<' . $tag;
+
+        foreach ($attributes as $name => $value) {
+            if ($value === true) {
+                $html .= ' ' . $name;
+            } elseif ($value !== null && $value !== false && ($value !== '' || $name === 'value')) {
+                $html .= ' ' . $name . '="' . esc_attr($value) . '"';
             }
         }
 
-        $html = '<div class="wpcalx-row wpcalx-row-' . esc_attr($layout) . ' wpcalx-row-columns-' . esc_attr($columns) . ' ' . esc_attr($cssClass) . '">';
+        return $html . '>' . ($content === null ? '' : $content . '</' . $tag . '>');
+    }
 
-        for ($i = 0; $i < $columns; $i++) {
-            $html .= '<div class="wpcalx-column">';
+    private function classes($class, $c) {
+        return trim($class . ' ' . $this->get($c, 'cssClass'));
+    }
 
-            if (!empty($children[$i]) && is_array($children[$i])) {
-                foreach ($children[$i] as $child) {
-                    $html .= $this->render_component($child);
-                }
-            }
+    private function element_id($c) {
+        return $this->prefix . '-' . $c['id'];
+    }
 
-            $html .= '</div>';
+    /**
+     * Attributes that all inputs have
+     */
+    private function input_attributes($c, $attributes) {
+        return $attributes + array(
+            'id' => $this->element_id($c),
+            'name' => $this->get($c, 'name', $c['id']),
+            'class' => 'wpcalx-input',
+            'required' => !empty($c['required']),
+            'data-cell' => $this->addresses[$c['id']],
+        );
+    }
+
+    /**
+     * Add the label and help text to an input
+     */
+    private function field($c, $input, $label_for = true) {
+        $html = '';
+
+        if ($this->get($c, 'label') !== '') {
+            $required = !empty($c['required']) ? ' <span class="wpcalx-required">*</span>' : '';
+            $html .= $this->tag(
+                $label_for ? 'label' : 'div',
+                array('class' => 'wpcalx-label', 'for' => $label_for ? $this->element_id($c) : null),
+                esc_html($c['label']) . $required
+            );
         }
 
-        $html .= '</div>';
+        return $this->tag('div', array('class' => 'wpcalx-field wpcalx-field-' . $c['type']), $html . $input . $this->help($c));
+    }
+
+    private function help($c) {
+        $text = $this->get($c, 'helpText');
+        return $text === '' ? '' : $this->tag('div', array('class' => 'wpcalx-help'), esc_html($text));
+    }
+
+    private function render_components($components) {
+        $html = '';
+
+        foreach ($components as $c) {
+            $method = 'render_' . $c['type'];
+            if (method_exists($this, $method)) {
+                $html .= $this->$method($c);
+            }
+        }
 
         return $html;
     }
 
+    /* ---------- Inputs ---------- */
+
+    private function render_text($c) {
+        return $this->field($c, $this->tag('input', $this->input_attributes($c, array(
+            'type' => 'text',
+            'data-type' => 'text',
+            'placeholder' => $this->get($c, 'placeholder'),
+        ))));
+    }
+
+    private function render_number($c) {
+        return $this->field($c, $this->number_input($c, $this->get($c, 'step', 1)));
+    }
+
+    private function render_currency($c) {
+        $symbol = $this->tag('span', array('class' => 'wpcalx-currency-symbol'), esc_html($this->get($c, 'currency', '$')));
+        $input = $this->number_input($c, 0.01);
+        $after = $this->get($c, 'position') === 'after';
+
+        return $this->field($c, $this->tag('div', array('class' => 'wpcalx-currency'), $after ? $input . $symbol : $symbol . $input));
+    }
+
+    private function number_input($c, $step) {
+        return $this->tag('input', $this->input_attributes($c, array(
+            'type' => 'number',
+            'placeholder' => $this->get($c, 'placeholder'),
+            'min' => $this->get($c, 'min'),
+            'max' => $this->get($c, 'max'),
+            'step' => $step,
+            'value' => $this->get($c, 'defaultValue'),
+        )));
+    }
+
+    private function render_slider($c) {
+        $min = $this->get($c, 'min', 0);
+        $value = $this->get($c, 'defaultValue', $min);
+
+        $html = $this->tag('input', $this->input_attributes($c, array(
+            'type' => 'range',
+            'class' => 'wpcalx-slider',
+            'min' => $min,
+            'max' => $this->get($c, 'max', 100),
+            'step' => $this->get($c, 'step', 1),
+            'value' => $value,
+        )));
+
+        if ($this->get($c, 'showValue', true)) {
+            $html .= $this->tag('output', array('class' => 'wpcalx-slider-value', 'for' => $this->element_id($c)), esc_html($value));
+        }
+
+        return $this->field($c, $html);
+    }
+
+    private function render_date($c) {
+        return $this->field($c, $this->tag('input', $this->input_attributes($c, array(
+            'type' => 'date',
+            'min' => $this->get($c, 'minDate'),
+            'max' => $this->get($c, 'maxDate'),
+            'value' => $this->get($c, 'defaultValue'),
+        ))));
+    }
+
+    private function render_select($c) {
+        $options = '';
+        foreach ($this->get($c, 'options', array()) as $option) {
+            $options .= $this->tag('option', array(
+                'value' => $option['value'],
+                'selected' => (string) $option['value'] === (string) $this->get($c, 'defaultValue'),
+            ), esc_html($option['label']));
+        }
+
+        return $this->field($c, $this->tag('select', $this->input_attributes($c, array()), $options));
+    }
+
+    private function render_radio($c) {
+        return $this->field($c, $this->choices($c, 'radio', 'wpcalx-choices-' . $this->get($c, 'layout', 'vertical')), false);
+    }
+
+    private function render_checkbox($c) {
+        if ($this->get($c, 'checkboxType', 'single') === 'group') {
+            return $this->field($c, $this->choices($c, 'checkbox', 'wpcalx-choices-vertical'), false);
+        }
+
+        $checkbox = $this->tag('input', array(
+            'type' => 'checkbox',
+            'required' => !empty($c['required']),
+            'checked' => !empty($c['defaultChecked']),
+            'value' => $this->get($c, 'checkedValue', '1'),
+        ));
+
+        $html = $this->choice_group(
+            $c,
+            $this->tag('label', array('class' => 'wpcalx-choice'), $checkbox . ' ' . esc_html($this->get($c, 'label'))),
+            '',
+            $this->get($c, 'uncheckedValue', '0')
+        );
+
+        return $this->field(array('label' => '') + $c, $html);
+    }
+
     /**
-     * Render section
+     * Radio buttons, or a group of checkboxes
      */
-    private function render_section($component) {
-        $title = !empty($component['title']) ? $component['title'] : '';
-        $bgColor = !empty($component['bgColor']) ? $component['bgColor'] : '';
-        $showBorder = !empty($component['showBorder']);
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-        $children = !empty($component['components']) ? $component['components'] : array();
-
-        // Saved by an older version of the builder
-        if (!$children && !empty($component['children'])) {
-            $children = $component['children'];
+    private function choices($c, $type, $class) {
+        $html = '';
+        foreach ($this->get($c, 'options', array()) as $option) {
+            $input = $this->tag('input', array(
+                'type' => $type,
+                'name' => $this->element_id($c) . '-choice',
+                'required' => $type === 'radio' && !empty($c['required']),
+                'checked' => (string) $option['value'] === (string) $this->get($c, 'defaultValue'),
+                'value' => $option['value'],
+            ));
+            $html .= $this->tag('label', array('class' => 'wpcalx-choice'), $input . ' ' . esc_html($option['label']));
         }
 
-        $style = '';
-        if ($bgColor) {
-            $style = ' style="background-color: ' . esc_attr($bgColor) . ';"';
+        return $this->choice_group($c, $html, $class, $type === 'radio' ? '' : '0');
+    }
+
+    /**
+     * Calx reads one value per cell, frontend.js keeps it in the hidden input
+     */
+    private function choice_group($c, $html, $class, $empty_value) {
+        $hidden = $this->tag('input', array(
+            'type' => 'hidden',
+            'name' => $this->get($c, 'name', $c['id']),
+            'value' => $empty_value,
+            'data-cell' => $this->addresses[$c['id']],
+        ));
+
+        return $this->tag('div', array('class' => trim('wpcalx-choices ' . $class)), $html . $hidden);
+    }
+
+    /* ---------- Results ---------- */
+
+    private function render_result($c) {
+        return $this->field($c, $this->tag('div', $this->result_attributes($c, 'wpcalx-result'), ''), false);
+    }
+
+    private function render_display($c) {
+        return $this->tag('span', $this->result_attributes($c, $this->classes('wpcalx-display', $c)), '');
+    }
+
+    private function result_attributes($c, $class) {
+        $format = $this->get($c, 'format', 'number');
+
+        // Read by frontend.js
+        $data_format = $format === 'text' ? null : implode(':', array(
+            $format,
+            (int) $this->get($c, 'decimals', 2),
+            $format === 'currency' ? $this->get($c, 'currencySymbol', '$') : '',
+        ));
+
+        return array(
+            'class' => $class,
+            'data-cell' => $this->addresses[$c['id']],
+            'data-formula' => $this->translate($this->get($c, 'formula')),
+            'data-format' => $data_format,
+        );
+    }
+
+    private function render_table($c) {
+        $cells = $this->get($c, 'cells', array());
+        $headers = $this->get($c, 'headers', array());
+        $table = $this->get($c, 'tableId', 'T1');
+        $offset = $this->table_offsets[$c['id']];
+        $rows = $this->table_cells($c);
+
+        // Formulas in a table can leave out the ID of their own table
+        $own_names = array();
+        foreach (array_merge(...$rows) as $cell) {
+            $own_names[strtolower($cell)] = $this->move_down($cell, $offset);
         }
 
-        $borderClass = $showBorder ? ' wpcalx-section-bordered' : '';
-
-        $html = '<div class="wpcalx-section' . $borderClass . ' ' . esc_attr($cssClass) . '"' . $style . '>';
-
-        if ($title) {
-            $html .= '<h3 class="wpcalx-section-title">' . esc_html($title) . '</h3>';
+        $head = '';
+        foreach ($rows[0] as $i => $cell) {
+            $header = !empty($headers[$i]) ? $headers[$i] : array();
+            $text = $this->get($header, 'text', rtrim($cell, '0..9'));
+            $head .= $this->tag('th', $this->cell_attributes($header), esc_html($text));
         }
 
-        $html .= '<div class="wpcalx-section-content">';
+        $body = '';
+        foreach ($rows as $row) {
+            $body .= '<tr>';
+            foreach ($row as $cell) {
+                $data = $this->get($cells, $table . '_' . $cell, array());
+                $formula = $this->get($data, 'formula');
+                $body .= $this->tag('td', $this->cell_attributes($data) + array(
+                    'data-cell' => $this->move_down($cell, $offset),
+                    'data-formula' => $formula === '' ? null : $this->translate($formula, $own_names),
+                ), $formula === '' ? esc_html($this->get($data, 'text')) : '');
+            }
+            $body .= '</tr>';
+        }
 
-        if (is_array($children)) {
-            foreach ($children as $child) {
-                $html .= $this->render_component($child);
+        $html = '<table class="wpcalx-table"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
+
+        return $this->field($c, $this->tag('div', array('class' => 'wpcalx-table-wrapper'), $html), false);
+    }
+
+    /**
+     * Class and style of a table cell or header
+     */
+    private function cell_attributes($data) {
+        $properties = array(
+            'bgColor' => 'background-color',
+            'textColor' => 'color',
+            'align' => 'text-align',
+            'weight' => 'font-weight',
+            'fontStyle' => 'font-style',
+            'fontSize' => 'font-size',
+        );
+
+        $css = '';
+        foreach ($this->get($data, 'style', array()) as $key => $value) {
+            if (isset($properties[$key]) && $value) {
+                $css .= $properties[$key] . ': ' . $value . ';';
             }
         }
 
-        $html .= '</div>';
-        $html .= '</div>';
-
-        return $html;
+        return array('class' => $this->get($data, 'cssClass'), 'style' => safecss_filter_attr($css));
     }
 
-    /**
-     * Render fieldset
-     */
-    private function render_fieldset($component) {
-        $legend = !empty($component['legend']) ? $component['legend'] : '';
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-        $children = !empty($component['components']) ? $component['components'] : array();
+    private function render_chart($c) {
+        $address = $this->addresses[$c['id']];
+        $chart = array('type' => $this->get($c, 'chartType', 'bar'), 'labels' => array(), 'colors' => array(), 'borders' => array());
+        $values = '';
 
-        $html = '<fieldset class="wpcalx-fieldset ' . esc_attr($cssClass) . '">';
-
-        if ($legend) {
-            $html .= '<legend class="wpcalx-fieldset-legend">' . esc_html($legend) . '</legend>';
+        // The values are cells too, frontend.js draws them
+        foreach ($this->get($c, 'dataSource', array()) as $i => $series) {
+            $chart['labels'][] = $this->get($series, 'label');
+            $chart['colors'][] = $this->get($series, 'color', '#3498db');
+            $chart['borders'][] = $this->get($series, 'borderColor', '#2980b9');
+            $values .= $this->tag('span', array(
+                'data-cell' => $this->move_down($address, ($i + 1) * self::TABLE_ROWS),
+                'data-formula' => $this->translate($this->get($series, 'formula')),
+            ), '');
         }
 
-        $html .= '<div class="wpcalx-fieldset-inner">';
+        $size = 'width: ' . (int) $this->get($c, 'width', 400) . 'px; height: ' . (int) $this->get($c, 'height', 300) . 'px';
+        $html = $this->tag('div', array('class' => 'wpcalx-chart', 'style' => $size, 'data-chart' => wp_json_encode($chart)),
+            '<canvas></canvas><div hidden>' . $values . '</div>');
 
-        if (is_array($children)) {
-            foreach ($children as $child) {
-                $html .= $this->render_component($child);
-            }
-        }
-
-        $html .= '</div>';
-        $html .= '</fieldset>';
-
-        return $html;
+        return $this->field($c, $html, false);
     }
 
-    /**
-     * Render table
-     */
-    private function render_table($component) {
-        $baseCell = !empty($component['baseCell']) ? $component['baseCell'] : 'A1';
-        $rows = !empty($component['rows']) ? (int)$component['rows'] : 3;
-        $columns = !empty($component['columns']) ? (int)$component['columns'] : 3;
-        $showHeaders = !empty($component['showHeaders']);
-        $headers = !empty($component['headers']) ? $component['headers'] : array();
-        $cellData = !empty($component['cellData']) ? $component['cellData'] : array();
-        $cellStyles = !empty($component['cellStyles']) ? $component['cellStyles'] : array();
-        $headerStyles = !empty($component['headerStyles']) ? $component['headerStyles'] : array();
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
+    /* ---------- Text and layout ---------- */
 
-        $html = '<div class="wpcalx-table-wrapper ' . esc_attr($cssClass) . '">';
-        $html .= '<table class="wpcalx-table" data-base-cell="' . esc_attr($baseCell) . '">';
+    private function render_heading($c) {
+        $level = $this->get($c, 'level', 'h2');
+        $level = preg_match('/^h[1-6]$/', $level) ? $level : 'h2';
 
-        // Render headers
-        if ($showHeaders) {
-            $html .= '<thead><tr>';
-            for ($c = 0; $c < $columns; $c++) {
-                $cellRef = $this->get_cell_reference($baseCell, $c, 0);
-                $headerText = !empty($headers[$c]) ? $headers[$c] : 'Column ' . ($c + 1);
-                $headerStyle = !empty($headerStyles[$c]) ? $headerStyles[$c] : array();
-
-                $inlineStyle = $this->build_cell_style($headerStyle);
-                $cellClass = !empty($headerStyle['cssClass']) ? ' ' . esc_attr($headerStyle['cssClass']) : '';
-
-                $html .= '<th class="wpcalx-table-header' . $cellClass . '" data-cell="' . esc_attr($cellRef) . '"';
-                if ($inlineStyle) {
-                    $html .= ' style="' . esc_attr($inlineStyle) . '"';
-                }
-                $html .= '>' . esc_html($headerText) . '</th>';
-            }
-            $html .= '</tr></thead>';
-        }
-
-        // Render data rows
-        $html .= '<tbody>';
-        $startRow = $showHeaders ? 1 : 0;
-
-        for ($r = 0; $r < $rows; $r++) {
-            $html .= '<tr>';
-            for ($c = 0; $c < $columns; $c++) {
-                $cellRef = $this->get_cell_reference($baseCell, $c, $startRow + $r);
-                $cellValue = isset($cellData[$cellRef]) ? (string) $cellData[$cellRef] : '';
-                $cellStyle = !empty($cellStyles[$cellRef]) ? $cellStyles[$cellRef] : array();
-
-                $inlineStyle = $this->build_cell_style($cellStyle);
-                $cellClass = !empty($cellStyle['cssClass']) ? ' ' . esc_attr($cellStyle['cssClass']) : '';
-
-                // The address belongs to the content, Calx replaces everything inside an element with an address
-                $html .= '<td class="wpcalx-table-cell' . $cellClass . '"';
-                if ($inlineStyle) {
-                    $html .= ' style="' . esc_attr($inlineStyle) . '"';
-                }
-                $html .= '>';
-
-                if ($cellValue !== '') {
-                    // Check if it's a formula or formula reference
-                    if (strpos($cellValue, '=') === 0) {
-                        $html .= '<span data-cell="' . esc_attr($cellRef) . '" data-formula="' . esc_attr($cellValue) . '">0</span>';
-                    } else {
-                        // It's either an input cell or static value
-                        $html .= '<input type="text" class="wpcalx-table-input" value="' . esc_attr($cellValue) . '" data-cell="' . esc_attr($cellRef) . '" />';
-                    }
-                } else {
-                    // Empty cell - make it an input
-                    $html .= '<input type="text" class="wpcalx-table-input" data-cell="' . esc_attr($cellRef) . '" />';
-                }
-
-                $html .= '</td>';
-            }
-            $html .= '</tr>';
-        }
-
-        $html .= '</tbody>';
-        $html .= '</table>';
-        $html .= '</div>';
-
-        return $html;
+        return $this->tag($level, array('class' => $this->classes('wpcalx-heading', $c)), esc_html($this->get($c, 'text', 'Heading')));
     }
 
-    /**
-     * Render chart
-     */
-    private function render_chart($component) {
-        $id = 'wpcalx-chart-' . $this->calculator_id . '-' . $component['id'];
-        $title = !empty($component['chartTitle']) ? $component['chartTitle'] : '';
-        $type = !empty($component['chartType']) ? $component['chartType'] : 'bar';
-        $width = !empty($component['width']) ? $component['width'] : 400;
-        $height = !empty($component['height']) ? $component['height'] : 300;
-        $dataSource = !empty($component['dataSource']) ? $component['dataSource'] : 'manual';
-        $showLegend = !empty($component['showLegend']);
-        $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-
-        $html = '<div class="wpcalx-chart-wrapper ' . esc_attr($cssClass) . '">';
-
-        if ($title) {
-            $html .= '<h4 class="wpcalx-chart-title">' . esc_html($title) . '</h4>';
-        }
-
-        $html .= '<canvas id="' . esc_attr($id) . '" ';
-        $html .= 'class="wpcalx-chart" ';
-        $html .= 'width="' . esc_attr($width) . '" ';
-        $html .= 'height="' . esc_attr($height) . '" ';
-        $html .= 'data-chart-type="' . esc_attr($type) . '" ';
-        $html .= 'data-data-source="' . esc_attr($dataSource) . '" ';
-
-        if ($showLegend) {
-            $html .= 'data-show-legend="true" ';
-        }
-
-        if ($dataSource === 'manual' && !empty($component['labels']) && !empty($component['dataValues'])) {
-            $html .= 'data-labels="' . esc_attr(json_encode($component['labels'])) . '" ';
-            $html .= 'data-values="' . esc_attr(json_encode($component['dataValues'])) . '" ';
-        } elseif ($dataSource === 'cells' && !empty($component['cellRange'])) {
-            $html .= 'data-cell-range="' . esc_attr($component['cellRange']) . '" ';
-        }
-
-        $html .= '></canvas>';
-        $html .= '</div>';
-
-        return $html;
+    private function render_paragraph($c) {
+        return $this->tag('div', array('class' => $this->classes('wpcalx-paragraph', $c)), wp_kses_post($this->get($c, 'text')));
     }
 
-    /**
-     * Helper: Get cell reference from base cell and offsets
-     */
-    private function get_cell_reference($baseCell, $colOffset, $rowOffset) {
-        // Parse base cell (e.g., "A1" -> col=0, row=0)
-        preg_match('/([A-Z]+)(\d+)/', $baseCell, $matches);
-        $baseCol = $this->column_index_from_string($matches[1]);
-        $baseRow = (int)$matches[2] - 1;
-
-        $newCol = $baseCol + $colOffset;
-        $newRow = $baseRow + $rowOffset + 1;
-
-        return $this->column_string_from_index($newCol) . $newRow;
+    private function render_divider($c) {
+        return $this->tag('hr', array('class' => $this->classes('wpcalx-divider', $c)));
     }
 
-    /**
-     * Helper: Convert column letter to index (A=0, B=1, etc.)
-     */
-    private function column_index_from_string($col) {
-        $col = strtoupper($col);
-        $index = 0;
-        $length = strlen($col);
+    private function render_row($c) {
+        $count = (int) $this->get($c, 'columns', 2);
+        $layout = $this->get($c, 'layout', 'equal');
 
-        for ($i = 0; $i < $length; $i++) {
-            $index = $index * 26 + (ord($col[$i]) - ord('A') + 1);
+        if ($layout === 'custom') {
+            $widths = explode(',', $this->get($c, 'customWidths'));
+        } else {
+            $widths = $layout === 'equal' ? array() : explode('-', $layout);
         }
 
-        return $index - 1;
+        $columns = array_fill(0, $count, array());
+        foreach ($this->get($c, 'components', array()) as $child) {
+            $columns[min($child['column'], $count - 1)][] = $child;
+        }
+
+        $html = '';
+        foreach ($columns as $i => $children) {
+            // The widths are shares of the space, 1 for all if they are equal
+            $width = count($widths) >= $count ? (float) $widths[$i] : 1;
+            $html .= $this->tag('div', array('class' => 'wpcalx-column', 'style' => 'flex-grow: ' . $width), $this->render_components($children));
+        }
+
+        return $this->tag('div', array('class' => $this->classes('wpcalx-row', $c)), $html);
     }
 
-    /**
-     * Helper: Convert column index to letter (0=A, 1=B, etc.)
-     */
-    private function column_string_from_index($index) {
-        $column = '';
+    private function render_section($c) {
+        $title = $this->get($c, 'title');
+        $class = $this->classes('wpcalx-section', $c);
+        $html = $this->render_components($this->get($c, 'components', array()));
 
-        while ($index >= 0) {
-            $column = chr(($index % 26) + ord('A')) . $column;
-            $index = floor($index / 26) - 1;
+        if (!empty($c['collapsible'])) {
+            $summary = $this->tag('summary', array('class' => 'wpcalx-section-title'), esc_html($title === '' ? 'Details' : $title));
+            return $this->tag('details', array('class' => $class, 'open' => empty($c['defaultCollapsed'])), $summary . $html);
         }
 
-        return $column;
+        if ($title !== '') {
+            $html = $this->tag('h3', array('class' => 'wpcalx-section-title'), esc_html($title)) . $html;
+        }
+
+        return $this->tag('section', array('class' => $class), $html);
     }
 
-    /**
-     * Helper: Build inline style from cell style object
-     */
-    private function build_cell_style($style) {
-        if (empty($style)) {
-            return '';
-        }
+    private function render_fieldset($c) {
+        $legend = $this->get($c, 'legend');
+        $html = $legend === '' ? '' : $this->tag('legend', array(), esc_html($legend));
 
-        $css = array();
-
-        if (!empty($style['bgColor'])) {
-            $css[] = 'background-color: ' . $style['bgColor'];
-        }
-
-        if (!empty($style['textColor'])) {
-            $css[] = 'color: ' . $style['textColor'];
-        }
-
-        if (!empty($style['align'])) {
-            $css[] = 'text-align: ' . $style['align'];
-        }
-
-        if (!empty($style['weight'])) {
-            $css[] = 'font-weight: ' . $style['weight'];
-        }
-
-        if (!empty($style['fontStyle'])) {
-            $css[] = 'font-style: ' . $style['fontStyle'];
-        }
-
-        return implode('; ', $css);
+        return $this->tag('fieldset', array('class' => $this->classes('wpcalx-fieldset', $c)),
+            $html . $this->render_components($this->get($c, 'components', array())));
     }
 }

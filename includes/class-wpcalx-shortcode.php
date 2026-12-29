@@ -48,62 +48,17 @@ class WPCalx_Shortcode {
 
         $config = json_decode($calculator->config, true);
 
-        if (empty($config) || !is_array($config)) {
+        if (!is_array($config)) {
             return '<div class="wpcalx-error">Invalid calculator configuration</div>';
         }
 
-        // Use the form renderer to generate HTML
-        $renderer = new WPCalx_Form_Renderer($calculator->id, $config);
-        $formHtml = $renderer->render();
+        $renderer = new WPCalx_Form_Renderer($config);
 
-        ob_start();
-        ?>
-        <div class="wpcalx-calculator-wrapper" data-calculator-id="<?php echo esc_attr($calculator->id); ?>">
-            <?php echo $formHtml; ?>
-        </div>
-        <script type="text/javascript">
-        (function() {
-            if (typeof jQuery === 'undefined') {
-                console.error('WPCalx: jQuery is required');
-                return;
-            }
-
-            // Initialize calculator with CalxJS
-            jQuery(document).ready(function($) {
-                var $calculator = $('[data-calculator-id="<?php echo esc_js($calculator->id); ?>"]');
-                var $form = $calculator.find('.wpcalx-form');
-
-                if (typeof $.fn.calx !== 'undefined') {
-                    // Initialize Calx on the form
-                    $form.calx();
-
-                    // Handle slider value display
-                    $form.find('.wpcalx-slider[data-show-value="true"]').on('input', function() {
-                        var $slider = $(this);
-                        var $valueDisplay = $slider.closest('.wpcalx-field').find('.wpcalx-slider-value');
-                        $valueDisplay.text($slider.val());
-                    });
-
-                    console.log('WPCalx: Calculator initialized', $form);
-                } else {
-                    console.error('WPCalx: CalxJS library not loaded');
-                }
-            });
-        })();
-        </script>
-        <?php
-        return ob_get_clean();
-    }
-
-    /**
-     * Render calculator HTML from config
-     * @deprecated Use WPCalx_Form_Renderer instead
-     */
-    private function render_calculator_html($config) {
-        if (empty($config['html'])) {
-            return '<div class="wpcalx-placeholder">Calculator configuration is empty</div>';
+        // Started by assets/js/frontend.js
+        if ($renderer->has_chart()) {
+            wp_enqueue_script('chartjs');
         }
 
-        return wp_kses_post($config['html']);
+        return '<div class="wpcalx-calculator-wrapper">' . $renderer->render() . '</div>';
     }
 }

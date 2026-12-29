@@ -74,6 +74,15 @@ class WPCalx {
             true
         );
 
+        // Chart.js 4.4.0, added by the shortcode when a calculator has a chart
+        wp_register_script(
+            'chartjs',
+            WPCALX_PLUGIN_URL . 'assets/js/chart.js',
+            array(),
+            WPCALX_VERSION,
+            true
+        );
+
         // Enqueue plugin CSS
         wp_enqueue_style(
             'wpcalx-frontend',

@@ -1,100 +1,145 @@
 /**
- * Frontend JavaScript for WPCalx
+ * Starts the calculators on the page
  */
-
-(function() {
+jQuery(function($) {
     'use strict';
 
-    window.initWPCalx = function(calculatorId, config) {
-        if (typeof Calx === 'undefined') {
-            console.error('CalxJS library not loaded');
-            return;
+    $('.wpcalx-form').each(function() {
+        var form = this;
+
+        // Give radio buttons and checkboxes their first value before Calx reads it
+        form.querySelectorAll('.wpcalx-choices').forEach(function(group) {
+            var hidden = group.querySelector('input[type="hidden"]');
+            var empty = hidden.value;
+
+            hidden.value = readChoices(group, empty);
+            group.addEventListener('change', function() {
+                hidden.value = readChoices(group, empty);
+                $(hidden).trigger('input');
+            });
+        });
+
+        form.querySelectorAll('.wpcalx-slider-value').forEach(function(output) {
+            var slider = output.previousElementSibling;
+            slider.addEventListener('input', function() {
+                output.textContent = slider.value;
+            });
+        });
+
+        // Calx fills empty number fields with 0, keep them empty so the placeholder shows
+        var emptyFields = $(form).find('.wpcalx-input').filter(function() {
+            return this.value === '';
+        });
+
+        $(form).calx({ formatters: createFormatters(form) });
+        emptyFields.val('');
+
+        var drawCharts = createCharts(form);
+        $(form).on('input change', drawCharts);
+
+        // Enter would load the page again
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+        });
+    });
+
+    /**
+     * Value of the checked options. Numbers are added up, other values are listed
+     */
+    function readChoices(group, empty) {
+        var values = Array.from(group.querySelectorAll('input:checked'), function(input) {
+            return input.value;
+        });
+
+        if (values.length < 2) {
+            return values.length ? values[0] : empty;
         }
 
-        var container = document.querySelector('[data-calculator-id="' + calculatorId + '"]');
-        if (!container) {
-            console.error('Calculator container not found');
-            return;
-        }
-
-        // Create workbook
-        var workbook = Calx.createWorkbook();
-        var sheet = workbook.createSheet('main');
-
-        // Process all elements with data-cell attribute
-        var elements = container.querySelectorAll('[data-cell]');
-        elements.forEach(function(element) {
-            var cellAddress = element.getAttribute('data-cell');
-            var formula = element.getAttribute('data-formula');
-            var type = element.getAttribute('data-type');
-            var format = element.getAttribute('data-format');
-
-            if (!cellAddress) return;
-
-            var cellConfig = {};
-
-            if (formula) {
-                cellConfig.formula = formula.startsWith('=') ? formula : '=' + formula;
-            } else if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-                cellConfig.value = element.value;
-            }
-
-            var cell = sheet.createCell(cellAddress, cellConfig);
-
-            if (type) {
-                var dataType = type.toLowerCase();
-                if (Calx.DataType[dataType.toUpperCase()]) {
-                    cell.type = Calx.DataType[dataType.toUpperCase()];
-                }
-            }
-
-            if (format) {
-                cell.format = format;
-            }
-
-            element._calxCell = cell;
-        });
-
-        // Build and calculate
-        workbook.build();
-        workbook.calculate();
-
-        // Update displays
-        updateDisplays(container);
-
-        // Set up event listener
-        container.addEventListener('input', function(e) {
-            var element = e.target;
-            if (!element._calxCell) return;
-
-            element._calxCell.value = element.value;
-            workbook.calculate();
-            updateDisplays(container);
-        });
-    };
-
-    function updateDisplays(container) {
-        var elements = container.querySelectorAll('[data-cell]');
-        elements.forEach(function(element) {
-            var cell = element._calxCell;
-            if (!cell) return;
-
-            if (element.tagName !== 'INPUT' && element.tagName !== 'TEXTAREA') {
-                var format = element.getAttribute('data-format');
-                var displayValue = cell.value;
-
-                if (format === 'date' && typeof displayValue === 'number') {
-                    var date = new Date((displayValue - 25569) * 86400 * 1000);
-                    displayValue = date.toLocaleDateString();
-                } else if (format === 'currency') {
-                    displayValue = '$' + parseFloat(displayValue || 0).toFixed(2);
-                } else if (format === 'percentage') {
-                    displayValue = (parseFloat(displayValue || 0) * 100).toFixed(2) + '%';
-                }
-
-                element.textContent = displayValue;
-            }
-        });
+        var numbers = values.map(Number);
+        return numbers.some(isNaN) ? values.join(', ') : numbers.reduce(function(sum, number) {
+            return sum + number;
+        }, 0);
     }
 
-})();
+    /**
+     * Create a formatter for each format in use, for example "currency:2:$"
+     */
+    function createFormatters(form) {
+        var formatters = {};
+
+        form.querySelectorAll('[data-format]').forEach(function(element) {
+            var format = element.dataset.format;
+            var parts = format.split(':');
+            var decimals = Math.min(Math.max(parts[1], 0), 20);
+
+            // The symbol itself can contain a colon
+            var symbol = parts.slice(2).join(':');
+
+            formatters[format] = {
+                format: function(value) {
+                    // Show texts and errors such as #DIV/0! as they are
+                    if (value === null || value === '' || isNaN(value)) {
+                        return value === null ? '' : String(value);
+                    }
+
+                    var number = parts[0] === 'percentage' ? value * 100 : Number(value);
+                    var text = Math.abs(number).toLocaleString('en-US', {
+                        minimumFractionDigits: decimals,
+                        maximumFractionDigits: decimals
+                    });
+
+                    // No minus for a number that is rounded to zero
+                    var minus = number < 0 && /[1-9]/.test(text) ? '-' : '';
+                    return minus + symbol + text + (parts[0] === 'percentage' ? '%' : '');
+                }
+            };
+        });
+
+        return formatters;
+    }
+
+    /**
+     * Draw the charts
+     * @returns {Function} Draws them again with the current values
+     */
+    function createCharts(form) {
+        var charts = Array.from(form.querySelectorAll('.wpcalx-chart'), function(element) {
+            var settings = JSON.parse(element.dataset.chart);
+            var round = settings.type === 'pie' || settings.type === 'doughnut';
+
+            var readValues = function() {
+                return Array.from(element.querySelectorAll('[data-cell]'), function(cell) {
+                    return Number(cell.textContent) || 0;
+                });
+            };
+
+            var chart = new Chart(element.querySelector('canvas'), {
+                type: settings.type,
+                data: {
+                    labels: settings.labels,
+                    datasets: [{
+                        data: readValues(),
+                        backgroundColor: settings.colors,
+                        borderColor: settings.borders,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: round } }
+                }
+            });
+
+            return function() {
+                chart.data.datasets[0].data = readValues();
+                chart.update();
+            };
+        });
+
+        return function() {
+            charts.forEach(function(draw) {
+                draw();
+            });
+        };
+    }
+});
