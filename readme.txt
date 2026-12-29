@@ -78,7 +78,7 @@ No. All scripts are part of the plugin.
 
 == Source Code ==
 
-The plugin is developed at https://github.com/xsanisty/wp-calx. These libraries are part of it in their minified form:
+The plugin is developed at https://github.com/xsanisty/calxiform. These libraries are part of it in their minified form:
 
 * Calx 3.1.2 (MIT): https://github.com/xsanisty/calx.js
 * Chart.js 4.4.0 (MIT): https://github.com/chartjs/Chart.js/tree/v4.4.0

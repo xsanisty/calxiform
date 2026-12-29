@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: CalxiForm
- * Plugin URI: https://github.com/xsanisty/wp-calx
+ * Plugin URI: https://github.com/xsanisty/calxiform
  * Description: Build calculators with spreadsheet formulas, and put them on your pages
  * Version: 1.1.0
  * Requires at least: 6.3
