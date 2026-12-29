@@ -54,11 +54,10 @@ class WPCalx_Shortcode {
 
         $renderer = new WPCalx_Form_Renderer($config);
 
-        // Started by assets/js/frontend.js
         if ($renderer->has_chart()) {
             wp_enqueue_script('chartjs');
         }
 
-        return '<div class="wpcalx-calculator-wrapper">' . $renderer->render() . '</div>';
+        return $renderer->render_calculator();
     }
 }

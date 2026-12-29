@@ -37,8 +37,8 @@ import { DOMUtils } from './utils/DOMUtils.js';
         // Create and attach managers
         const dragDropManager = new DragDropManager(builder);
         const editorModal = new EditorModal();
-        const previewRenderer = new PreviewRenderer();
         const configManager = new ConfigurationManager(builder);
+        const previewRenderer = new PreviewRenderer(configManager);
 
         // Connect managers to builder
         builder.setDragDropManager(dragDropManager);
@@ -197,15 +197,14 @@ import { DOMUtils } from './utils/DOMUtils.js';
         const previewBtn = document.getElementById('wpcalx-preview-calc');
         if (previewBtn) {
             previewBtn.addEventListener('click', () => {
-                const components = builder.getAllComponents();
+                const { components } = builder.buildConfiguration();
 
                 if (components.length === 0) {
                     DOMUtils.showNotification('Add some components first', 'info');
                     return;
                 }
 
-                // Pass rootComponent which contains the entire tree
-                previewRenderer.open(builder.rootComponent);
+                previewRenderer.open(components);
             });
         }
 

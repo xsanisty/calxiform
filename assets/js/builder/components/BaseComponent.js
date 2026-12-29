@@ -261,14 +261,6 @@ export class BaseComponent {
     }
 
     /**
-     * Generate preview HTML
-     * @returns {string} Preview HTML
-     */
-    getPreviewContent() {
-        throw new Error('getPreviewContent() must be implemented by subclass');
-    }
-
-    /**
      * Validate component configuration
      * @returns {Object} Validation result { valid: boolean, errors: string[] }
      */
@@ -292,46 +284,6 @@ export class BaseComponent {
             helpText: '',
             required: false
         };
-    }
-
-    /**
-     * Helper: Build common label HTML
-     * @param {string} label - Label text
-     * @param {boolean} required - Is required field
-     * @returns {string} Label HTML
-     */
-    buildLabel(label, required = false) {
-        if (!label) return '';
-        const requiredMark = required ? '<span class="wpcalx-required">*</span>' : '';
-        return `<label>${DOMUtils.escapeHtml(label)}${requiredMark}</label>`;
-    }
-
-    /**
-     * Helper: Build help text HTML
-     * @param {string} helpText - Help text
-     * @returns {string} Help text HTML
-     */
-    buildHelpText(helpText) {
-        if (!helpText) return '';
-        return `<div class="wpcalx-help-text">${DOMUtils.escapeHtml(helpText)}</div>`;
-    }
-
-    /**
-     * Helper: Build wrapper with label and help text
-     * @param {string} label - Label text
-     * @param {string} content - Field HTML content
-     * @param {string} helpText - Help text
-     * @param {boolean} required - Is required
-     * @returns {string} Complete field HTML
-     */
-    buildFieldWrapper(label, content, helpText = '', required = false) {
-        return `
-            <div class="wpcalx-field-wrapper">
-                ${this.buildLabel(label, required)}
-                ${content}
-                ${this.buildHelpText(helpText)}
-            </div>
-        `;
     }
 
     /**

@@ -148,29 +148,6 @@ export class ResultComponent extends BaseComponent {
 
         return true; // Handled update
     }
-
-    getPreviewContent() {
-        const label = this.buildLabel(this.config.label);
-        const formula = this.config.formula || '';
-        const format = this.config.format || 'number';
-        const currencySymbol = this.config.currencySymbol || '$';
-        const decimals = this.config.decimals !== undefined ? this.config.decimals : 2;
-        const helpText = this.buildHelpText(this.config.helpText);
-
-        // Build data attributes for formatting
-        let dataAttrs = `data-formula="${DOMUtils.escapeHtml(formula)}"`;
-        if (format === 'currency') {
-            dataAttrs += ` data-format="${currencySymbol}0,0.${decimals === 0 ? '0' : '0'.repeat(decimals)}"`;
-        } else if (format === 'percentage') {
-            dataAttrs += ` data-format="0.${decimals === 0 ? '0' : '0'.repeat(decimals)}%"`;
-        } else {
-            dataAttrs += ` data-format="0,0.${decimals === 0 ? '0' : '0'.repeat(decimals)}"`;
-        }
-
-        const result = `<div class="wpcalx-result" ${dataAttrs}>0</div>`;
-
-        return this.buildFieldWrapper(this.config.label, result, this.config.helpText);
-    }
 }
 
 /**
@@ -312,25 +289,5 @@ export class DisplayComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const formula = this.config.formula || '';
-        const format = this.config.format || 'number';
-        const currencySymbol = this.config.currencySymbol || '$';
-        const decimals = this.config.decimals !== undefined ? this.config.decimals : 2;
-        const cssClass = this.config.cssClass || '';
-
-        // Build data attributes for formatting
-        let dataAttrs = `data-formula="${DOMUtils.escapeHtml(formula)}"`;
-        if (format === 'currency') {
-            dataAttrs += ` data-format="${currencySymbol}0,0.${decimals === 0 ? '0' : '0'.repeat(decimals)}"`;
-        } else if (format === 'percentage') {
-            dataAttrs += ` data-format="0.${decimals === 0 ? '0' : '0'.repeat(decimals)}%"`;
-        } else {
-            dataAttrs += ` data-format="0,0.${decimals === 0 ? '0' : '0'.repeat(decimals)}"`;
-        }
-
-        return `<span class="wpcalx-display ${cssClass}" ${dataAttrs}>0</span>`;
     }
 }

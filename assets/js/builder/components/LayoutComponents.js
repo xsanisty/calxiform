@@ -112,14 +112,6 @@ export class HeadingComponent extends BaseComponent {
 
         return true; // Handled update
     }
-
-    getPreviewContent() {
-        const text = this.config.text || 'Heading';
-        const level = this.config.level || 'h2';
-        const cssClass = this.config.cssClass || '';
-
-        return `<${level} class="wpcalx-heading ${cssClass}">${DOMUtils.escapeHtml(text)}</${level}>`;
-    }
 }
 
 /**
@@ -273,14 +265,6 @@ export class ParagraphComponent extends BaseComponent {
             wp.editor.remove(editorId);
         }
     }
-
-    getPreviewContent() {
-        const text = this.config.text || '';
-        const cssClass = this.config.cssClass || '';
-
-        // Render HTML content (already sanitized by WordPress editor)
-        return `<div class="wpcalx-paragraph ${cssClass}">${text}</div>`;
-    }
 }
 
 /**
@@ -352,11 +336,6 @@ export class DividerComponent extends BaseComponent {
     onUpdate(element, oldConfig, newConfig) {
         // Divider doesn't have visual updates, but return true anyway
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const cssClass = this.config.cssClass || '';
-        return `<hr class="wpcalx-divider ${cssClass}">`;
     }
 }
 
@@ -468,36 +447,6 @@ export class RowComponent extends BaseComponent {
         // Adjust last column to make total 100%
         widths[widths.length - 1] = 100 - (width * (columns - 1));
         return widths;
-    }
-
-    /**
-     * Initialize dropzones when row is mounted
-     */
-    onMount(element) {
-        // This will be called by the DragDropManager
-        // Dropzones need to accept dragged components
-        const dropzones = element.querySelectorAll('.wpcalx-row-dropzone');
-
-        dropzones.forEach(dropzone => {
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                e.dataTransfer.dropEffect = 'move';
-                dropzone.classList.add('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('dragleave', (e) => {
-                e.stopPropagation();
-                dropzone.classList.remove('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('wpcalx-dragover');
-                // Drop handling will be done by DragDropManager
-            });
-        });
     }
 
     getEditorFields() {
@@ -760,64 +709,6 @@ export class RowComponent extends BaseComponent {
         `;
     }
 
-    getPreviewContent(context = {}) {
-        const columns = parseInt(this.config.columns) || 2;
-        const layout = this.config.layout || 'equal';
-        const renderComponent = context.renderComponent || ((comp) => comp.getPreviewContent ? comp.getPreviewContent(context) : '');
-
-        // Get width configuration
-        let widths = [];
-        if (layout === 'custom' && this.config.customWidths) {
-            widths = this.config.customWidths.split(',').map(w => w.trim() + '%');
-        } else if (layout === '67-33') {
-            widths = ['67%', '33%'];
-        } else if (layout === '33-67') {
-            widths = ['33%', '67%'];
-        } else if (layout === '75-25') {
-            widths = ['75%', '25%'];
-        } else if (layout === '25-75') {
-            widths = ['25%', '75%'];
-        } else if (layout === '50-25-25') {
-            widths = ['50%', '25%', '25%'];
-        } else if (layout === '25-50-25') {
-            widths = ['25%', '50%', '25%'];
-        } else if (layout === '25-25-50') {
-            widths = ['25%', '25%', '50%'];
-        } else {
-            const width = Math.floor(100 / columns);
-            widths = Array(columns).fill(width + '%');
-        }
-
-        // Render each column with its child components
-        const columnsHTML = Array(columns).fill(0).map((_, i) => {
-            const width = widths[i] || (100 / columns) + '%';
-            const colChildren = this.getChildrenInSlot(i + 1); // Columns are 1-indexed
-
-            // Render child components for this column
-            let childHTML = '';
-            if (colChildren.length > 0) {
-                childHTML = colChildren.map(child => renderComponent(child)).join('');
-            }
-
-            // If no children, show placeholder
-            if (!childHTML) {
-                childHTML = '<div style="color: #999; font-style: italic; padding: 10px;">Empty column</div>';
-            }
-
-            return `
-                <div class="wpcalx-preview-column" style="flex: 0 0 ${width}; padding: 10px; background: #f9f9f9; border: 1px dashed #ddd;">
-                    ${childHTML}
-                </div>
-            `;
-        }).join('');
-
-        return `
-            <div class="wpcalx-preview-row" style="display: flex; gap: 10px; margin: 10px 0; padding: 10px; border: 1px solid #e0e0e0; background: #fff;">
-                ${columnsHTML}
-            </div>
-        `;
-    }
-
     isDroppable() {
         return true;
     }
@@ -879,34 +770,6 @@ export class SectionComponent extends BaseComponent {
         `;
     }
 
-    /**
-     * Initialize dropzone when section is mounted
-     */
-    onMount(element) {
-        const dropzone = element.querySelector('.wpcalx-section-dropzone');
-
-        if (dropzone) {
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                e.dataTransfer.dropEffect = 'move';
-                dropzone.classList.add('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('dragleave', (e) => {
-                e.stopPropagation();
-                dropzone.classList.remove('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('wpcalx-dragover');
-                // Drop handling will be done by DragDropManager
-            });
-        }
-    }
-
     getEditorFields() {
         return [
             {
@@ -949,26 +812,6 @@ export class SectionComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const title = this.config.title || '';
-        const cssClass = this.config.cssClass || '';
-        const collapsible = this.config.collapsible || false;
-        const defaultCollapsed = this.config.defaultCollapsed || false;
-        const components = this.config.components || [];
-
-        let sectionHTML = '';
-        if (title) {
-            sectionHTML += `<h3 class="wpcalx-section-title${collapsible ? ' wpcalx-collapsible' : ''}">${DOMUtils.escapeHtml(title)}</h3>`;
-        }
-
-        const contentClass = defaultCollapsed ? 'wpcalx-section-content wpcalx-collapsed' : 'wpcalx-section-content';
-        sectionHTML += `<div class="${contentClass}">`;
-        // TODO: Render components in section
-        sectionHTML += `</div>`;
-
-        return `<div class="wpcalx-section ${cssClass}">${sectionHTML}</div>`;
     }
 
     isDroppable() {
@@ -1035,34 +878,6 @@ export class FieldsetComponent extends BaseComponent {
         `;
     }
 
-    /**
-     * Initialize dropzone when fieldset is mounted
-     */
-    onMount(element) {
-        const dropzone = element.querySelector('.wpcalx-fieldset-dropzone');
-
-        if (dropzone) {
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                e.dataTransfer.dropEffect = 'move';
-                dropzone.classList.add('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('dragleave', (e) => {
-                e.stopPropagation();
-                dropzone.classList.remove('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('wpcalx-dragover');
-                // Drop handling will be done by DragDropManager
-            });
-        }
-    }
-
     getEditorFields() {
         return [
             {
@@ -1094,25 +909,5 @@ export class FieldsetComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const legend = this.config.legend || '';
-        const cssClass = this.config.cssClass || '';
-        const components = this.config.components || [];
-
-        let fieldsetHTML = '<fieldset class="wpcalx-fieldset ' + cssClass + '">';
-
-        if (legend) {
-            fieldsetHTML += `<legend class="wpcalx-fieldset-legend">${DOMUtils.escapeHtml(legend)}</legend>`;
-        }
-
-        fieldsetHTML += '<div class="wpcalx-fieldset-inner">';
-        // TODO: Render components in fieldset
-        fieldsetHTML += '</div>';
-
-        fieldsetHTML += '</fieldset>';
-
-        return fieldsetHTML;
     }
 }

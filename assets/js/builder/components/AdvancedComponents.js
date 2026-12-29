@@ -350,74 +350,6 @@ export class TableComponent extends BaseComponent {
 
         return true; // Handled update
     }
-
-    getPreviewContent() {
-        const label = this.buildLabel(this.config.label);
-        const helpText = this.buildHelpText(this.config.helpText);
-        const rows = this.config.rows || 3;
-        const cols = this.config.cols || 3;
-        const tableId = this.config.tableId || 'T1';
-        const startAddress = this.config.startAddress || 'A1';
-        const headers = this.config.headers || [];
-        const cells = this.config.cells || {};
-
-        // Parse start address
-        const startCol = CellUtils.columnToIndex(startAddress.replace(/[0-9]/g, ''));
-        const startRow = parseInt(startAddress.replace(/[^0-9]/g, '')) - 1;
-
-        // Build table headers
-        let theadHTML = '<thead><tr>';
-        for (let col = 0; col < cols; col++) {
-            const colLetter = CellUtils.indexToColumn(startCol + col);
-            const headerData = headers[col] || {};
-            const headerText = headerData.text || colLetter;
-            const headerStyle = DOMUtils.buildStyle(headerData.style);
-            const headerClass = headerData.cssClass || '';
-
-            theadHTML += `<th class="${headerClass}" style="${headerStyle}">${DOMUtils.escapeHtml(headerText)}</th>`;
-        }
-        theadHTML += '</tr></thead>';
-
-        // Build table body
-        let tbodyHTML = '<tbody>';
-        for (let row = 0; row < rows; row++) {
-            tbodyHTML += '<tr>';
-            for (let col = 0; col < cols; col++) {
-                const cellAddress = CellUtils.getCellRef(startAddress, col, row);
-                const cellRef = `${tableId}_${cellAddress}`;
-                const cellData = cells[cellRef] || {};
-                const cellText = cellData.text || '';
-                const cellFormula = cellData.formula || '';
-                const cellStyle = DOMUtils.buildStyle(cellData.style);
-                const cellClass = cellData.cssClass || '';
-
-                let cellAttrs = `class="${cellClass}" style="${cellStyle}"`;
-                if (cellFormula) {
-                    cellAttrs += ` data-formula="${DOMUtils.escapeHtml(cellFormula)}"`;
-                } else if (cellText) {
-                    cellAttrs += ` data-cell="${cellRef}"`;
-                }
-
-                const displayValue = cellFormula ? '0' : cellText;
-                tbodyHTML += `<td ${cellAttrs}>${DOMUtils.escapeHtml(displayValue)}</td>`;
-            }
-            tbodyHTML += '</tr>';
-        }
-        tbodyHTML += '</tbody>';
-
-        const tableHTML = `
-            <div class="wpcalx-table-wrapper">
-                ${label}
-                <table class="wpcalx-table">
-                    ${theadHTML}
-                    ${tbodyHTML}
-                </table>
-                ${helpText}
-            </div>
-        `;
-
-        return tableHTML;
-    }
 }
 
 /**
@@ -802,46 +734,5 @@ export class ChartComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const label = this.buildLabel(this.config.label);
-        const helpText = this.buildHelpText(this.config.helpText);
-        const chartType = this.config.chartType || 'bar';
-        const width = this.config.width || 400;
-        const height = this.config.height || 300;
-        const dataSource = this.config.dataSource || [];
-        const labelsFormula = this.config.labelsFormula || '';
-
-        // Build data attributes for Chart.js
-        const chartData = {
-            type: chartType,
-            data: {
-                labels: labelsFormula ? [] : dataSource.map(d => d.label),
-                datasets: dataSource.map(series => ({
-                    label: series.seriesLabel || series.label,
-                    data: series.formula || series.value,
-                    backgroundColor: series.color || '#3498db',
-                    borderColor: series.borderColor || '#2980b9',
-                    borderWidth: 1
-                }))
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false
-            }
-        };
-
-        const chartHTML = `
-            <div class="wpcalx-chart-wrapper">
-                ${label}
-                <div class="wpcalx-chart-container" style="width: ${width}px; height: ${height}px;">
-                    <canvas data-chart-config='${JSON.stringify(chartData)}'></canvas>
-                </div>
-                ${helpText}
-            </div>
-        `;
-
-        return chartHTML;
     }
 }

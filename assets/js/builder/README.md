@@ -30,7 +30,7 @@ The WPCalx builder has been refactored from a monolithic 3700+ line file into a 
 ├── editor/                  # Editor UI
 │   └── EditorModal.js       # Component editing modal
 └── preview/                 # Preview system
-    └── PreviewRenderer.js   # Preview modal with CalxJS
+    └── PreviewRenderer.js   # Preview window
 ```
 
 ## Core Classes
@@ -151,13 +151,11 @@ Component editing modal with dynamic form generation.
 
 ### PreviewRenderer
 
-Preview modal with CalxJS integration.
+Shows the calculator in a frame, made by WordPress with the renderer, script and styles of the site.
 
 **Responsibilities:**
-- Render preview HTML from components
-- Initialize CalxJS calculator
-- Setup slider value displays
-- Handle formula calculations
+- Send the components to WordPress, saved or not
+- Open and close the window
 
 ## Component System
 
@@ -192,7 +190,8 @@ class MyComponent extends BaseComponent {
 - `getIcon()` - Dashicons class
 - `getCanvasComponent()` - Canvas HTML
 - `getEditorFields()` - Editor field groups
-- `getPreviewContent()` - Preview HTML
+
+The HTML of the site and the preview comes from `includes/class-wpcalx-form-renderer.php`: add a `render_<type>()` method there.
 
 **Optional Methods:**
 - `isDroppable()` - Returns true for containers (Row, Section)
@@ -263,10 +262,6 @@ class CustomComponent extends BaseComponent {
                 ]
             }
         ];
-    }
-
-    getPreviewContent() {
-        return `<div>...</div>`;
     }
 }
 
@@ -358,17 +353,15 @@ builder.addComponent('result', {
 });
 
 // Save
-await configManager.save({
-    name: 'My Calculator',
-    description: 'Price calculator'
-});
+// The name, shortcode and description come from the settings on the page
+await configManager.save();
 
 // Load
 await configManager.load(123);
 
 // Preview
 const { previewRenderer } = window.WPCalxBuilder;
-previewRenderer.open(builder.getAllComponents());
+previewRenderer.open(builder.buildConfiguration().components);
 ```
 
 ## Migration from Old builder.js

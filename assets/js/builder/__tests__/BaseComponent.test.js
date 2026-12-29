@@ -41,10 +41,6 @@ class TestComponent extends BaseComponent {
             }
         ];
     }
-
-    getPreviewContent() {
-        return `<div>${this.config.label || 'Test'}</div>`;
-    }
 }
 
 describe('BaseComponent', () => {
@@ -113,11 +109,6 @@ describe('BaseComponent', () => {
         test('should generate canvas component HTML', () => {
             const html = component.getCanvasComponent();
             expect(html).toContain('test-component');
-            expect(html).toContain('Test Label');
-        });
-
-        test('should generate preview content', () => {
-            const html = component.getPreviewContent();
             expect(html).toContain('Test Label');
         });
     });

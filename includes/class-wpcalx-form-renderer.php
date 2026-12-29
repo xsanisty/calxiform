@@ -38,8 +38,13 @@ class WPCalx_Form_Renderer {
         $this->assign_addresses($this->components);
     }
 
-    public function render() {
-        return '<form class="wpcalx-form">' . $this->render_components($this->components) . '</form>';
+    /**
+     * HTML of the calculator, started by assets/js/frontend.js
+     */
+    public function render_calculator() {
+        return '<div class="wpcalx-calculator-wrapper"><form class="wpcalx-form">'
+            . $this->render_components($this->components)
+            . '</form></div>';
     }
 
     /**

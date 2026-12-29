@@ -27,6 +27,15 @@ require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-shortcode.php';
 require_once WPCALX_PLUGIN_DIR . 'admin/class-wpcalx-admin.php';
 
 /**
+ * Version of an asset for its URL. It changes with the file, so browsers never keep an old one.
+ *
+ * @param string $path Path inside the plugin
+ */
+function wpcalx_asset_version($path) {
+    return filemtime(WPCALX_PLUGIN_DIR . $path);
+}
+
+/**
  * Main WPCalx Class
  */
 class WPCalx {
@@ -70,7 +79,7 @@ class WPCalx {
             'calx-js',
             WPCALX_PLUGIN_URL . 'assets/js/calx.js',
             array('jquery'),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/calx.js'),
             true
         );
 
@@ -79,7 +88,7 @@ class WPCalx {
             'chartjs',
             WPCALX_PLUGIN_URL . 'assets/js/chart.js',
             array(),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/chart.js'),
             true
         );
 
@@ -88,7 +97,7 @@ class WPCalx {
             'wpcalx-frontend',
             WPCALX_PLUGIN_URL . 'assets/css/frontend.css',
             array(),
-            WPCALX_VERSION
+            wpcalx_asset_version('assets/css/frontend.css')
         );
 
         // Enqueue plugin JS
@@ -96,7 +105,7 @@ class WPCalx {
             'wpcalx-frontend',
             WPCALX_PLUGIN_URL . 'assets/js/frontend.js',
             array('calx-js'),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/frontend.js'),
             true
         );
     }

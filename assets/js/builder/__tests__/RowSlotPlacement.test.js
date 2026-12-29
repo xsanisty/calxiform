@@ -124,61 +124,6 @@ describe('Row Component Slot Placement', () => {
         expect(childrenInSlot2[0].id).toBe('number-1');
     });
 
-    it('should render preview with components in correct columns', () => {
-        // Create a 2-column row
-        const rowComponent = registry.create('row', {
-            id: 'row-1',
-            columns: 2,
-            layout: '50-50'
-        });
-
-        // Add text field to column 1
-        const textField1 = registry.create('text', {
-            id: 'text-1',
-            label: 'Field in Column 1'
-        });
-        rowComponent.addChild(textField1, 1);
-
-        // Add text field to column 2
-        const textField2 = registry.create('text', {
-            id: 'text-2',
-            label: 'Field in Column 2'
-        });
-        rowComponent.addChild(textField2, 2);
-
-        // Add row to root
-        rootComponent.addChild(rowComponent);
-
-        // Get preview content
-        const previewContent = rootComponent.getPreviewContent({});
-
-        // Verify preview HTML structure
-        expect(previewContent).toContain('wpcalx-preview-row');
-        expect(previewContent).toContain('wpcalx-preview-column');
-
-        // Verify both fields are in the preview
-        expect(previewContent).toContain('Field in Column 1');
-        expect(previewContent).toContain('Field in Column 2');
-
-        // Parse the HTML to verify structure
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = previewContent;
-
-        const rowElement = tempDiv.querySelector('.wpcalx-preview-row');
-        expect(rowElement).not.toBeNull();
-
-        const columns = rowElement.querySelectorAll('.wpcalx-preview-column');
-        expect(columns.length).toBe(2);
-
-        // Verify field 1 is in first column
-        expect(columns[0].innerHTML).toContain('Field in Column 1');
-        expect(columns[0].innerHTML).not.toContain('Field in Column 2');
-
-        // Verify field 2 is in second column
-        expect(columns[1].innerHTML).toContain('Field in Column 2');
-        expect(columns[1].innerHTML).not.toContain('Field in Column 1');
-    });
-
     it('should handle multiple components in same slot', () => {
         // Create a 2-column row
         const rowComponent = registry.create('row', {
@@ -284,50 +229,6 @@ describe('Row Component Slot Placement', () => {
             expect(children.length).toBe(1);
             expect(children[0].id).toBe(`field-${i}`);
         }
-    });
-
-    it('should render nested rows with proper slot structure', () => {
-        // Create outer row (2 columns)
-        const outerRow = registry.create('row', {
-            id: 'outer-row',
-            columns: 2
-        });
-
-        // Create inner row (2 columns) and add to outer row's slot 1
-        const innerRow = registry.create('row', {
-            id: 'inner-row',
-            columns: 2
-        });
-        outerRow.addChild(innerRow, 1);
-
-        // Add field to inner row's slot 2
-        const field = registry.create('text', {
-            id: 'nested-field',
-            label: 'Nested Field'
-        });
-        innerRow.addChild(field, 2);
-
-        // Add field to outer row's slot 2
-        const outerField = registry.create('text', {
-            id: 'outer-field',
-            label: 'Outer Field'
-        });
-        outerRow.addChild(outerField, 2);
-
-        // Add to root and get preview
-        rootComponent.addChild(outerRow);
-        const previewContent = rootComponent.getPreviewContent({});
-
-        // Verify nested structure is rendered
-        expect(previewContent).toContain('Nested Field');
-        expect(previewContent).toContain('Outer Field');
-
-        // Parse and verify structure
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = previewContent;
-
-        const rows = tempDiv.querySelectorAll('.wpcalx-preview-row');
-        expect(rows.length).toBe(2); // Outer and inner row
     });
 
     it('should export getAllChildren correctly for JSON serialization', () => {

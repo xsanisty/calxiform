@@ -1,588 +1,218 @@
 /**
- * DragDropManager - Handles all drag and drop operations
+ * DragDropManager - Adds components from the drawer and moves them on the canvas
+ *
+ * While dragging, a line shows where the component will be dropped.
  */
 
-import { DOMUtils } from '../utils/DOMUtils.js';
+const DROPZONES = '.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone';
 
 export class DragDropManager {
     constructor(builder) {
         this.builder = builder;
-        this.draggedElement = null;
-        this.draggedComponentId = null;
-        this.draggedComponentType = null;
-        this.isFromDrawer = false;
+        this.canvas = document.querySelector(builder.canvasSelector);
 
-        this.init();
-    }
+        this.line = document.createElement('div');
+        this.line.className = 'wpcalx-drop-line';
 
-    /**
-     * Initialize drag and drop
-     */
-    init() {
+        this.resetDragState();
         this.initDrawerDrag();
         this.initCanvasDrag();
-        this.initMainDropZone();
     }
 
     /**
-     * Initialize drawer item dragging
+     * Drag a new component from the drawer
      */
     initDrawerDrag() {
         const drawer = document.querySelector(this.builder.drawerSelector);
         if (!drawer) return;
 
         drawer.addEventListener('dragstart', (e) => {
-            const drawerItem = e.target.closest('.wpcalx-component-item');
-            if (!drawerItem) return;
-
-            this.draggedComponentType = drawerItem.dataset.type;
-            this.isFromDrawer = true;
-
-            e.dataTransfer.effectAllowed = 'copy';
-            e.dataTransfer.setData('componentType', this.draggedComponentType);
-
-            drawerItem.classList.add('dragging');
-        });
-
-        drawer.addEventListener('dragend', (e) => {
-            const drawerItem = e.target.closest('.wpcalx-component-item');
-            if (drawerItem) {
-                drawerItem.classList.remove('dragging');
+            const item = e.target.closest('.wpcalx-component-item');
+            if (item) {
+                this.startDrag(e, item, 'copy');
+                this.draggedType = item.dataset.type;
             }
-
-            this.resetDragState();
         });
+
+        drawer.addEventListener('dragend', () => this.resetDragState());
     }
 
     /**
-     * Initialize canvas component dragging
+     * Drag a component on the canvas, and drop both kinds
      */
     initCanvasDrag() {
-        const canvas = document.querySelector(this.builder.canvasSelector);
-        if (!canvas) return;
+        if (!this.canvas) return;
 
-        // Use event delegation for drag start
-        canvas.addEventListener('dragstart', (e) => {
-            const component = e.target.closest('.wpcalx-component[draggable="true"]');
-            if (!component) return;
-
-            e.stopPropagation();
-            this.draggedElement = component;
-            this.draggedComponentId = component.dataset.componentId;
-            this.draggedComponentType = component.dataset.componentType;
-            this.isFromDrawer = false;
-
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('componentId', this.draggedComponentId);
-
-            component.classList.add('dragging');
+        this.canvas.addEventListener('dragstart', (e) => {
+            const element = e.target.closest('.wpcalx-component');
+            if (element) {
+                this.startDrag(e, element, 'move');
+                this.draggedId = element.dataset.componentId;
+            }
         });
 
-        canvas.addEventListener('dragend', (e) => {
-            const component = e.target.closest('.wpcalx-component');
-            if (component) {
-                component.classList.remove('dragging');
-            }
+        this.canvas.addEventListener('dragend', () => this.resetDragState());
 
-            // Remove all drag-over classes
-            document.querySelectorAll('.wpcalx-component').forEach(el => {
-                el.classList.remove('drag-over-top', 'drag-over-bottom');
-            });
+        this.canvas.addEventListener('dragover', (e) => {
+            if (!this.draggedElement) return;
+
+            e.preventDefault();
+            e.dataTransfer.dropEffect = this.draggedType ? 'copy' : 'move';
+            this.showPosition(this.findPosition(e.target, e.clientY));
+        });
+
+        this.canvas.addEventListener('dragleave', (e) => {
+            if (!this.canvas.contains(e.relatedTarget)) {
+                this.showPosition(null);
+            }
+        });
+
+        this.canvas.addEventListener('drop', (e) => {
+            if (!this.draggedElement) return;
+
+            e.preventDefault();
+            const { container, before } = this.findPosition(e.target, e.clientY);
+            this.showPosition(null);
+
+            if (this.draggedType) {
+                this.addComponent(this.draggedType, container, before);
+            } else {
+                this.moveComponent(this.draggedId, container, before);
+            }
 
             this.resetDragState();
         });
+    }
 
-        // Dragover for reordering
-        canvas.addEventListener('dragover', (e) => {
-            const component = e.target.closest('.wpcalx-component');
-            if (!component) return;
+    startDrag(e, element, effect) {
+        this.draggedElement = element;
+        e.dataTransfer.effectAllowed = effect;
 
-            e.preventDefault();
-            e.stopPropagation();
+        // Firefox only starts a drag that has data
+        e.dataTransfer.setData('text/plain', '');
 
-            const draggingComponent = document.querySelector('.wpcalx-component.dragging');
-            // Skip if dragging the same component over itself
-            if (draggingComponent === component) return;
-
-            const rect = component.getBoundingClientRect();
-            const midpoint = rect.top + rect.height / 2;
-
-            // Remove all drag-over classes first
-            document.querySelectorAll('.wpcalx-component').forEach(el => {
-                el.classList.remove('drag-over-top', 'drag-over-bottom');
-            });
-
-            // Add appropriate class based on mouse position
-            if (e.clientY < midpoint) {
-                component.classList.add('drag-over-top');
-            } else {
-                component.classList.add('drag-over-bottom');
+        // The browser takes the picture that follows the pointer first, without this style
+        setTimeout(() => {
+            if (this.draggedElement === element) {
+                element.classList.add('dragging');
             }
-        });
-
-        // Drop for reordering
-        canvas.addEventListener('drop', (e) => {
-            const component = e.target.closest('.wpcalx-component');
-            if (!component) return;
-
-            e.preventDefault();
-            e.stopPropagation();
-
-            const draggedId = e.dataTransfer.getData('componentId');
-            const componentType = e.dataTransfer.getData('componentType');
-
-            const targetId = component.dataset.componentId;
-
-            const rect = component.getBoundingClientRect();
-            const midpoint = rect.top + rect.height / 2;
-            const insertBefore = e.clientY < midpoint;
-
-            // If dragging an existing component
-            if (draggedId && draggedId !== targetId) {
-                this.reorderComponent(draggedId, targetId, insertBefore);
-            }
-            // If dragging from drawer
-            else if (componentType && !draggedId) {
-                this.createComponentAtPosition(componentType, component, insertBefore);
-            }
-
-            component.classList.remove('drag-over-top', 'drag-over-bottom');
         });
     }
 
     /**
-     * Create component at specific position relative to target
-     * @param {string} componentType - Type of component to create
-     * @param {HTMLElement} targetElement - Target component element
-     * @param {boolean} insertBefore - Insert before or after target
+     * Find where a component would be dropped
+     * @param {HTMLElement} target - Element under the pointer
+     * @param {number} y - Vertical position of the pointer
+     * @returns {Object} Container, and the component it goes before (null for the end)
      */
-    createComponentAtPosition(componentType, targetElement, insertBefore) {
-        // First, create the component
-        const newComponent = this.builder.addComponent(componentType);
-        if (!newComponent) return;
+    findPosition(target, y) {
+        let container = target.closest(DROPZONES) || this.canvas;
 
-        const targetId = targetElement.dataset.componentId;
-
-        // Update the builder's component array to insert at correct position
-        const components = Array.from(this.builder.components.values());
-        const targetIndex = components.findIndex(c => c.id === targetId);
-
-        if (targetIndex !== -1) {
-            // Remove the newly added component from the end
-            const newComponentIndex = components.findIndex(c => c.id === newComponent.id);
-            if (newComponentIndex !== -1) {
-                const [movedComponent] = components.splice(newComponentIndex, 1);
-
-                // Insert at the correct position
-                const insertIndex = insertBefore ? targetIndex : targetIndex + 1;
-                components.splice(insertIndex, 0, movedComponent);
-
-                // Update the builder's components map
-                this.builder.components.clear();
-                components.forEach(comp => {
-                    this.builder.components.set(comp.id, comp);
-                });
-            }
+        // A container can't be dropped into itself
+        if (this.draggedElement?.contains(container)) {
+            container = this.draggedElement.parentElement;
         }
 
-        // addComponent() has rendered it at the end of the canvas
-        const newElement = newComponent.element;
-        if (!newElement) return;
-
-        // Insert at position in DOM
-        if (insertBefore) {
-            targetElement.parentElement.insertBefore(newElement, targetElement);
-        } else {
-            targetElement.parentElement.insertBefore(newElement, targetElement.nextSibling);
-        }
-
-        DOMUtils.showNotification('Component added', 'success');
-    }
-
-    /**
-     * Initialize main canvas drop zone
-     */
-    initMainDropZone() {
-        const canvas = document.querySelector(this.builder.canvasSelector);
-        if (!canvas) return;
-
-        canvas.addEventListener('dragover', (e) => {
-            // Check if we're over a component (handled by component dragover)
-            const component = e.target.closest('.wpcalx-component');
-            if (component) return;
-
-            e.preventDefault();
-            e.dataTransfer.dropEffect = this.isFromDrawer ? 'copy' : 'move';
-            canvas.classList.add('drag-over');
+        const before = this.getComponents(container).find(element => {
+            const { top, height } = element.getBoundingClientRect();
+            return element !== this.draggedElement && y < top + height / 2;
         });
 
-        canvas.addEventListener('dragleave', (e) => {
-            // Only remove class if leaving the canvas itself
-            if (e.target === canvas) {
-                canvas.classList.remove('drag-over');
-            }
-        });
-
-        canvas.addEventListener('drop', (e) => {
-            // Check if we're dropping on a component (handled by component drop)
-            const component = e.target.closest('.wpcalx-component');
-            if (component) return;
-
-            const componentType = e.dataTransfer.getData('componentType');
-            const componentId = e.dataTransfer.getData('componentId');
-
-            e.preventDefault();
-            e.stopPropagation();
-            canvas.classList.remove('drag-over');
-
-            // If moving existing component from a dropzone to canvas
-            if (componentId && this.draggedComponentId) {
-                const element = document.querySelector(`[data-component-id="${componentId}"]`);
-                if (element) {
-                    const oldParent = element.parentElement;
-                    const sourceType = oldParent.classList.contains('wpcalx-builder-canvas') ? 'canvas' : 'dropzone';
-
-                    // Move to canvas
-                    canvas.appendChild(element);
-
-                    // Add placeholder back to old dropzone if it's now empty
-                    if (oldParent && (oldParent.classList.contains('wpcalx-row-dropzone') ||
-                                      oldParent.classList.contains('wpcalx-section-dropzone') ||
-                                      oldParent.classList.contains('wpcalx-fieldset-dropzone'))) {
-                        if (oldParent.children.length === 0) {
-                            oldParent.innerHTML = '<div class="wpcalx-dropzone-placeholder">Drop components here</div>';
-                        }
-                    }
-
-                    // Call onDrop for the moved component
-                    const component = this.builder.components.get(componentId);
-                    if (component && component.onDrop) {
-                        component.onDrop(element, sourceType, canvas);
-                    }
-
-                    DOMUtils.showNotification('Component moved to canvas', 'success');
-                }
-                return;
-            }
-
-            // Adding new component from drawer
-            if (componentType) {
-                this.createComponentAtTarget(componentType, canvas);
-            }
-        });
+        return { container, before: before || null };
     }
 
     /**
-     * Initialize dropzone for droppable components (Row, Section)
-     * @param {HTMLElement} element - Component element
-     * @param {BaseComponent} component - Component instance
+     * Component elements directly inside a container
      */
-    initializeDropzone(element, component) {
-        if (!component.isDroppable()) return;
-
-        // Find all dropzones within this component
-        const dropzones = element.querySelectorAll('.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone');
-
-        dropzones.forEach(dropzone => {
-            // Prevent default drag behavior
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                e.dataTransfer.dropEffect = this.isFromDrawer ? 'copy' : 'move';
-                dropzone.classList.add('wpcalx-dragover');
-            });
-
-            dropzone.addEventListener('dragleave', (e) => {
-                if (!dropzone.contains(e.relatedTarget)) {
-                    e.stopPropagation();
-                    dropzone.classList.remove('wpcalx-dragover');
-                }
-            });
-
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                dropzone.classList.remove('wpcalx-dragover');
-
-                // Handle the drop
-                this.handleDropInContainer(dropzone, component);
-
-                // Call onDrop lifecycle hook
-                if (component.onDrop) {
-                    const droppedComponent = this.isFromDrawer
-                        ? { type: this.draggedComponentType }
-                        : this.builder.getComponent(this.draggedComponentId);
-                    component.onDrop(droppedComponent, element);
-                }
-            });
-        });
+    getComponents(container) {
+        return Array.from(container.children).filter(child => child.classList.contains('wpcalx-component'));
     }
 
     /**
-     * Handle drop event
-     * @param {HTMLElement} target - Drop target element
+     * Show the line and highlight the container
+     * @param {Object|null} position - Result of findPosition(), null to hide both
      */
-    handleDrop(target) {
-        if (this.isFromDrawer) {
-            // Create new component from drawer
-            this.createComponentAtTarget(this.draggedComponentType, target);
-        } else {
-            // Move existing component
-            this.moveComponent(this.draggedComponentId, target);
-        }
-    }
+    showPosition(position) {
+        this.canvas?.querySelectorAll('.wpcalx-drop-target').forEach(el => el.classList.remove('wpcalx-drop-target'));
+        this.canvas?.classList.remove('wpcalx-drop-target');
+        this.line.remove();
 
-    /**
-     * Handle drop in container (row/section dropzone)
-     * @param {HTMLElement} dropzone - Drop zone element
-     * @param {BaseComponent} containerComponent - Container component instance
-     */
-    handleDropInContainer(dropzone, containerComponent) {
-        if (this.isFromDrawer) {
-            // Create new component from drawer and add to dropzone
-            const component = this.builder.addComponent(this.draggedComponentType, {}, null, 'drawer');
+        if (!position) return;
 
-            // Get the created element
-            const element = document.querySelector(`[data-component-id="${component.id}"]`);
-            if (element) {
-                // Move to dropzone
-                element.remove();
-                dropzone.appendChild(element);
+        const { container, before } = position;
+        container.classList.add('wpcalx-drop-target');
 
-                // Remove placeholder if exists
-                const placeholder = dropzone.querySelector('.wpcalx-dropzone-placeholder');
-                if (placeholder) {
-                    placeholder.remove();
-                }
+        const elements = this.getComponents(container);
+        const index = before ? elements.indexOf(before) : elements.length;
+        const previous = elements[index - 1];
 
-                // Add child to parent component
-                const slot = dropzone.dataset.slot;
-                containerComponent.addChild(component, slot);
-
-                // Call onDrop for the dropped component
-                if (component.onDrop) {
-                    component.onDrop(element, 'drawer', dropzone);
-                }
-
-                DOMUtils.showNotification('Component added', 'success');
-            }
-        } else if (this.draggedComponentId) {
-            // Move existing component to dropzone
-            const element = document.querySelector(`[data-component-id="${this.draggedComponentId}"]`);
-            if (element && element.dataset.componentType !== 'row' && element.dataset.componentType !== 'section') {
-                // Don't allow dropping row/section into another container
-                const oldParent = element.parentElement;
-                const sourceType = oldParent.classList.contains('wpcalx-builder-canvas') ? 'canvas' : 'dropzone';
-
-                // Find old parent component and remove child
-                const oldParentComponent = this.findParentComponent(element);
-                if (oldParentComponent) {
-                    oldParentComponent.removeChild(this.draggedComponentId);
-                }
-
-                dropzone.appendChild(element);
-
-                // Remove placeholder if exists in new location
-                const placeholder = dropzone.querySelector('.wpcalx-dropzone-placeholder');
-                if (placeholder) {
-                    placeholder.remove();
-                }
-
-                // Add placeholder back to old location if it's now empty
-                if (oldParent && (oldParent.classList.contains('wpcalx-row-dropzone') ||
-                                  oldParent.classList.contains('wpcalx-section-dropzone') ||
-                                  oldParent.classList.contains('wpcalx-fieldset-dropzone'))) {
-                    if (oldParent.children.length === 0) {
-                        oldParent.innerHTML = '<div class="wpcalx-dropzone-placeholder">Drop components here</div>';
-                    }
-                }
-
-                // Add child to new parent component
-                const slot = dropzone.dataset.slot;
-                const movedComponent = this.builder.components.get(this.draggedComponentId);
-                containerComponent.addChild(movedComponent, slot);
-
-                // Call onDrop for the moved component
-                if (movedComponent && movedComponent.onDrop) {
-                    movedComponent.onDrop(element, sourceType, dropzone);
-                }
-
-                DOMUtils.showNotification('Component moved', 'success');
-            }
-        }
-    }
-
-    /**
-     * Create new component at target
-     * @param {string} type - Component type
-     * @param {HTMLElement} target - Target element
-     * @param {string} source - Source of the drop
-     */
-    createComponentAtTarget(type, target, source = 'drawer') {
-        try {
-            const component = this.builder.addComponent(type, {}, null, source);
-
-            // Get the created element
-            const element = document.querySelector(`[data-component-id="${component.id}"]`);
-            if (element && element.parentElement) {
-                // Move to target
-                element.remove();
-                target.appendChild(element);
-
-                // Remove placeholder if exists
-                const placeholder = target.querySelector('.wpcalx-dropzone-placeholder');
-                if (placeholder) {
-                    placeholder.remove();
-                }
-
-                DOMUtils.showNotification('Component added', 'success');
-            }
-        } catch (error) {
-            console.error('Error creating component:', error);
-            DOMUtils.showNotification('Error creating component: ' + error.message, 'error');
-        }
-    }
-
-    /**
-     * Move existing component to target
-     * @param {string} componentId - Component ID
-     * @param {HTMLElement} target - Target element
-     */
-    moveComponent(componentId, target) {
-        const element = document.querySelector(`[data-component-id="${componentId}"]`);
-        if (!element) return;
-
-        // Check if moving to same location
-        if (element.parentElement === target) {
+        // No line in an empty container, or where the component already is
+        if (!elements.length || previous === this.draggedElement || before?.previousElementSibling === this.draggedElement) {
             return;
         }
 
-        // Move element
-        target.appendChild(element);
+        const above = previous?.getBoundingClientRect();
+        const below = before?.getBoundingClientRect();
+        const y = above && below ? (above.bottom + below.top) / 2 : above ? above.bottom + 5 : below.top - 5;
 
-        // Remove placeholder if exists
-        const placeholder = target.querySelector('.wpcalx-dropzone-placeholder');
-        if (placeholder) {
-            placeholder.remove();
-        }
-
-        // Show placeholder in old parent if empty
-        const oldParent = document.querySelector(`[data-original-parent]`);
-        if (oldParent && oldParent.children.length === 0) {
-            oldParent.innerHTML = '<div class="wpcalx-dropzone-placeholder">Drop components here</div>';
-        }
-
-        DOMUtils.showNotification('Component moved', 'success');
+        const { left, width } = (above || below);
+        const canvas = this.canvas.getBoundingClientRect();
+        this.line.style.top = `${y - canvas.top - this.canvas.clientTop}px`;
+        this.line.style.left = `${left - canvas.left - this.canvas.clientLeft}px`;
+        this.line.style.width = `${width}px`;
+        this.canvas.appendChild(this.line);
     }
 
     /**
-     * Find parent component of an element
-     * @param {HTMLElement} element - Child element
-     * @returns {BaseComponent|null} Parent component or null
+     * Create a component at a position
+     * @param {string} type - Component type
+     * @param {HTMLElement} container - The canvas or a dropzone
+     * @param {HTMLElement|null} before - Component it goes before, null for the end
+     * @returns {BaseComponent} The new component
+     */
+    addComponent(type, container, before) {
+        const component = this.builder.addComponent(type);
+        this.moveComponent(component.id, container, before);
+        return component;
+    }
+
+    /**
+     * Move a component to a position
+     * @param {string} componentId - Component ID
+     * @param {HTMLElement} container - The canvas or a dropzone
+     * @param {HTMLElement|null} before - Component it goes before, null for the end
+     */
+    moveComponent(componentId, container, before) {
+        const component = this.builder.getComponent(componentId);
+        const element = component.element;
+        const from = element.parentElement;
+
+        this.findParentComponent(element).removeChild(componentId);
+        container.insertBefore(element, before);
+        this.findParentComponent(element).addChild(component, container.dataset.slot || null);
+
+        this.builder.updatePlaceholder(from);
+        this.builder.updatePlaceholder(container);
+
+        component.onDrop?.(element, from === this.canvas ? 'canvas' : 'dropzone', container);
+    }
+
+    /**
+     * Find the component an element is in, the root component for the canvas
      */
     findParentComponent(element) {
-        let parent = element.parentElement;
-        while (parent) {
-            if (parent.classList.contains('wpcalx-component')) {
-                const parentId = parent.dataset.componentId;
-                return this.builder.components.get(parentId);
-            }
-            parent = parent.parentElement;
-        }
-        return null;
+        const parent = element.parentElement.closest('.wpcalx-component');
+        return parent ? this.builder.getComponent(parent.dataset.componentId) : this.builder.rootComponent;
     }
 
-    /**
-     * Reset drag state
-     */
     resetDragState() {
+        this.draggedElement?.classList.remove('dragging');
         this.draggedElement = null;
-        this.draggedComponentId = null;
-        this.draggedComponentType = null;
-        this.isFromDrawer = false;
 
-        // Remove all dragover classes
-        document.querySelectorAll('.wpcalx-dragover').forEach(el => {
-            el.classList.remove('wpcalx-dragover');
-        });
-    }
+        // Type of a new component, or ID of an existing one
+        this.draggedType = null;
+        this.draggedId = null;
 
-    /**
-     * Reorder component in canvas
-     * @param {string} draggedId - ID of dragged component
-     * @param {string} targetId - ID of target component
-     * @param {boolean} insertBefore - Whether to insert before or after target
-     */
-    reorderComponent(draggedId, targetId, insertBefore) {
-        const draggedEl = document.querySelector(`[data-component-id="${draggedId}"]`);
-        const targetEl = document.querySelector(`[data-component-id="${targetId}"]`);
-
-        if (!draggedEl || !targetEl || draggedId === targetId) return;
-
-        // Check if both are in the same container (both in main canvas)
-        if (draggedEl.parentElement !== targetEl.parentElement) return;
-
-        // Update the builder's component array
-        const components = Array.from(this.builder.components.values());
-        const draggedIndex = components.findIndex(c => c.id === draggedId);
-        const targetIndex = components.findIndex(c => c.id === targetId);
-
-        if (draggedIndex === -1 || targetIndex === -1) return;
-
-        // Remove the dragged component from the array
-        const [draggedComponent] = components.splice(draggedIndex, 1);
-
-        // Calculate new index based on drag direction
-        let newIndex = targetIndex;
-        if (draggedIndex < targetIndex && !insertBefore) {
-            newIndex = targetIndex;
-        } else if (draggedIndex < targetIndex && insertBefore) {
-            newIndex = targetIndex - 1;
-        } else if (draggedIndex > targetIndex && insertBefore) {
-            newIndex = targetIndex;
-        } else if (draggedIndex > targetIndex && !insertBefore) {
-            newIndex = targetIndex + 1;
-        }
-
-        // Insert at new position
-        components.splice(newIndex, 0, draggedComponent);
-
-        // Update the builder's components map
-        this.builder.components.clear();
-        components.forEach(comp => {
-            this.builder.components.set(comp.id, comp);
-        });
-
-        // Reorder DOM
-        if (insertBefore) {
-            targetEl.parentElement.insertBefore(draggedEl, targetEl);
-        } else {
-            if (targetEl.nextSibling) {
-                targetEl.parentElement.insertBefore(draggedEl, targetEl.nextSibling);
-            } else {
-                targetEl.parentElement.appendChild(draggedEl);
-            }
-        }
-
-        DOMUtils.showNotification('Component reordered', 'success');
-    }
-
-    /**
-     * Enable drag and drop
-     */
-    enable() {
-        // Re-initialize
-        this.init();
-    }
-
-    /**
-     * Disable drag and drop
-     */
-    disable() {
-        // Remove event listeners would require storing references
-        // For now, just reset state
-        this.resetDragState();
+        this.showPosition(null);
     }
 }

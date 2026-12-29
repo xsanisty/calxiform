@@ -90,7 +90,7 @@ describe('Saving', () => {
 
     test('a component dropped next to another one is added once, in that place', () => {
         const target = document.querySelector('[data-component-id="comp-2"]');
-        new DragDropManager(builder).createComponentAtPosition('row', target, true);
+        new DragDropManager(builder).addComponent('row', document.querySelector('#canvas'), target);
 
         expect(builder.buildConfiguration().components.map(c => c.id)).toEqual(['comp-1', 'comp-7', 'comp-2', 'comp-6']);
     });

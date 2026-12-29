@@ -130,27 +130,6 @@ export class SelectComponent extends BaseComponent {
 
         return true; // Handled update
     }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const options = this.config.options || [];
-        const defaultValue = this.config.defaultValue || '';
-
-        const optionsHTML = options.map(opt => {
-            const value = opt.value || opt.label;
-            const selected = value === defaultValue ? 'selected' : '';
-            return `<option value="${DOMUtils.escapeHtml(value)}" ${selected}>${DOMUtils.escapeHtml(opt.label)}</option>`;
-        }).join('');
-
-        const select = `<select name="${DOMUtils.escapeHtml(name)}"
-                               data-cell="${DOMUtils.escapeHtml(name)}"
-                               ${this.config.required ? 'required' : ''}
-                               class="wpcalx-input">
-                            ${optionsHTML}
-                        </select>`;
-
-        return this.buildFieldWrapper(this.config.label, select, this.config.helpText, this.config.required);
-    }
 }
 
 /**
@@ -295,36 +274,6 @@ export class RadioComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const options = this.config.options || [];
-        const defaultValue = this.config.defaultValue || '';
-        const layout = this.config.layout || 'vertical';
-
-        const optionsHTML = options.map((opt, index) => {
-            const value = opt.value || opt.label;
-            const checked = value === defaultValue ? 'checked' : '';
-            const radioId = `${name}_${index}`;
-            return `
-                <label for="${radioId}" class="wpcalx-radio-label">
-                    <input type="radio"
-                           id="${radioId}"
-                           name="${DOMUtils.escapeHtml(name)}"
-                           data-cell="${DOMUtils.escapeHtml(name)}"
-                           value="${DOMUtils.escapeHtml(value)}"
-                           ${checked}
-                           ${this.config.required ? 'required' : ''}
-                           class="wpcalx-radio">
-                    <span>${DOMUtils.escapeHtml(opt.label)}</span>
-                </label>
-            `;
-        }).join('');
-
-        const radioGroup = `<div class="wpcalx-radio-group wpcalx-radio-${layout}">${optionsHTML}</div>`;
-
-        return this.buildFieldWrapper(this.config.label, radioGroup, this.config.helpText, this.config.required);
     }
 }
 
@@ -531,52 +480,5 @@ export class CheckboxComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const checkboxType = this.config.checkboxType || 'single';
-        const options = this.config.options || [];
-        const checkedValue = this.config.checkedValue || '1';
-        const uncheckedValue = this.config.uncheckedValue || '0';
-        const defaultChecked = this.config.defaultChecked || false;
-
-        if (checkboxType === 'single') {
-            const checked = defaultChecked ? 'checked' : '';
-            const checkbox = `
-                <label class="wpcalx-checkbox-label">
-                    <input type="checkbox"
-                           name="${DOMUtils.escapeHtml(name)}"
-                           data-cell="${DOMUtils.escapeHtml(name)}"
-                           data-checked-value="${DOMUtils.escapeHtml(checkedValue)}"
-                           data-unchecked-value="${DOMUtils.escapeHtml(uncheckedValue)}"
-                           ${checked}
-                           ${this.config.required ? 'required' : ''}
-                           class="wpcalx-checkbox">
-                    <span>${DOMUtils.escapeHtml(this.config.label)}</span>
-                </label>
-            `;
-            return this.buildFieldWrapper('', checkbox, this.config.helpText, this.config.required);
-        } else {
-            const optionsHTML = options.map((opt, index) => {
-                const value = opt.value || opt.label;
-                const checkboxId = `${name}_${index}`;
-                return `
-                    <label for="${checkboxId}" class="wpcalx-checkbox-label">
-                        <input type="checkbox"
-                               id="${checkboxId}"
-                               name="${DOMUtils.escapeHtml(name)}[]"
-                               data-cell="${DOMUtils.escapeHtml(name)}"
-                               value="${DOMUtils.escapeHtml(value)}"
-                               ${this.config.required ? 'required' : ''}
-                               class="wpcalx-checkbox">
-                        <span>${DOMUtils.escapeHtml(opt.label)}</span>
-                    </label>
-                `;
-            }).join('');
-
-            const checkboxGroup = `<div class="wpcalx-checkbox-group">${optionsHTML}</div>`;
-            return this.buildFieldWrapper(this.config.label, checkboxGroup, this.config.helpText, this.config.required);
-        }
     }
 }

@@ -1,193 +1,124 @@
 /**
- * DragDropManager Tests
- * Test drag and drop functionality
+ * Drag and drop
  */
 
 import { jest } from '@jest/globals';
-import { DragDropManager } from '../core/DragDropManager.js';
 import { CalxBuilder } from '../core/CalxBuilder.js';
+import { DragDropManager } from '../core/DragDropManager.js';
+import { DOMUtils } from '../utils/DOMUtils.js';
 
-// Mock CalxBuilder
-const createMockBuilder = () => ({
-    canvasSelector: '.wpcalx-canvas',
-    drawerSelector: '.wpcalx-drawer',
-    components: new Map(),
-    addComponent: jest.fn(),
-    getComponent: jest.fn(),
-    updateComponent: jest.fn(),
-    renderComponent: jest.fn()
-});
+const components = [
+    { id: 'comp-1', type: 'text' },
+    { id: 'comp-2', type: 'row', columns: 2, components: [{ id: 'comp-3', type: 'text', column: 0 }] },
+    { id: 'comp-4', type: 'section', components: [{ id: 'comp-5', type: 'text' }] }
+];
 
-// Mock DOM
-const createMockDOM = () => {
-    const drawer = document.createElement('div');
-    drawer.className = 'wpcalx-drawer';
-
-    const drawerItem = document.createElement('div');
-    drawerItem.className = 'wpcalx-component-item';
-    drawerItem.dataset.type = 'text';
-    drawerItem.setAttribute('draggable', 'true');
-    drawer.appendChild(drawerItem);
-
-    const canvas = document.createElement('div');
-    canvas.className = 'wpcalx-canvas';
-
-    const component = document.createElement('div');
-    component.className = 'wpcalx-component';
-    component.dataset.componentId = 'comp-1';
-    component.dataset.componentType = 'text';
-    component.setAttribute('draggable', 'true');
-    canvas.appendChild(component);
-
-    document.body.appendChild(drawer);
-    document.body.appendChild(canvas);
-
-    return { drawer, drawerItem, canvas, component };
-};
+const get = id => document.querySelector(`[data-component-id="${id}"]`);
+const ids = list => list.map(c => c.components ? [c.id, ids(c.components)] : c.id);
 
 describe('DragDropManager', () => {
-    let builder;
-    let dragDropManager;
-    let mockDOM;
+    let builder, manager;
+
+    const fire = (element, type, clientY = 0) => {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        event.dataTransfer = { setData: jest.fn() };
+        event.clientY = clientY;
+        element.dispatchEvent(event);
+        return event;
+    };
+
+    const drag = (from, to, y) => {
+        fire(from, 'dragstart');
+        fire(to, 'dragover', y);
+        fire(to, 'drop', y);
+        fire(from, 'dragend');
+    };
+
+    const layout = () => ids(builder.buildConfiguration().components);
+
+    // jsdom has no layout: component N is 80px high and starts at N * 100
+    const place = () => document.querySelectorAll('.wpcalx-component').forEach(element => {
+        const top = element.dataset.componentId.replace('comp-', '') * 100;
+        element.getBoundingClientRect = () => ({ top, height: 80, bottom: top + 80, left: 0, width: 300 });
+    });
 
     beforeEach(() => {
-        // Clear document body
-        document.body.innerHTML = '';
+        document.body.innerHTML = `
+            <div id="canvas"><div class="wpcalx-canvas-empty"></div></div>
+            <div id="drawer"></div>`;
 
-        // Create mock builder
-        builder = createMockBuilder();
+        jest.spyOn(console, 'log').mockImplementation(() => {});
+        DOMUtils.showNotification = jest.fn();
+        window.confirm = () => true;
 
-        // Create mock DOM
-        mockDOM = createMockDOM();
-
-        // Mock querySelector
-        document.querySelector = jest.fn((selector) => {
-            if (selector === '.wpcalx-canvas') return mockDOM.canvas;
-            if (selector === '.wpcalx-drawer') return mockDOM.drawer;
-            return null;
-        });
-
-        // Create DragDropManager
-        dragDropManager = new DragDropManager(builder);
+        builder = new CalxBuilder({ canvasSelector: '#canvas', drawerSelector: '#drawer' });
+        manager = new DragDropManager(builder);
+        builder.loadConfiguration({ components });
+        place();
     });
 
-    afterEach(() => {
-        jest.clearAllMocks();
+    afterEach(() => jest.restoreAllMocks());
+
+    test('shows a line between two components', () => {
+        fire(get('comp-1'), 'dragstart');
+        const event = fire(document.querySelector('#canvas'), 'dragover', 390);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(manager.line.isConnected).toBe(true);
+        expect(manager.line.style.top).toBe('340px');
+
+        fire(get('comp-1'), 'dragend');
+        expect(manager.line.isConnected).toBe(false);
+        expect(document.querySelector('.wpcalx-drop-target, .dragging')).toBeNull();
     });
 
-    describe('Initialization', () => {
-        test('should initialize with builder reference', () => {
-            expect(dragDropManager.builder).toBe(builder);
-        });
-
-        test('should initialize drag state as null', () => {
-            expect(dragDropManager.draggedElement).toBeNull();
-            expect(dragDropManager.draggedComponentId).toBeNull();
-            expect(dragDropManager.draggedComponentType).toBeNull();
-            expect(dragDropManager.isFromDrawer).toBe(false);
-        });
+    test('shows no line where the component already is', () => {
+        fire(get('comp-2'), 'dragstart');
+        fire(document.querySelector('#canvas'), 'dragover', 390);
+        expect(manager.line.isConnected).toBe(false);
     });
 
-    describe('Drawer Item Dragging', () => {
-        test('should set drag state on drawer item dragstart', () => {
-            const event = new Event('dragstart', { bubbles: true });
-            event.dataTransfer = {
-                effectAllowed: '',
-                setData: jest.fn()
-            };
+    test('drops a component before or after another one', () => {
+        drag(get('comp-4'), get('comp-1'), 110);
+        expect(layout()).toEqual([['comp-4', ['comp-5']], 'comp-1', ['comp-2', ['comp-3']]]);
 
-            mockDOM.drawerItem.dispatchEvent(event);
-
-            expect(dragDropManager.isFromDrawer).toBe(true);
-            expect(dragDropManager.draggedComponentType).toBe('text');
-        });
-
-        test('should set effectAllowed to copy for drawer items', () => {
-            const event = new Event('dragstart', { bubbles: true });
-            event.dataTransfer = {
-                effectAllowed: '',
-                setData: jest.fn()
-            };
-
-            mockDOM.drawerItem.dispatchEvent(event);
-
-            expect(event.dataTransfer.effectAllowed).toBe('copy');
-        });
-
-        test('should add dragging class on dragstart', () => {
-            const event = new Event('dragstart', { bubbles: true });
-            event.dataTransfer = {
-                effectAllowed: '',
-                setData: jest.fn()
-            };
-
-            mockDOM.drawerItem.dispatchEvent(event);
-
-            expect(mockDOM.drawerItem.classList.contains('dragging')).toBe(true);
-        });
+        drag(get('comp-4'), get('comp-1'), 170);
+        expect(layout()).toEqual(['comp-1', ['comp-4', ['comp-5']], ['comp-2', ['comp-3']]]);
     });
 
-    describe('Canvas Component Dragging', () => {
-        test('should set drag state on canvas component dragstart', () => {
-            const event = new Event('dragstart', { bubbles: true });
-            event.dataTransfer = {
-                effectAllowed: '',
-                setData: jest.fn()
-            };
+    test('moves a component between containers', () => {
+        drag(get('comp-5'), get('comp-3'), 310);
+        expect(layout()).toEqual(['comp-1', ['comp-2', ['comp-5', 'comp-3']], ['comp-4', []]]);
+        expect(get('comp-4').textContent).toContain('Drop components here');
 
-            mockDOM.component.dispatchEvent(event);
-
-            expect(dragDropManager.isFromDrawer).toBe(false);
-            expect(dragDropManager.draggedComponentId).toBe('comp-1');
-            expect(dragDropManager.draggedComponentType).toBe('text');
-        });
-
-        test('should set effectAllowed to move for canvas components', () => {
-            const event = new Event('dragstart', { bubbles: true });
-            event.dataTransfer = {
-                effectAllowed: '',
-                setData: jest.fn()
-            };
-
-            mockDOM.component.dispatchEvent(event);
-
-            expect(event.dataTransfer.effectAllowed).toBe('move');
-        });
+        drag(get('comp-3'), get('comp-1'), 110);
+        expect(layout()).toEqual(['comp-3', 'comp-1', ['comp-2', ['comp-5']], ['comp-4', []]]);
+        expect(builder.getComponent('comp-2').getAllChildren().map(c => c.id)).toEqual(['comp-5']);
     });
 
-    describe('State Reset', () => {
-        test('should reset drag state', () => {
-            dragDropManager.draggedComponentType = 'text';
-            dragDropManager.isFromDrawer = true;
-            dragDropManager.draggedComponentId = 'comp-1';
-            dragDropManager.draggedElement = mockDOM.component;
+    test('drops a container into another one, but not into itself', () => {
+        drag(get('comp-4'), get('comp-2').querySelector('[data-slot="2"]'), 0);
+        expect(layout()).toEqual(['comp-1', ['comp-2', ['comp-3', ['comp-4', ['comp-5']]]]]);
 
-            dragDropManager.resetDragState();
-
-            expect(dragDropManager.draggedElement).toBeNull();
-            expect(dragDropManager.draggedComponentId).toBeNull();
-            expect(dragDropManager.draggedComponentType).toBeNull();
-            expect(dragDropManager.isFromDrawer).toBe(false);
-        });
+        drag(get('comp-2'), get('comp-5'), 0);
+        expect(get('comp-2').contains(get('comp-5'))).toBe(true);
+        expect(builder.buildConfiguration().components.length).toBe(2);
     });
 
-    describe('Dropzone Initialization', () => {
-        test('should initialize dropzones for droppable components', () => {
-            const element = document.createElement('div');
-            const dropzone = document.createElement('div');
-            dropzone.className = 'wpcalx-row-dropzone';
-            element.appendChild(dropzone);
+    test('adds a component from the drawer', () => {
+        drag(document.querySelector('#drawer [data-type="number"]'), get('comp-5'), 510);
+        expect(layout()[2]).toEqual(['comp-4', ['comp-6', 'comp-5']]);
+    });
 
-            const component = {
-                id: 'row-1',
-                type: 'row',
-                isDroppable: () => true
-            };
+    test('ignores other things that are dragged, such as files', () => {
+        expect(fire(document.querySelector('#canvas'), 'dragover').defaultPrevented).toBe(false);
+    });
 
-            dragDropManager.initializeDropzone(element, component);
+    test('shows the empty state again without components', () => {
+        const isEmpty = () => !!document.querySelector('.wpcalx-canvas-empty');
+        expect(isEmpty()).toBe(false);
 
-            // Verify event listeners are attached (they should be)
-            expect(dropzone).toBeDefined();
-        });
+        ['comp-1', 'comp-2', 'comp-4'].forEach(id => builder.deleteComponent(id));
+        expect(isEmpty()).toBe(true);
     });
 });

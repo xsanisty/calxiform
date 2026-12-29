@@ -27,6 +27,7 @@ class WPCalx_Admin {
         add_action('wp_ajax_wpcalx_get_calculators', array($this, 'ajax_get_calculators'));
         add_action('wp_ajax_wpcalx_get_calculator', array($this, 'ajax_get_calculator'));
         add_action('wp_ajax_wpcalx_save_calculator', array($this, 'ajax_save_calculator'));
+        add_action('wp_ajax_wpcalx_preview_calculator', array($this, 'ajax_preview_calculator'));
         add_action('wp_ajax_wpcalx_delete_calculator', array($this, 'ajax_delete_calculator'));
     }
 
@@ -95,7 +96,7 @@ class WPCalx_Admin {
             'calx-js',
             WPCALX_PLUGIN_URL . 'assets/js/calx.js',
             array(),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/calx.js'),
             true
         );
 
@@ -104,7 +105,7 @@ class WPCalx_Admin {
             'wpcalx-admin',
             WPCALX_PLUGIN_URL . 'assets/css/admin.css',
             array('datatables'),
-            WPCALX_VERSION
+            wpcalx_asset_version('assets/css/admin.css')
         );
 
         // Enqueue admin JS
@@ -112,7 +113,7 @@ class WPCalx_Admin {
             'wpcalx-admin',
             WPCALX_PLUGIN_URL . 'assets/js/admin.js',
             array('jquery', 'datatables', 'calx-js'),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/admin.js'),
             true
         );
 
@@ -195,7 +196,7 @@ class WPCalx_Admin {
                 'wpcalx-builder',
                 WPCALX_PLUGIN_URL . 'assets/css/builder.css',
                 array('codemirror'),
-                WPCALX_VERSION
+                wpcalx_asset_version('assets/css/builder.css')
             );
 
             // Enqueue Chart.js for chart components
@@ -203,16 +204,7 @@ class WPCalx_Admin {
                 'chartjs',
                 WPCALX_PLUGIN_URL . 'assets/js/chart.js',
                 array(),
-                WPCALX_VERSION,
-                true
-            );
-
-            // Enqueue preview renderer first
-            wp_enqueue_script(
-                'wpcalx-preview-renderer',
-                WPCALX_PLUGIN_URL . 'assets/js/calx-preview-renderer.js',
-                array(),
-                WPCALX_VERSION,
+                wpcalx_asset_version('assets/js/chart.js'),
                 true
             );
 
@@ -220,10 +212,12 @@ class WPCalx_Admin {
             wp_enqueue_script(
                 'wpcalx-builder',
                 WPCALX_PLUGIN_URL . 'assets/js/builder/builder-init.js',
-                array('jquery', 'chartjs', 'wpcalx-preview-renderer'),
-                WPCALX_VERSION,
+                array('jquery', 'chartjs'),
+                wpcalx_asset_version('assets/js/builder/builder-init.js'),
                 true
             );
+
+            add_action('admin_head', array($this, 'print_builder_import_map'), 1);
 
             // Set script as module
             add_filter('script_loader_tag', function($tag, $handle) {
@@ -240,6 +234,23 @@ class WPCalx_Admin {
             'nonce' => wp_create_nonce('wpcalx_ajax_nonce'),
             'buildPageUrl' => admin_url('admin.php?page=wpcalx-build')
         ));
+    }
+
+    /**
+     * Add a version to the modules that builder-init.js imports, browsers would keep old ones otherwise
+     */
+    public function print_builder_import_map() {
+        $imports = array();
+
+        foreach (array('components', 'core', 'editor', 'preview', 'utils') as $folder) {
+            foreach (glob(WPCALX_PLUGIN_DIR . 'assets/js/builder/' . $folder . '/*.js') as $file) {
+                $path = 'assets/js/builder/' . $folder . '/' . basename($file);
+                $url = WPCALX_PLUGIN_URL . $path;
+                $imports[$url] = $url . '?ver=' . wpcalx_asset_version($path);
+            }
+        }
+
+        echo '<script type="importmap">' . wp_json_encode(array('imports' => $imports)) . "</script>\n";
     }
 
     public function render_calculator_list() {
@@ -428,6 +439,31 @@ class WPCalx_Admin {
         }
 
         wp_send_json_success(array('id' => $id, 'message' => $message));
+    }
+
+    /**
+     * Ajax: Page with the calculator as the site shows it, for the preview in the builder
+     */
+    public function ajax_preview_calculator() {
+        check_ajax_referer('wpcalx_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $config = json_decode(wp_unslash($_POST['config']), true);
+        if (!is_array($config)) {
+            wp_send_json_error('Invalid JSON configuration');
+        }
+
+        $renderer = new WPCalx_Form_Renderer($config);
+        $calculator = $renderer->render_calculator();
+
+        WPCalx::get_instance()->enqueue_frontend_assets();
+
+        ob_start();
+        include WPCALX_PLUGIN_DIR . 'admin/views/calculator-preview.php';
+        wp_send_json_success(array('html' => ob_get_clean()));
     }
 
     /**

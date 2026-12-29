@@ -103,12 +103,12 @@ export class EditorModal {
             title.textContent = `Edit ${component.getDisplayName()}`;
         }
 
-        // Generate and render fields
-        this.renderFields();
-
-        // Show modal
+        // Show the modal first, as CodeMirror stays blank when it is created while hidden
         this.modal.style.display = 'block';
         document.body.classList.add('wpcalx-modal-open');
+
+        // Generate and render fields
+        this.renderFields();
     }
 
     /**

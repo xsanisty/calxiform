@@ -102,22 +102,6 @@ export class TextComponent extends BaseComponent {
 
         return true; // Handled update
     }
-
-    getPreviewContent() {
-        const label = this.buildLabel(this.config.label, this.config.required);
-        const placeholder = this.config.placeholder || '';
-        const helpText = this.buildHelpText(this.config.helpText);
-        const name = this.config.name || this.id;
-
-        const input = `<input type="text"
-                              name="${DOMUtils.escapeHtml(name)}"
-                              data-cell="${DOMUtils.escapeHtml(name)}"
-                              placeholder="${DOMUtils.escapeHtml(placeholder)}"
-                              ${this.config.required ? 'required' : ''}
-                              class="wpcalx-input">`;
-
-        return this.buildFieldWrapper(this.config.label, input, this.config.helpText, this.config.required);
-    }
 }
 
 /**
@@ -255,26 +239,6 @@ export class NumberComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const min = this.config.min !== undefined ? `min="${this.config.min}"` : '';
-        const max = this.config.max !== undefined ? `max="${this.config.max}"` : '';
-        const step = this.config.step || '1';
-        const defaultValue = this.config.defaultValue !== undefined ? this.config.defaultValue : '';
-
-        const input = `<input type="number"
-                              name="${DOMUtils.escapeHtml(name)}"
-                              data-cell="${DOMUtils.escapeHtml(name)}"
-                              ${min}
-                              ${max}
-                              step="${step}"
-                              value="${defaultValue}"
-                              ${this.config.required ? 'required' : ''}
-                              class="wpcalx-input">`;
-
-        return this.buildFieldWrapper(this.config.label, input, this.config.helpText, this.config.required);
     }
 }
 
@@ -414,37 +378,6 @@ export class CurrencyComponent extends BaseComponent {
 
         return true; // Handled update
     }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const currency = this.config.currency || '$';
-        const position = this.config.position || 'before';
-        const min = this.config.min !== undefined ? `min="${this.config.min}"` : '';
-        const max = this.config.max !== undefined ? `max="${this.config.max}"` : '';
-        const defaultValue = this.config.defaultValue !== undefined ? this.config.defaultValue : '';
-
-        const input = `<input type="number"
-                              name="${DOMUtils.escapeHtml(name)}"
-                              data-cell="${DOMUtils.escapeHtml(name)}"
-                              ${min}
-                              ${max}
-                              step="0.01"
-                              value="${defaultValue}"
-                              ${this.config.required ? 'required' : ''}
-                              class="wpcalx-input">`;
-
-        const currencyWrapper = position === 'before'
-            ? `<div class="wpcalx-currency-wrapper">
-                   <span class="wpcalx-currency-symbol">${DOMUtils.escapeHtml(currency)}</span>
-                   ${input}
-               </div>`
-            : `<div class="wpcalx-currency-wrapper">
-                   ${input}
-                   <span class="wpcalx-currency-symbol">${DOMUtils.escapeHtml(currency)}</span>
-               </div>`;
-
-        return this.buildFieldWrapper(this.config.label, currencyWrapper, this.config.helpText, this.config.required);
-    }
 }
 
 /**
@@ -556,24 +489,6 @@ export class DateComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const minDate = this.config.minDate ? `min="${this.config.minDate}"` : '';
-        const maxDate = this.config.maxDate ? `max="${this.config.maxDate}"` : '';
-        const defaultValue = this.config.defaultValue || '';
-
-        const input = `<input type="date"
-                              name="${DOMUtils.escapeHtml(name)}"
-                              data-cell="${DOMUtils.escapeHtml(name)}"
-                              ${minDate}
-                              ${maxDate}
-                              value="${defaultValue}"
-                              ${this.config.required ? 'required' : ''}
-                              class="wpcalx-input">`;
-
-        return this.buildFieldWrapper(this.config.label, input, this.config.helpText, this.config.required);
     }
 }
 
@@ -727,31 +642,5 @@ export class SliderComponent extends BaseComponent {
         }
 
         return true; // Handled update
-    }
-
-    getPreviewContent() {
-        const name = this.config.name || this.id;
-        const min = this.config.min !== undefined ? this.config.min : 0;
-        const max = this.config.max !== undefined ? this.config.max : 100;
-        const step = this.config.step || 1;
-        const defaultValue = this.config.defaultValue !== undefined ? this.config.defaultValue : min;
-        const showValue = this.config.showValue !== false;
-
-        const slider = `
-            <div class="wpcalx-slider-wrapper">
-                <input type="range"
-                       name="${DOMUtils.escapeHtml(name)}"
-                       data-cell="${DOMUtils.escapeHtml(name)}"
-                       min="${min}"
-                       max="${max}"
-                       step="${step}"
-                       value="${defaultValue}"
-                       ${this.config.required ? 'required' : ''}
-                       class="wpcalx-slider">
-                ${showValue ? `<span class="wpcalx-slider-value">${defaultValue}</span>` : ''}
-            </div>
-        `;
-
-        return this.buildFieldWrapper(this.config.label, slider, this.config.helpText, this.config.required);
     }
 }

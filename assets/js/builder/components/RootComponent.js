@@ -39,30 +39,6 @@ export class RootComponent extends BaseComponent {
     }
 
     /**
-     * Render root component's entire tree in preview
-     * @param {Object} context - Rendering context with renderComponent function
-     * @returns {string} HTML for all children
-     */
-    getPreviewContent(context = {}) {
-        const renderComponent = context.renderComponent || ((comp) => comp.getPreviewContent ? comp.getPreviewContent(context) : '');
-
-        // Get only direct children (not nested slotted children)
-        // Each component will render its own slotted children
-        const children = this.children;
-
-        if (children.length === 0) {
-            return `
-                <div class="wpcalx-preview-empty" style="padding: 40px; text-align: center; color: #999; font-style: italic;">
-                    No components to preview
-                </div>
-            `;
-        }
-
-        // Render all children
-        return children.map(child => renderComponent(child)).join('');
-    }
-
-    /**
      * Root is always droppable
      */
     isDroppable() {

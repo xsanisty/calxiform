@@ -201,29 +201,44 @@ export class CalxBuilder {
             component.onMount(element);
         }
 
-        // Initialize dropzones if droppable
-        if (component.isDroppable() && this.dragDropManager) {
-            this.dragDropManager.initializeDropzone(element, component);
-        }
-
         // Hide empty state after component is added
         this.updateEmptyState();
     }
 
     /**
-     * Update empty state visibility
+     * Show the empty state while the canvas has no components
      */
     updateEmptyState() {
         const canvas = document.querySelector(this.canvasSelector);
         if (!canvas) return;
 
-        const emptyState = canvas.querySelector('.wpcalx-canvas-empty');
-        if (!emptyState) return;
+        this.emptyState = this.emptyState || canvas.querySelector('.wpcalx-canvas-empty');
+        if (!this.emptyState) return;
 
-        // Remove empty state when first component is added
-        const hasComponents = canvas.querySelectorAll('.wpcalx-component').length > 0;
-        if (hasComponents) {
-            emptyState.remove();
+        if (canvas.querySelector('.wpcalx-component')) {
+            this.emptyState.remove();
+        } else {
+            canvas.appendChild(this.emptyState);
+        }
+    }
+
+    /**
+     * Show the placeholder of a dropzone while it has no components
+     * @param {HTMLElement} container - A dropzone or the canvas
+     */
+    updatePlaceholder(container) {
+        if (container.matches(this.canvasSelector)) {
+            this.updateEmptyState();
+            return;
+        }
+
+        const placeholder = container.querySelector(':scope > .wpcalx-dropzone-placeholder');
+        const isEmpty = !container.querySelector(':scope > .wpcalx-component');
+
+        if (!isEmpty) {
+            placeholder?.remove();
+        } else if (!placeholder) {
+            container.innerHTML = '<div class="wpcalx-dropzone-placeholder">Drop components here</div>';
         }
     }
 
@@ -303,11 +318,6 @@ export class CalxBuilder {
                 if (component.onMount) {
                     component.onMount(newElement);
                 }
-
-                // Re-initialize dropzones if droppable
-                if (component.isDroppable() && this.dragDropManager) {
-                    this.dragDropManager.initializeDropzone(newElement, component);
-                }
             }
         }
 
@@ -346,7 +356,7 @@ export class CalxBuilder {
                 this.rootComponent.removeChild(componentId);
             } else {
                 // Nested component - find parent and remove
-                const parentElement = element.closest('.wpcalx-component');
+                const parentElement = element.parentElement.closest('.wpcalx-component');
                 if (parentElement) {
                     const parentId = parentElement.dataset.componentId;
                     const parentComponent = this.components.get(parentId);
@@ -361,7 +371,9 @@ export class CalxBuilder {
                 component.onUnmount(element);
             }
 
+            const container = element.parentElement;
             element.remove();
+            this.updatePlaceholder(container);
         }
 
         // Clear element reference
@@ -369,9 +381,6 @@ export class CalxBuilder {
 
         // Remove from components map
         this.components.delete(componentId);
-
-        // Update empty state (show if no components left)
-        this.updateEmptyState();
 
         DOMUtils.showNotification('Component deleted', 'success');
     }
@@ -540,7 +549,10 @@ export class CalxBuilder {
                 component.element = null;
             });
 
+            // Find the empty state before it is removed
+            this.updateEmptyState();
             canvas.innerHTML = '';
+            this.updateEmptyState();
         }
 
         this.components.clear();

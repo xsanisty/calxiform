@@ -77,7 +77,7 @@ export class ChartEditorModal {
                         </form>
                     </div>
                     <div class="wpcalx-chart-editor-footer">
-                        <button type="button" class="button button-secondary wpcalx-chart-editor-close">Cancel</button>
+                        <button type="button" class="button button-secondary wpcalx-chart-editor-cancel">Cancel</button>
                         <button type="button" class="button button-primary wpcalx-chart-editor-save">Save Series</button>
                     </div>
                 </div>
@@ -94,7 +94,7 @@ export class ChartEditorModal {
      */
     attachEventListeners() {
         // Close buttons
-        this.modal.querySelectorAll('.wpcalx-chart-editor-close').forEach(btn => {
+        this.modal.querySelectorAll('.wpcalx-chart-editor-close, .wpcalx-chart-editor-cancel').forEach(btn => {
             btn.addEventListener('click', () => this.close());
         });
 
