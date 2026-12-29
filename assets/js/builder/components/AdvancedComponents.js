@@ -7,6 +7,9 @@ import { DOMUtils } from '../utils/DOMUtils.js';
 import { CellUtils } from '../utils/CellUtils.js';
 import { TableEditorModal } from '../editor/TableEditorModal.js';
 
+// Rows of a table that are shown on the canvas
+const CANVAS_TABLE_ROWS = 5;
+
 /**
  * Table Component
  */
@@ -55,22 +58,50 @@ export class TableComponent extends BaseComponent {
                     </div>
                 </div>
                 <div class="wpcalx-component-preview">
-                    <div class="wpcalx-table-preview">
-                        <table>
-                            <thead>
-                                <tr>
-                                    ${Array(cols).fill('<th>Header</th>').join('')}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${Array(rows).fill(`<tr>${Array(cols).fill('<td>Cell</td>').join('')}</tr>`).join('')}
-                            </tbody>
-                        </table>
-                    </div>
+                    ${this.renderCanvasTable(rows, cols)}
                     <div class="wpcalx-field-info">${rows} rows × ${cols} columns</div>
                 </div>
             </div>
         `;
+    }
+
+    /**
+     * Table on the canvas, with the first rows and the style of the cells
+     */
+    renderCanvasTable(rows, cols) {
+        const tableId = this.config.tableId || 'T1';
+        const startAddress = (this.config.startAddress || 'A1').toUpperCase();
+        const headers = this.config.headers || [];
+        const cells = this.config.cells || {};
+        const shownRows = Math.min(rows, CANVAS_TABLE_ROWS);
+
+        // Long texts are cut off by the CSS, the tooltip has all of it
+        const renderCell = (tag, data, text, emptyText) => {
+            const content = DOMUtils.escapeHtml(text || emptyText);
+            const className = text ? '' : 'wpcalx-table-preview-empty';
+            return `<${tag} class="${className}" style="${DOMUtils.buildStyle(data.style)}" title="${content.replace(/"/g, '&quot;')}">${content}</${tag}>`;
+        };
+
+        const columns = Array.from({ length: cols }, (_, col) => col);
+
+        const head = columns.map(col => {
+            const header = headers[col] || {};
+            const letter = CellUtils.getCellRef(startAddress, col, 0).replace(/\d/g, '');
+            return renderCell('th', header, header.text, letter);
+        }).join('');
+
+        const body = Array.from({ length: shownRows }, (_, row) => '<tr>' + columns.map(col => {
+            const address = CellUtils.getCellRef(startAddress, col, row);
+            const cell = cells[`${tableId}_${address}`] || {};
+            return renderCell('td', cell, cell.formula ? `=${cell.formula.trim().replace(/^=/, '')}` : cell.text, address);
+        }).join('') + '</tr>').join('');
+
+        const hidden = rows - shownRows;
+        const more = hidden > 0
+            ? `<tr><td class="wpcalx-table-preview-more" colspan="${cols}">${hidden} more ${hidden === 1 ? 'row' : 'rows'}</td></tr>`
+            : '';
+
+        return `<table class="wpcalx-table-preview wpcalx-align-${this.config.align || 'full'}"><thead><tr>${head}</tr></thead><tbody>${body}${more}</tbody></table>`;
     }
 
     getEditorFields() {
@@ -121,6 +152,19 @@ export class TableComponent extends BaseComponent {
                         label: 'Start Address',
                         value: this.config.startAddress || 'A1',
                         helpText: 'Starting cell address (e.g., A1, B2). Addresses increment automatically.'
+                    },
+                    {
+                        type: 'select',
+                        name: 'align',
+                        label: 'Alignment',
+                        value: this.config.align || 'full',
+                        options: [
+                            { value: 'full', label: 'Full width' },
+                            { value: 'left', label: 'Left' },
+                            { value: 'center', label: 'Center' },
+                            { value: 'right', label: 'Right' }
+                        ],
+                        helpText: 'A table that is not full width is as wide as its content'
                     }
                 ]
             },
@@ -322,33 +366,8 @@ export class TableComponent extends BaseComponent {
         }, 100);
     }
 
-    onUpdate(element, oldConfig, newConfig) {
-        // Update title
-        const title = element.querySelector('.wpcalx-component-title');
-        if (title) {
-            title.textContent = newConfig.label || 'Table';
-        }
-
-        const preview = element.querySelector('.wpcalx-component-preview');
-        if (preview) {
-            const oldRows = oldConfig.rows || 3;
-            const oldCols = oldConfig.cols || 3;
-            const newRows = newConfig.rows || 3;
-            const newCols = newConfig.cols || 3;
-
-            // If structure changed, return false to force rebuild
-            if (oldRows !== newRows || oldCols !== newCols) {
-                return false;
-            }
-
-            // Update info
-            const infoDiv = preview.querySelector('.wpcalx-field-info');
-            if (infoDiv) {
-                infoDiv.textContent = `${newRows} rows × ${newCols} columns`;
-            }
-        }
-
-        return true; // Handled update
+    onUpdate() {
+        return false; // Draw it again, any cell can be different
     }
 }
 
@@ -383,7 +402,6 @@ export class ChartComponent extends BaseComponent {
     getCanvasComponent() {
         const label = this.config.label || 'Chart';
         const chartType = this.config.chartType || 'bar';
-        const dataSources = this.config.dataSource || [];
 
         return `
             <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
@@ -404,10 +422,16 @@ export class ChartComponent extends BaseComponent {
                         <span class="dashicons ${this.getChartIcon(chartType)}"></span>
                         <div>${chartType.toUpperCase()} Chart</div>
                     </div>
-                    <div class="wpcalx-field-info">${dataSources.length} data series</div>
+                    <div class="wpcalx-field-info">${this.getInfo()}</div>
                 </div>
             </div>
         `;
+    }
+
+    getInfo() {
+        const { align = 'left', ratio: shape, dataSource = [] } = this.config;
+        const ratio = shape ? `, ratio ${shape}` : '';
+        return `${dataSource.length} data series, ${align === 'full' ? 'full width' : 'aligned ' + align}${ratio}`;
     }
 
     getChartIcon(chartType) {
@@ -457,16 +481,45 @@ export class ChartComponent extends BaseComponent {
                         ]
                     },
                     {
+                        type: 'select',
+                        name: 'align',
+                        label: 'Alignment',
+                        value: this.config.align || 'left',
+                        options: [
+                            { value: 'full', label: 'Full width' },
+                            { value: 'left', label: 'Left' },
+                            { value: 'center', label: 'Center' },
+                            { value: 'right', label: 'Right' }
+                        ]
+                    },
+                    {
+                        type: 'select',
+                        name: 'ratio',
+                        label: 'Width to Height Ratio',
+                        value: this.config.ratio || '',
+                        options: [
+                            { value: '', label: 'None, set the height' },
+                            { value: '2:1', label: '2:1' },
+                            { value: '16:9', label: '16:9' },
+                            { value: '3:2', label: '3:2' },
+                            { value: '4:3', label: '4:3' },
+                            { value: '1:1', label: '1:1' }
+                        ],
+                        helpText: 'The height follows the width, also on small screens'
+                    },
+                    {
                         type: 'number',
                         name: 'width',
                         label: 'Width (px)',
-                        value: this.config.width || 400
+                        value: this.config.width || 400,
+                        conditional: { field: 'align', value: 'left|center|right' }
                     },
                     {
                         type: 'number',
                         name: 'height',
                         label: 'Height (px)',
-                        value: this.config.height || 300
+                        value: this.config.height || 300,
+                        conditional: { field: 'ratio', value: '' }
                     }
                 ]
             },
@@ -477,7 +530,8 @@ export class ChartComponent extends BaseComponent {
                         type: 'chart-preview',
                         name: 'chartPreview',
                         label: 'Preview',
-                        helpText: 'Live preview of your chart. Click on series items to edit them.'
+                        helpText: 'Live preview of your chart. Click on series items to edit them.',
+                        width: 'full'
                     }
                 ]
             }
@@ -515,8 +569,10 @@ export class ChartComponent extends BaseComponent {
         const chartTypeInput = modalBody.querySelector('[name="chartType"]');
         const widthInput = modalBody.querySelector('[name="width"]');
         const heightInput = modalBody.querySelector('[name="height"]');
+        const alignInput = modalBody.querySelector('[name="align"]');
+        const ratioInput = modalBody.querySelector('[name="ratio"]');
 
-        [chartTypeInput, widthInput, heightInput].forEach(input => {
+        [chartTypeInput, widthInput, heightInput, alignInput, ratioInput].forEach(input => {
             if (input) {
                 input.addEventListener('change', () => {
                     this.renderInteractiveChartPreview(modalBody, previewContainer);
@@ -532,11 +588,17 @@ export class ChartComponent extends BaseComponent {
         const chartType = modalBody.querySelector('[name="chartType"]')?.value || 'bar';
         const width = parseInt(modalBody.querySelector('[name="width"]')?.value) || 400;
         const height = parseInt(modalBody.querySelector('[name="height"]')?.value) || 300;
+        const align = modalBody.querySelector('[name="align"]')?.value || 'left';
+        const ratio = modalBody.querySelector('[name="ratio"]')?.value || '';
         const dataSource = this.config.dataSource || [];
+
+        // The same size as on the site, see render_chart() in class-wpcalx-form-renderer.php
+        const size = (align === 'full' ? 'width: 100%' : `width: ${width}px`)
+            + (ratio ? `; aspect-ratio: ${ratio.replace(':', ' / ')}` : `; height: ${height}px`);
 
         let html = `
             <div class="wpcalx-editor-chart-preview">
-                <div class="wpcalx-chart-canvas-wrapper" style="max-width: ${width}px; height: ${height}px;">
+                <div class="wpcalx-chart-canvas-wrapper wpcalx-align-${align}" style="${size}">
                     <canvas id="wpcalx-preview-canvas-${this.id}"></canvas>
                 </div>
                 <div class="wpcalx-chart-series-manager">
@@ -702,37 +764,7 @@ export class ChartComponent extends BaseComponent {
         });
     }
 
-    onUpdate(element, oldConfig, newConfig) {
-        // Update title
-        const title = element.querySelector('.wpcalx-component-title');
-        if (title) {
-            title.textContent = newConfig.label || 'Chart';
-        }
-
-        const preview = element.querySelector('.wpcalx-component-preview');
-        if (preview) {
-            // Update chart type icon
-            const chartPreview = preview.querySelector('.wpcalx-chart-preview');
-            if (chartPreview) {
-                const chartType = newConfig.chartType || 'bar';
-                const icon = chartPreview.querySelector('.dashicons');
-                if (icon) {
-                    icon.className = 'dashicons ' + this.getChartIcon(chartType);
-                }
-                const typeDiv = chartPreview.querySelector('div');
-                if (typeDiv) {
-                    typeDiv.textContent = `${chartType.toUpperCase()} Chart`;
-                }
-            }
-
-            // Update data series count
-            const infoDiv = preview.querySelector('.wpcalx-field-info');
-            if (infoDiv) {
-                const dataSources = newConfig.dataSource || [];
-                infoDiv.textContent = `${dataSources.length} data series`;
-            }
-        }
-
-        return true; // Handled update
+    onUpdate() {
+        return false; // Draw it again with all settings
     }
 }

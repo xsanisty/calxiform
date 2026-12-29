@@ -188,14 +188,14 @@ export class EditorModal {
         // Handle conditional field visibility
         body.querySelectorAll('[data-conditional-field]').forEach(field => {
             const targetFieldName = field.dataset.conditionalField;
-            const targetValue = field.dataset.conditionalValue;
+            // Can be more than one value, as "left|center"
+            const targetValues = field.dataset.conditionalValue.split('|');
             const targetInput = body.querySelector(`[name="${targetFieldName}"]`);
 
             if (targetInput) {
                 // Check initial state
                 const checkVisibility = () => {
-                    const currentValue = targetInput.value;
-                    if (currentValue == targetValue) {
+                    if (targetValues.includes(targetInput.value)) {
                         field.style.display = '';
                     } else {
                         field.style.display = 'none';
@@ -618,6 +618,8 @@ export class EditorModal {
         const componentData = {
             type: this.currentComponent.type,
             id: this.currentComponent.id,
+            // Settings outside the form, such as the series of a chart
+            ...this.currentComponent.config,
             ...formData
         };
         const validation = ValidationUtils.validateComponent(componentData);

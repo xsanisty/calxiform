@@ -3,10 +3,13 @@
  * Test specific component implementations
  */
 
+import { jest } from '@jest/globals';
 import { TextComponent, NumberComponent, CurrencyComponent, DateComponent, SliderComponent } from '../components/InputComponents.js';
 import { SelectComponent, RadioComponent, CheckboxComponent } from '../components/SelectionComponents.js';
 import { ResultComponent, DisplayComponent } from '../components/DisplayComponents.js';
 import { HeadingComponent, ParagraphComponent, DividerComponent, RowComponent, SectionComponent, FieldsetComponent } from '../components/LayoutComponents.js';
+import { EditorModal } from '../editor/EditorModal.js';
+import { DOMUtils } from '../utils/DOMUtils.js';
 import { TableComponent, ChartComponent } from '../components/AdvancedComponents.js';
 
 describe('Input Components', () => {
@@ -235,6 +238,25 @@ describe('Layout Components', () => {
 
 describe('Display Components - Advanced', () => {
     describe('TableComponent', () => {
+        test('should show the content of the first rows on the canvas', () => {
+            const canvas = document.createElement('div');
+            canvas.innerHTML = new TableComponent({
+                rows: 7,
+                cols: 2,
+                startAddress: 'B2',
+                headers: [{ text: 'Item', style: { align: 'right' } }],
+                cells: { T1_B2: { text: 'a "b" <i>' }, T1_C2: { formula: 'B2*2' } }
+            }).getCanvasComponent();
+
+            const texts = selector => Array.from(canvas.querySelectorAll(selector), cell => cell.textContent);
+            expect(texts('th')).toEqual(['Item', 'C']);
+            expect(texts('tbody tr:first-child td')).toEqual(['a "b" <i>', '=B2*2']);
+            expect(texts('tbody tr:nth-child(2) td')).toEqual(['B3', 'C3']);
+            expect(canvas.querySelector('td').title).toBe('a "b" <i>');
+            expect(canvas.querySelector('th').style.textAlign).toBe('right');
+            expect(texts('tbody tr:last-child td')).toEqual(['2 more rows']);
+        });
+
         test('should have correct type', () => {
             const component = new TableComponent({});
             expect(component.getType()).toBe('table');
@@ -252,6 +274,25 @@ describe('Display Components - Advanced', () => {
     });
 
     describe('ChartComponent', () => {
+        test('should show the alignment and ratio on the canvas', () => {
+            const info = config => new ChartComponent(config).getInfo();
+            expect(info({})).toBe('0 data series, aligned left');
+            expect(info({ align: 'full', ratio: '16:9' })).toBe('0 data series, full width, ratio 16:9');
+        });
+
+        test('should be saved by the edit dialog, with its series', () => {
+            const saved = [];
+            const chart = new ChartComponent({ id: 'comp-1', dataSource: [{ label: 'A', formula: '1' }] });
+            const modal = new EditorModal();
+            modal.open(chart, data => saved.push(data));
+            modal.modal.querySelector('[name="align"]').value = 'center';
+            jest.spyOn(DOMUtils, 'showNotification').mockImplementation(() => {});
+            modal.save();
+            expect(saved).toHaveLength(1);
+            expect(saved[0].align).toBe('center');
+            expect(modal.isOpen()).toBe(false);
+        });
+
         test('should have correct type', () => {
             const component = new ChartComponent({});
             expect(component.getType()).toBe('chart');

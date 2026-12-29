@@ -205,7 +205,14 @@ class WPCalx_Form_Renderer {
             );
         }
 
-        return $this->tag('div', array('class' => 'wpcalx-field wpcalx-field-' . $c['type']), $html . $input . $this->help($c));
+        $class = 'wpcalx-field wpcalx-field-' . $c['type'];
+
+        // Tables and charts can be aligned, 'full' needs no class
+        if (in_array($this->get($c, 'align'), array('left', 'center', 'right'), true)) {
+            $class .= ' wpcalx-align-' . $c['align'];
+        }
+
+        return $this->tag('div', array('class' => $class), $html . $input . $this->help($c));
     }
 
     private function help($c) {
@@ -465,7 +472,16 @@ class WPCalx_Form_Renderer {
             ), '');
         }
 
-        $size = 'width: ' . (int) $this->get($c, 'width', 400) . 'px; height: ' . (int) $this->get($c, 'height', 300) . 'px';
+        $full = $this->get($c, 'align') === 'full';
+        $size = 'width: ' . ($full ? '100%' : (int) $this->get($c, 'width', 400) . 'px');
+
+        // With a ratio the height follows the width
+        if (preg_match('/^(\d+):(\d+)$/', $this->get($c, 'ratio'), $ratio)) {
+            $size .= '; aspect-ratio: ' . $ratio[1] . ' / ' . $ratio[2];
+        } else {
+            $size .= '; height: ' . (int) $this->get($c, 'height', 300) . 'px';
+        }
+
         $html = $this->tag('div', array('class' => 'wpcalx-chart', 'style' => $size, 'data-chart' => wp_json_encode($chart)),
             '<canvas></canvas><div hidden>' . $values . '</div>');
 

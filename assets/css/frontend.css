@@ -275,7 +275,40 @@ details.wpcalx-section:not([open]) > summary {
 
 /* Chart */
 .wpcalx-chart {
+    position: relative;
     max-width: 100%;
+    min-height: 0; /* Lets a chart with a ratio get smaller */
+}
+
+/* Alignment of tables and charts, with their label and help text */
+.wpcalx-align-left,
+.wpcalx-align-center,
+.wpcalx-align-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.wpcalx-align-center {
+    align-items: center;
+    text-align: center;
+}
+
+.wpcalx-align-right {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.wpcalx-align-left .wpcalx-table-wrapper,
+.wpcalx-align-center .wpcalx-table-wrapper,
+.wpcalx-align-right .wpcalx-table-wrapper {
+    max-width: 100%;
+}
+
+.wpcalx-align-left .wpcalx-table,
+.wpcalx-align-center .wpcalx-table,
+.wpcalx-align-right .wpcalx-table {
+    width: auto;
 }
 
 /* Error Messages */

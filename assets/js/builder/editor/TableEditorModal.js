@@ -80,6 +80,9 @@ export class TableEditorModal {
      * Render the interactive table
      */
     renderTable() {
+        // A cell can be edited without this modal
+        if (!this.modal) return;
+
         const preview = this.modal.querySelector('#wpcalx-table-editor-preview');
         if (!preview) return;
 

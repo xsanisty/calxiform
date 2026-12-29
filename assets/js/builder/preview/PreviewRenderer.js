@@ -14,6 +14,7 @@ export class PreviewRenderer {
     constructor(configManager) {
         this.configManager = configManager;
         this.modal = null;
+        this.opened = 0; // Tells an old answer from the one we wait for
 
         this.createModal();
         this.attachEventListeners();
@@ -33,6 +34,10 @@ export class PreviewRenderer {
                         <button class="wpcalx-preview-modal-close" aria-label="Close">×</button>
                     </div>
                     <div class="wpcalx-preview-modal-body">
+                        <div class="wpcalx-preview-loading" role="status">
+                            <span class="wpcalx-preview-spinner"></span>
+                            Loading preview
+                        </div>
                         <iframe class="wpcalx-preview-frame" title="Preview"></iframe>
                     </div>
                     <div class="wpcalx-preview-modal-footer">
@@ -64,8 +69,13 @@ export class PreviewRenderer {
 
         document.addEventListener('keydown', closeOnEscape);
 
-        // Keys pressed inside the frame don't reach this page
         this.frame.addEventListener('load', () => {
+            // Emptying the frame is a load too
+            if (this.frame.srcdoc) {
+                this.modal.classList.remove('is-loading');
+            }
+
+            // Keys pressed inside the frame don't reach this page
             this.frame.contentDocument?.addEventListener('keydown', closeOnEscape);
         });
     }
@@ -75,15 +85,25 @@ export class PreviewRenderer {
      * @param {Array<Object>} components - Components as they are saved
      */
     async open(components) {
+        const opened = ++this.opened;
+
+        this.modal.classList.add('is-loading');
+        this.modal.style.display = 'block';
+        document.body.classList.add('wpcalx-modal-open');
+
         try {
             const { html } = await this.configManager.request('wpcalx_preview_calculator', {
                 config: JSON.stringify({ components })
             });
 
-            this.frame.srcdoc = html;
-            this.modal.style.display = 'block';
-            document.body.classList.add('wpcalx-modal-open');
+            // It can be closed while it loads
+            if (opened === this.opened) {
+                this.frame.srcdoc = html;
+            }
         } catch (error) {
+            if (opened !== this.opened) return;
+
+            this.close();
             console.error('Preview error:', error);
             DOMUtils.showNotification('Error showing the preview: ' + error.message, 'error');
         }
@@ -93,6 +113,7 @@ export class PreviewRenderer {
      * Close the preview
      */
     close() {
+        this.opened++;
         this.modal.style.display = 'none';
         document.body.classList.remove('wpcalx-modal-open');
         this.frame.srcdoc = '';

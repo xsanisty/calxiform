@@ -57,6 +57,25 @@ describe('PreviewRenderer', () => {
         expect(preview.frame.srcdoc).toBe('');
     });
 
+    test('shows a spinner until the calculator is loaded', async () => {
+        const opening = preview.open(components);
+        expect(preview.isOpen()).toBe(true);
+        expect(preview.modal.classList.contains('is-loading')).toBe(true);
+
+        await opening;
+        preview.frame.dispatchEvent(new Event('load'));
+        expect(preview.modal.classList.contains('is-loading')).toBe(false);
+    });
+
+    test('stays closed when it is closed while loading', async () => {
+        const opening = preview.open(components);
+        preview.close();
+        await opening;
+
+        expect(preview.isOpen()).toBe(false);
+        expect(preview.frame.srcdoc).toBe('');
+    });
+
     test('stays open after a click inside', async () => {
         await preview.open(components);
         preview.modal.querySelector('h3').click();
