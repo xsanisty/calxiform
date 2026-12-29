@@ -21,9 +21,9 @@ describe('Input Components', () => {
             expect(component.getCategory()).toBe('input');
         });
 
-        test('should be in Text & Number group', () => {
+        test('should be in Text & Number section', () => {
             const component = new TextComponent({});
-            expect(component.getGroup()).toBe('Text & Number');
+            expect(component.getSection()).toBe('Text & Number');
         });
 
         test('should generate canvas component with placeholder', () => {
@@ -52,9 +52,9 @@ describe('Input Components', () => {
             expect(component.getType()).toBe('slider');
         });
 
-        test('should be in Text & Number group', () => {
+        test('should be in Text & Number section', () => {
             const component = new SliderComponent({});
-            expect(component.getGroup()).toBe('Text & Number');
+            expect(component.getSection()).toBe('Text & Number');
         });
     });
 });
@@ -66,9 +66,9 @@ describe('Selection Components', () => {
             expect(component.getType()).toBe('select');
         });
 
-        test('should be in Selection group', () => {
+        test('should be in Selection section', () => {
             const component = new SelectComponent({});
-            expect(component.getGroup()).toBe('Selection');
+            expect(component.getSection()).toBe('Selection');
         });
 
         test('should show options count', () => {
@@ -88,9 +88,9 @@ describe('Selection Components', () => {
             expect(component.getType()).toBe('radio');
         });
 
-        test('should be in Selection group', () => {
+        test('should be in Selection section', () => {
             const component = new RadioComponent({});
-            expect(component.getGroup()).toBe('Selection');
+            expect(component.getSection()).toBe('Selection');
         });
     });
 
@@ -100,9 +100,9 @@ describe('Selection Components', () => {
             expect(component.getType()).toBe('checkbox');
         });
 
-        test('should be in Selection group', () => {
+        test('should be in Selection section', () => {
             const component = new CheckboxComponent({});
-            expect(component.getGroup()).toBe('Selection');
+            expect(component.getSection()).toBe('Selection');
         });
     });
 });
@@ -119,9 +119,9 @@ describe('Display Components', () => {
             expect(component.getCategory()).toBe('display');
         });
 
-        test('should be in Results group', () => {
+        test('should be in Results section', () => {
             const component = new ResultComponent({});
-            expect(component.getGroup()).toBe('Results');
+            expect(component.getSection()).toBe('Results');
         });
     });
 
@@ -131,9 +131,9 @@ describe('Display Components', () => {
             expect(component.getType()).toBe('display');
         });
 
-        test('should be in Results group', () => {
+        test('should be in Results section', () => {
             const component = new DisplayComponent({});
-            expect(component.getGroup()).toBe('Results');
+            expect(component.getSection()).toBe('Results');
         });
     });
 });
@@ -150,9 +150,9 @@ describe('Layout Components', () => {
             expect(component.isDroppable()).toBe(true);
         });
 
-        test('should be in Structure group', () => {
+        test('should be in Structure section', () => {
             const component = new RowComponent({});
-            expect(component.getGroup()).toBe('Structure');
+            expect(component.getSection()).toBe('Structure');
         });
     });
 
@@ -167,9 +167,9 @@ describe('Layout Components', () => {
             expect(component.isDroppable()).toBe(true);
         });
 
-        test('should be in Structure group', () => {
+        test('should be in Structure section', () => {
             const component = new SectionComponent({});
-            expect(component.getGroup()).toBe('Structure');
+            expect(component.getSection()).toBe('Structure');
         });
     });
 
@@ -184,9 +184,9 @@ describe('Layout Components', () => {
             expect(component.isDroppable()).toBe(true);
         });
 
-        test('should be in Structure group', () => {
+        test('should be in Structure section', () => {
             const component = new FieldsetComponent({});
-            expect(component.getGroup()).toBe('Structure');
+            expect(component.getSection()).toBe('Structure');
         });
 
         test('should include legend in canvas', () => {
@@ -202,9 +202,9 @@ describe('Layout Components', () => {
             expect(component.getType()).toBe('heading');
         });
 
-        test('should be in Content group', () => {
+        test('should be in Content section', () => {
             const component = new HeadingComponent({});
-            expect(component.getGroup()).toBe('Content');
+            expect(component.getSection()).toBe('Content');
         });
     });
 
@@ -214,9 +214,9 @@ describe('Layout Components', () => {
             expect(component.getType()).toBe('paragraph');
         });
 
-        test('should be in Content group', () => {
+        test('should be in Content section', () => {
             const component = new ParagraphComponent({});
-            expect(component.getGroup()).toBe('Content');
+            expect(component.getSection()).toBe('Content');
         });
     });
 
@@ -226,28 +226,28 @@ describe('Layout Components', () => {
             expect(component.getType()).toBe('divider');
         });
 
-        test('should be in Content group', () => {
+        test('should be in Content section', () => {
             const component = new DividerComponent({});
-            expect(component.getGroup()).toBe('Content');
+            expect(component.getSection()).toBe('Content');
         });
     });
 });
 
-describe('Advanced Components', () => {
+describe('Display Components - Advanced', () => {
     describe('TableComponent', () => {
         test('should have correct type', () => {
             const component = new TableComponent({});
             expect(component.getType()).toBe('table');
         });
 
-        test('should be in advanced category', () => {
+        test('should be in display category', () => {
             const component = new TableComponent({});
-            expect(component.getCategory()).toBe('advanced');
+            expect(component.getCategory()).toBe('display');
         });
 
-        test('should be in Data Display group', () => {
+        test('should be in Advanced section', () => {
             const component = new TableComponent({});
-            expect(component.getGroup()).toBe('Data Display');
+            expect(component.getSection()).toBe('Advanced');
         });
     });
 
@@ -257,9 +257,14 @@ describe('Advanced Components', () => {
             expect(component.getType()).toBe('chart');
         });
 
-        test('should be in Data Display group', () => {
+        test('should be in display category', () => {
             const component = new ChartComponent({});
-            expect(component.getGroup()).toBe('Data Display');
+            expect(component.getCategory()).toBe('display');
+        });
+
+        test('should be in Advanced section', () => {
+            const component = new ChartComponent({});
+            expect(component.getSection()).toBe('Advanced');
         });
     });
 });

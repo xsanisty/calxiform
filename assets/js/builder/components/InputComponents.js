@@ -17,6 +17,10 @@ export class TextComponent extends BaseComponent {
         return 'input';
     }
 
+    getSection() {
+        return 'Text & Number';
+    }
+
     getDisplayName() {
         return 'Text Input';
     }
@@ -65,6 +69,40 @@ export class TextComponent extends BaseComponent {
         ];
     }
 
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Text Input';
+        }
+
+        // Update placeholder
+        const input = element.querySelector('.wpcalx-preview-input');
+        if (input) {
+            input.placeholder = newConfig.placeholder || '';
+        }
+
+        // Update name display
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+        }
+
+        return true; // Handled update
+    }
+
     getPreviewContent() {
         const label = this.buildLabel(this.config.label, this.config.required);
         const placeholder = this.config.placeholder || '';
@@ -94,7 +132,7 @@ export class NumberComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Text & Number';
     }
 
@@ -174,6 +212,51 @@ export class NumberComponent extends BaseComponent {
         ];
     }
 
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Number Input';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+
+            // Update range display
+            const min = newConfig.min !== undefined ? newConfig.min : '';
+            const max = newConfig.max !== undefined ? newConfig.max : '';
+            let rangeDiv = preview.querySelector('.wpcalx-field-range');
+            if (min !== '' || max !== '') {
+                if (rangeDiv) {
+                    rangeDiv.textContent = `Range: ${min} to ${max}`;
+                } else {
+                    rangeDiv = document.createElement('div');
+                    rangeDiv.className = 'wpcalx-field-range';
+                    rangeDiv.textContent = `Range: ${min} to ${max}`;
+                    preview.appendChild(rangeDiv);
+                }
+            } else if (rangeDiv) {
+                rangeDiv.remove();
+            }
+        }
+
+        return true; // Handled update
+    }
+
     getPreviewContent() {
         const name = this.config.name || this.id;
         const min = this.config.min !== undefined ? `min="${this.config.min}"` : '';
@@ -207,7 +290,7 @@ export class CurrencyComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Text & Number';
     }
 
@@ -229,7 +312,7 @@ export class CurrencyComponent extends BaseComponent {
         const currency = this.config.currency || '$';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
+            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
                 <div class="wpcalx-component-header">
                     <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
                     <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
@@ -298,6 +381,40 @@ export class CurrencyComponent extends BaseComponent {
         ];
     }
 
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Currency Input';
+        }
+
+        // Update currency symbol
+        const currencySymbol = element.querySelector('.wpcalx-currency-symbol');
+        if (currencySymbol) {
+            currencySymbol.textContent = newConfig.currency || '$';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+        }
+
+        return true; // Handled update
+    }
+
     getPreviewContent() {
         const name = this.config.name || this.id;
         const currency = this.config.currency || '$';
@@ -342,7 +459,7 @@ export class DateComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Text & Number';
     }
 
@@ -413,6 +530,34 @@ export class DateComponent extends BaseComponent {
         ];
     }
 
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Date Input';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+        }
+
+        return true; // Handled update
+    }
+
     getPreviewContent() {
         const name = this.config.name || this.id;
         const minDate = this.config.minDate ? `min="${this.config.minDate}"` : '';
@@ -444,7 +589,7 @@ export class SliderComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Text & Number';
     }
 
@@ -468,7 +613,7 @@ export class SliderComponent extends BaseComponent {
         const step = this.config.step || 1;
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
+            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
                 <div class="wpcalx-component-header">
                     <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
                     <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
@@ -534,6 +679,54 @@ export class SliderComponent extends BaseComponent {
                 ]
             }
         ];
+    }
+
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Slider';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update slider attributes
+            const slider = preview.querySelector('.wpcalx-preview-slider');
+            if (slider) {
+                const min = newConfig.min !== undefined ? newConfig.min : 0;
+                const max = newConfig.max !== undefined ? newConfig.max : 100;
+                const step = newConfig.step || 1;
+                slider.min = min;
+                slider.max = max;
+                slider.step = step;
+            }
+
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+
+            // Update range display
+            const rangeDiv = preview.querySelector('.wpcalx-field-range');
+            if (rangeDiv) {
+                const min = newConfig.min !== undefined ? newConfig.min : 0;
+                const max = newConfig.max !== undefined ? newConfig.max : 100;
+                const step = newConfig.step || 1;
+                rangeDiv.textContent = `Range: ${min} to ${max} (step: ${step})`;
+            }
+        }
+
+        return true; // Handled update
     }
 
     getPreviewContent() {

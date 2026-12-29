@@ -52,24 +52,24 @@ export const DOMUtils = {
      * @param {string} type - Message type (success, error, info)
      */
     showNotification(message, type = 'success') {
-        const $notice = $(`
+        const $notice = jQuery(`
             <div class="notice notice-${type} is-dismissible" style="position: fixed; top: 32px; right: 20px; z-index: 999999; max-width: 400px;">
                 <p>${this.escapeHtml(message)}</p>
                 <button type="button" class="notice-dismiss"></button>
             </div>
         `);
 
-        $('body').append($notice);
+        jQuery('body').append($notice);
 
         $notice.find('.notice-dismiss').on('click', function() {
             $notice.fadeOut(200, function() {
-                $(this).remove();
+                jQuery(this).remove();
             });
         });
 
         setTimeout(() => {
             $notice.fadeOut(200, function() {
-                $(this).remove();
+                jQuery(this).remove();
             });
         }, 3000);
     },

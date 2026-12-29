@@ -17,7 +17,7 @@ export class SelectComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Selection';
     }
 
@@ -39,7 +39,7 @@ export class SelectComponent extends BaseComponent {
         const options = this.config.options || [];
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
+            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
                 <div class="wpcalx-component-header">
                     <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
                     <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
@@ -87,6 +87,50 @@ export class SelectComponent extends BaseComponent {
         ];
     }
 
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Select Dropdown';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update select options
+            const select = preview.querySelector('.wpcalx-preview-input');
+            if (select) {
+                const options = newConfig.options || [];
+                select.innerHTML = options.map(opt =>
+                    `<option>${DOMUtils.escapeHtml(opt.label || opt.value)}</option>`
+                ).join('');
+            }
+
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+
+            // Update options count
+            const infoDiv = preview.querySelector('.wpcalx-field-info');
+            if (infoDiv) {
+                const options = newConfig.options || [];
+                infoDiv.textContent = `${options.length} options`;
+            }
+        }
+
+        return true; // Handled update
+    }
+
     getPreviewContent() {
         const name = this.config.name || this.id;
         const options = this.config.options || [];
@@ -121,7 +165,7 @@ export class RadioComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Selection';
     }
 
@@ -143,7 +187,7 @@ export class RadioComponent extends BaseComponent {
         const options = this.config.options || [];
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
+            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
                 <div class="wpcalx-component-header">
                     <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
                     <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
@@ -206,6 +250,53 @@ export class RadioComponent extends BaseComponent {
         ];
     }
 
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Radio Buttons';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update radio group
+            const radioGroup = preview.querySelector('.wpcalx-radio-group');
+            if (radioGroup) {
+                const options = newConfig.options || [];
+                radioGroup.innerHTML = options.slice(0, 3).map(opt => `
+                    <label>
+                        <input type="radio" disabled>
+                        ${DOMUtils.escapeHtml(opt.label || opt.value)}
+                    </label>
+                `).join('');
+            }
+
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+
+            // Update options count
+            const infoDiv = preview.querySelector('.wpcalx-field-info');
+            if (infoDiv) {
+                const options = newConfig.options || [];
+                infoDiv.textContent = `${options.length} options`;
+            }
+        }
+
+        return true; // Handled update
+    }
+
     getPreviewContent() {
         const name = this.config.name || this.id;
         const options = this.config.options || [];
@@ -249,7 +340,7 @@ export class CheckboxComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
+    getSection() {
         return 'Selection';
     }
 
@@ -355,6 +446,91 @@ export class CheckboxComponent extends BaseComponent {
                 ]
             }
         ];
+    }
+
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Checkbox';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            const options = newConfig.options || [];
+            const isSingle = !options || options.length === 0;
+
+            // Rebuild preview content based on type
+            if (isSingle) {
+                // Single checkbox
+                const existingLabel = preview.querySelector('label:not(.wpcalx-checkbox-group label)');
+                if (existingLabel) {
+                    const labelText = existingLabel.querySelector('input + span, input');
+                    if (labelText && labelText.tagName === 'SPAN') {
+                        labelText.textContent = newConfig.label;
+                    } else if (labelText) {
+                        labelText.nextSibling.textContent = newConfig.label;
+                    }
+                } else {
+                    // Recreate as single
+                    preview.innerHTML = `
+                        <label>
+                            <input type="checkbox" disabled>
+                            ${DOMUtils.escapeHtml(newConfig.label)}
+                        </label>
+                    `;
+                }
+            } else {
+                // Checkbox group
+                let checkboxGroup = preview.querySelector('.wpcalx-checkbox-group');
+                if (!checkboxGroup) {
+                    checkboxGroup = document.createElement('div');
+                    checkboxGroup.className = 'wpcalx-checkbox-group';
+                    preview.insertBefore(checkboxGroup, preview.firstChild);
+                    // Remove single checkbox label if exists
+                    const singleLabel = preview.querySelector('label:not(.wpcalx-checkbox-group label)');
+                    if (singleLabel) singleLabel.remove();
+                }
+                checkboxGroup.innerHTML = options.slice(0, 3).map(opt => `
+                    <label>
+                        <input type="checkbox" disabled>
+                        ${DOMUtils.escapeHtml(opt.label || opt.value)}
+                    </label>
+                `).join('');
+            }
+
+            // Update name display
+            let nameDiv = preview.querySelector('.wpcalx-field-name');
+            if (newConfig.name) {
+                if (nameDiv) {
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                } else {
+                    nameDiv = document.createElement('div');
+                    nameDiv.className = 'wpcalx-field-name';
+                    nameDiv.textContent = `Name: ${newConfig.name}`;
+                    preview.appendChild(nameDiv);
+                }
+            } else if (nameDiv) {
+                nameDiv.remove();
+            }
+
+            // Update options count for groups
+            let infoDiv = preview.querySelector('.wpcalx-field-info');
+            if (!isSingle) {
+                if (infoDiv) {
+                    infoDiv.textContent = `${options.length} options`;
+                } else {
+                    infoDiv = document.createElement('div');
+                    infoDiv.className = 'wpcalx-field-info';
+                    infoDiv.textContent = `${options.length} options`;
+                    preview.appendChild(infoDiv);
+                }
+            } else if (infoDiv) {
+                infoDiv.remove();
+            }
+        }
+
+        return true; // Handled update
     }
 
     getPreviewContent() {

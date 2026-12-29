@@ -8,6 +8,7 @@ import { SelectComponent, RadioComponent, CheckboxComponent } from '../component
 import { ResultComponent, DisplayComponent } from '../components/DisplayComponents.js';
 import { HeadingComponent, ParagraphComponent, DividerComponent, RowComponent, SectionComponent, FieldsetComponent } from '../components/LayoutComponents.js';
 import { TableComponent, ChartComponent } from '../components/AdvancedComponents.js';
+import { RootComponent } from '../components/RootComponent.js';
 
 export class ComponentRegistry {
     constructor() {
@@ -19,6 +20,9 @@ export class ComponentRegistry {
      * Register default component types
      */
     registerDefaultComponents() {
+        // Internal components
+        this.register('root', RootComponent);
+
         // Input components
         this.register('text', TextComponent);
         this.register('number', NumberComponent);
@@ -36,12 +40,13 @@ export class ComponentRegistry {
         this.register('display', DisplayComponent);
 
         // Layout components
-        this.register('heading', HeadingComponent);
-        this.register('paragraph', ParagraphComponent);
-        this.register('divider', DividerComponent);
         this.register('row', RowComponent);
         this.register('section', SectionComponent);
         this.register('fieldset', FieldsetComponent);
+
+        this.register('heading', HeadingComponent);
+        this.register('paragraph', ParagraphComponent);
+        this.register('divider', DividerComponent);
 
         // Advanced components
         this.register('table', TableComponent);
@@ -128,6 +133,11 @@ export class ComponentRegistry {
             const tempInstance = new ComponentClass({});
             const category = tempInstance.getCategory();
 
+            // Skip internal components (like root)
+            if (category === 'internal') {
+                continue;
+            }
+
             if (categories[category]) {
                 categories[category].push({
                     type,
@@ -165,6 +175,9 @@ export class ComponentRegistry {
         let html = `
             <div class="wpcalx-drawer-header">
                 <h3>Components</h3>
+                <button class="wpcalx-drawer-toggle" title="Collapse Components Panel" type="button">
+                    <span class="dashicons dashicons-arrow-right-alt2"></span>
+                </button>
             </div>
             <div class="wpcalx-drawer-body">
                 <div class="wpcalx-component-tabs">
@@ -198,27 +211,27 @@ export class ComponentRegistry {
             const grouped = {};
             for (const component of components) {
                 const tempInstance = new component.ComponentClass({});
-                const group = tempInstance.getGroup();
-                if (!grouped[group]) {
-                    grouped[group] = [];
+                const section = tempInstance.getSection();
+                if (!grouped[section]) {
+                    grouped[section] = [];
                 }
-                grouped[group].push(tempInstance);
+                grouped[section].push(tempInstance);
             }
 
             html += `
                 <div class="wpcalx-tab-content ${activeClass}" data-tab-content="${categoryKey}">
             `;
 
-            // Render each group
-            for (const [groupName, groupComponents] of Object.entries(grouped)) {
+            // Render each section
+            for (const [sectionName, sectionComponents] of Object.entries(grouped)) {
                 html += `
                     <div class="wpcalx-component-section">
                 `;
-                if (groupName !== 'default') {
-                    html += `<h4>${groupName}</h4>`;
+                if (sectionName !== 'default') {
+                    html += `<h4>${sectionName}</h4>`;
                 }
                 html += `<div class="wpcalx-component-list">`;
-                for (const component of groupComponents) {
+                for (const component of sectionComponents) {
                     html += component.getDrawerItem();
                 }
                 html += `</div></div>`;

@@ -118,6 +118,9 @@ class WPCalx_Admin {
 
         // Enqueue builder JS only on builder page
         if ($hook === 'admin_page_wpcalx-build') {
+            // Enqueue WordPress editor (TinyMCE) for WYSIWYG support
+            wp_enqueue_editor();
+
             // Enqueue CodeMirror
             wp_enqueue_style(
                 'codemirror',
@@ -195,6 +198,15 @@ class WPCalx_Admin {
                 WPCALX_VERSION
             );
 
+            // Enqueue Chart.js for chart components
+            wp_enqueue_script(
+                'chartjs',
+                'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+                array(),
+                '4.4.0',
+                true
+            );
+
             // Enqueue preview renderer first
             wp_enqueue_script(
                 'wpcalx-preview-renderer',
@@ -208,7 +220,7 @@ class WPCalx_Admin {
             wp_enqueue_script(
                 'wpcalx-builder',
                 WPCALX_PLUGIN_URL . 'assets/js/builder/builder-init.js',
-                array('jquery', 'wpcalx-preview-renderer'),
+                array('jquery', 'chartjs', 'wpcalx-preview-renderer'),
                 WPCALX_VERSION,
                 true
             );

@@ -1,5 +1,5 @@
 === WP CalxJS ===
-Contributors: sanisty
+Contributors: xsanisty
 Tags: calculator, spreadsheet, forms, calculations
 Requires at least: 5.0
 Tested up to: 6.4

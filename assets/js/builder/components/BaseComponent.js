@@ -7,6 +7,8 @@ import { DOMUtils } from '../utils/DOMUtils.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
 
 export class BaseComponent {
+    #element;
+
     /**
      * Constructor
      * @param {Object} config - Component configuration
@@ -15,6 +17,86 @@ export class BaseComponent {
         this.config = config;
         this.id = config.id || DOMUtils.generateId();
         this.type = this.getType();
+        this.#element = null;
+        this.children = []; // For droppable components
+    }
+
+    set element(el) {
+        if (el !== null && !(el instanceof HTMLElement)) {
+            throw new Error('Element must be an instance of HTMLElement');
+        }
+
+        this.#element = el;
+    }
+
+    get element() {
+        return this.#element;
+    }
+
+    /**
+     * Add child component
+     * @param {BaseComponent} component - Child component to add
+     * @param {number|string} slot - Optional slot/column index for components with multiple drop zones
+     */
+    addChild(component, slot = null) {
+        if (!this.isDroppable()) {
+            throw new Error(`Component ${this.type} is not droppable`);
+        }
+
+        if (slot !== null) {
+            // For components with multiple slots (like row columns)
+            if (!this.childrenBySlot) {
+                this.childrenBySlot = {};
+            }
+            if (!this.childrenBySlot[slot]) {
+                this.childrenBySlot[slot] = [];
+            }
+            this.childrenBySlot[slot].push(component);
+        } else {
+            this.children.push(component);
+        }
+    }
+
+    /**
+     * Remove child component
+     * @param {string} componentId - ID of child to remove
+     */
+    removeChild(componentId) {
+        // Remove from main children array
+        this.children = this.children.filter(c => c.id !== componentId);
+
+        // Remove from slotted children
+        if (this.childrenBySlot) {
+            Object.keys(this.childrenBySlot).forEach(slot => {
+                this.childrenBySlot[slot] = this.childrenBySlot[slot].filter(c => c.id !== componentId);
+            });
+        }
+    }
+
+    /**
+     * Get children for a specific slot
+     * @param {number|string} slot - Slot/column index
+     * @returns {Array<BaseComponent>} Children in that slot
+     */
+    getChildrenInSlot(slot) {
+        if (!this.childrenBySlot || !this.childrenBySlot[slot]) {
+            return [];
+        }
+        return this.childrenBySlot[slot];
+    }
+
+    /**
+     * Get all children (across all slots)
+     * @returns {Array<BaseComponent>} All children
+     */
+    getAllChildren() {
+        const allChildren = [...this.children];
+        if (this.childrenBySlot) {
+            Object.values(this.childrenBySlot).forEach(slotChildren => {
+                allChildren.push(...slotChildren);
+            });
+        }
+        return allChildren;
     }
 
     /**
@@ -34,10 +116,10 @@ export class BaseComponent {
     }
 
     /**
-     * Get component group within category for drawer organization
-     * @returns {string} Group name for sub-categorization
+     * Get component section within category for drawer organization
+     * @returns {string} Section name for sub-categorization
      */
-    getGroup() {
+    getSection() {
         return 'default'; // Override in subclasses for specific grouping
     }
 
@@ -74,12 +156,47 @@ export class BaseComponent {
     }
 
     /**
+     * Lifecycle: Called when component is first dropped into canvas
+     * Override to perform initialization that should only happen once on first drop
+     * @param {HTMLElement} element - The component DOM element
+     * @param {string} source - Where component was dropped from ('drawer', 'canvas', 'dropzone')
+     */
+    onFirstDrop(element, source) {
+        // Override in subclasses
+    }
+
+    /**
+     * Lifecycle: Called every time component is dropped (moved)
+     * Override to handle drop events, update positions, etc.
+     * @param {HTMLElement} element - The component DOM element
+     * @param {string} source - Where component was dropped from ('drawer', 'canvas', 'dropzone')
+     * @param {HTMLElement} target - Where component was dropped to
+     */
+    onDrop(element, source, target) {
+        // Override in subclasses
+    }
+
+    /**
      * Lifecycle: Called when component is mounted to canvas
      * Override to initialize dropzones, event listeners, etc.
      * @param {HTMLElement} element - The component DOM element
      */
     onMount(element) {
         // Override in subclasses if needed
+    }
+
+    /**
+     * Lifecycle: Called when component configuration is updated (before onUpdated)
+     * Override to update the DOM element in place instead of full re-render
+     * Return true to skip default update behavior
+     * @param {HTMLElement} element - The component DOM element
+     * @param {Object} oldConfig - The previous configuration
+     * @param {Object} newConfig - The new configuration
+     * @returns {boolean} True if component handled the update, false to use default
+     */
+    onUpdate(element, oldConfig, newConfig) {
+        // Override in subclasses if needed
+        return false;
     }
 
     /**
@@ -102,12 +219,22 @@ export class BaseComponent {
     }
 
     /**
+     * Lifecycle: Called when the edit modal is opened for this component
+     * Use this to initialize custom editors like WYSIWYG, CodeMirror, etc.
+     * @param {HTMLElement} modal - The modal element
+     * @param {HTMLElement} body - The modal body element
+     */
+    onEditorOpen(modal, body) {
+        // Override in subclasses if needed
+    }
+
+    /**
      * Generate drawer item HTML
      * @returns {string} Drawer item HTML
      */
     getDrawerItem() {
         return `
-            <div class="wpcalx-component-item" draggable="true" data-type="${this.type}">
+            <div class="wpcalx-component-item" draggable="true" data-type="${this.type}" data-tooltip="${DOMUtils.escapeHtml(this.getDisplayName())}">
                 <span class="dashicons ${this.getIcon()}"></span>
                 <div class="wpcalx-component-info">
                     <strong>${DOMUtils.escapeHtml(this.getDisplayName())}</strong>
@@ -146,7 +273,11 @@ export class BaseComponent {
      * @returns {Object} Validation result { valid: boolean, errors: string[] }
      */
     validate() {
-        return ValidationUtils.validateComponent(this.config);
+        return ValidationUtils.validateComponent({
+            type: this.type,
+            id: this.id,
+            ...this.config
+        });
     }
 
     /**

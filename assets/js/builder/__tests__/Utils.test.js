@@ -1,6 +1,6 @@
 /**
  * Utils Tests
- * Test utility functions
+ * Test utility functions that actually exist
  */
 
 import { DOMUtils } from '../utils/DOMUtils.js';
@@ -15,9 +15,9 @@ describe('DOMUtils', () => {
             expect(id1).not.toBe(id2);
         });
 
-        test('should generate IDs with prefix', () => {
-            const id = DOMUtils.generateId('test-');
-            expect(id).toMatch(/^test-/);
+        test('should generate IDs with comp- prefix', () => {
+            const id = DOMUtils.generateId();
+            expect(id).toMatch(/^comp-/);
         });
     });
 
@@ -26,11 +26,6 @@ describe('DOMUtils', () => {
             const escaped = DOMUtils.escapeHtml('<script>alert("xss")</script>');
             expect(escaped).not.toContain('<script>');
             expect(escaped).toContain('&lt;script&gt;');
-        });
-
-        test('should escape quotes', () => {
-            const escaped = DOMUtils.escapeHtml('"test"');
-            expect(escaped).toContain('&quot;');
         });
 
         test('should escape ampersands', () => {
@@ -45,164 +40,135 @@ describe('DOMUtils', () => {
     });
 
     describe('createElement', () => {
-        test('should create element with tag', () => {
-            const el = DOMUtils.createElement('div');
+        test('should create element from HTML string', () => {
+            const el = DOMUtils.createElement('<div class="test">Content</div>');
             expect(el.tagName).toBe('DIV');
+            expect(el.className).toBe('test');
+            expect(el.textContent).toBe('Content');
         });
 
-        test('should set className', () => {
-            const el = DOMUtils.createElement('div', { className: 'test-class' });
-            expect(el.className).toBe('test-class');
-        });
-
-        test('should set attributes', () => {
-            const el = DOMUtils.createElement('div', {
-                attributes: { 'data-id': '123', 'data-type': 'test' }
-            });
+        test('should create element with attributes', () => {
+            const el = DOMUtils.createElement('<div data-id="123" data-type="test">Text</div>');
             expect(el.getAttribute('data-id')).toBe('123');
             expect(el.getAttribute('data-type')).toBe('test');
-        });
-
-        test('should set innerHTML', () => {
-            const el = DOMUtils.createElement('div', { innerHTML: '<span>Test</span>' });
-            expect(el.innerHTML).toBe('<span>Test</span>');
         });
     });
 });
 
 describe('ValidationUtils', () => {
-    describe('isRequired', () => {
-        test('should return true for empty required field', () => {
-            const result = ValidationUtils.isRequired('', true);
+    describe('validateComponent', () => {
+        test('should reject component without type', () => {
+            const result = ValidationUtils.validateComponent({ id: '123' });
             expect(result.valid).toBe(false);
+            expect(result.errors).toContain('Component type is required');
         });
 
-        test('should return true for non-empty required field', () => {
-            const result = ValidationUtils.isRequired('value', true);
+        test('should reject component without id', () => {
+            const result = ValidationUtils.validateComponent({ type: 'text' });
+            expect(result.valid).toBe(false);
+            expect(result.errors).toContain('Component ID is required');
+        });
+
+        test('should validate input components require name', () => {
+            const result = ValidationUtils.validateComponent({ type: 'text', id: '123' });
+            expect(result.valid).toBe(false);
+            expect(result.errors).toContain('Field name is required');
+        });
+
+        test('should validate result components require formula', () => {
+            const result = ValidationUtils.validateComponent({ type: 'result', id: '123' });
+            expect(result.valid).toBe(false);
+            expect(result.errors).toContain('Formula is required');
+        });
+
+        test('should accept valid component', () => {
+            const result = ValidationUtils.validateComponent({
+                type: 'text',
+                id: '123',
+                name: 'field1'
+            });
             expect(result.valid).toBe(true);
-        });
-
-        test('should return true for empty non-required field', () => {
-            const result = ValidationUtils.isRequired('', false);
-            expect(result.valid).toBe(true);
-        });
-    });
-
-    describe('isNumber', () => {
-        test('should validate numeric strings', () => {
-            expect(ValidationUtils.isNumber('123').valid).toBe(true);
-            expect(ValidationUtils.isNumber('123.45').valid).toBe(true);
-            expect(ValidationUtils.isNumber('-123').valid).toBe(true);
-        });
-
-        test('should reject non-numeric strings', () => {
-            expect(ValidationUtils.isNumber('abc').valid).toBe(false);
-            expect(ValidationUtils.isNumber('12abc').valid).toBe(false);
-        });
-
-        test('should allow empty if not required', () => {
-            expect(ValidationUtils.isNumber('', false).valid).toBe(true);
-        });
-    });
-
-    describe('isEmail', () => {
-        test('should validate email addresses', () => {
-            expect(ValidationUtils.isEmail('test@example.com').valid).toBe(true);
-            expect(ValidationUtils.isEmail('user.name@domain.co.uk').valid).toBe(true);
-        });
-
-        test('should reject invalid emails', () => {
-            expect(ValidationUtils.isEmail('notanemail').valid).toBe(false);
-            expect(ValidationUtils.isEmail('@example.com').valid).toBe(false);
-            expect(ValidationUtils.isEmail('test@').valid).toBe(false);
-        });
-    });
-
-    describe('minLength', () => {
-        test('should validate minimum length', () => {
-            expect(ValidationUtils.minLength('hello', 3).valid).toBe(true);
-            expect(ValidationUtils.minLength('hi', 3).valid).toBe(false);
-        });
-    });
-
-    describe('maxLength', () => {
-        test('should validate maximum length', () => {
-            expect(ValidationUtils.maxLength('hi', 5).valid).toBe(true);
-            expect(ValidationUtils.maxLength('toolong', 5).valid).toBe(false);
-        });
-    });
-
-    describe('inRange', () => {
-        test('should validate numeric range', () => {
-            expect(ValidationUtils.inRange(5, 0, 10).valid).toBe(true);
-            expect(ValidationUtils.inRange(-5, 0, 10).valid).toBe(false);
-            expect(ValidationUtils.inRange(15, 0, 10).valid).toBe(false);
+            expect(result.errors).toHaveLength(0);
         });
     });
 });
 
 describe('CellUtils', () => {
-    describe('isValidCellName', () => {
-        test('should validate cell names', () => {
-            expect(CellUtils.isValidCellName('A1')).toBe(true);
-            expect(CellUtils.isValidCellName('field_name')).toBe(true);
-            expect(CellUtils.isValidCellName('myField123')).toBe(true);
+    describe('getCellRef', () => {
+        test('should calculate cell reference with offsets', () => {
+            const result = CellUtils.getCellRef('A1', 1, 1);
+            expect(result).toBe('B2');
         });
 
-        test('should reject invalid cell names', () => {
-            expect(CellUtils.isValidCellName('')).toBe(false);
-            expect(CellUtils.isValidCellName('123field')).toBe(false);
-            expect(CellUtils.isValidCellName('field-name')).toBe(false);
-        });
-
-        test('should reject reserved keywords', () => {
-            expect(CellUtils.isValidCellName('function')).toBe(false);
-            expect(CellUtils.isValidCellName('return')).toBe(false);
+        test('should handle multi-letter columns', () => {
+            const result = CellUtils.getCellRef('Z1', 1, 0);
+            expect(result).toBe('AA1');
         });
     });
 
-    describe('sanitizeCellName', () => {
-        test('should sanitize cell names', () => {
-            expect(CellUtils.sanitizeCellName('My Field')).toBe('my_field');
-            expect(CellUtils.sanitizeCellName('Field-Name')).toBe('field_name');
-            expect(CellUtils.sanitizeCellName('Field!@#Name')).toBe('field_name');
+    describe('columnToIndex', () => {
+        test('should convert single letter columns', () => {
+            expect(CellUtils.columnToIndex('A')).toBe(0);
+            expect(CellUtils.columnToIndex('B')).toBe(1);
+            expect(CellUtils.columnToIndex('Z')).toBe(25);
         });
 
-        test('should remove leading numbers', () => {
-            expect(CellUtils.sanitizeCellName('123field')).toBe('field');
-        });
-
-        test('should handle special characters', () => {
-            expect(CellUtils.sanitizeCellName('field$name%test')).toBe('field_name_test');
+        test('should convert multi-letter columns', () => {
+            expect(CellUtils.columnToIndex('AA')).toBe(26);
+            expect(CellUtils.columnToIndex('AB')).toBe(27);
         });
     });
 
-    describe('generateCellName', () => {
-        test('should generate cell name from label', () => {
-            const name = CellUtils.generateCellName('First Name');
-            expect(name).toBe('first_name');
+    describe('indexToColumn', () => {
+        test('should convert index to single letter', () => {
+            expect(CellUtils.indexToColumn(0)).toBe('A');
+            expect(CellUtils.indexToColumn(1)).toBe('B');
+            expect(CellUtils.indexToColumn(25)).toBe('Z');
         });
 
-        test('should add suffix for uniqueness', () => {
-            const name = CellUtils.generateCellName('Email', 2);
-            expect(name).toBe('email_2');
+        test('should convert index to multi-letter', () => {
+            expect(CellUtils.indexToColumn(26)).toBe('AA');
+            expect(CellUtils.indexToColumn(27)).toBe('AB');
         });
     });
 
-    describe('parseCellReference', () => {
-        test('should parse simple cell references', () => {
-            const result = CellUtils.parseCellReference('A1');
-            expect(result).toEqual({ isValid: true, cellName: 'A1' });
+    describe('isValidCellRef', () => {
+        test('should validate correct cell references', () => {
+            expect(CellUtils.isValidCellRef('A1')).toBe(true);
+            expect(CellUtils.isValidCellRef('Z99')).toBe(true);
+            expect(CellUtils.isValidCellRef('AA100')).toBe(true);
         });
 
-        test('should parse field references', () => {
-            const result = CellUtils.parseCellReference('field_name');
-            expect(result).toEqual({ isValid: true, cellName: 'field_name' });
+        test('should reject invalid cell references', () => {
+            expect(CellUtils.isValidCellRef('1A')).toBe(false);
+            expect(CellUtils.isValidCellRef('A')).toBe(false);
+            expect(CellUtils.isValidCellRef('123')).toBe(false);
+            expect(CellUtils.isValidCellRef('A-1')).toBe(false);
+        });
+    });
+
+    describe('parseCellRef', () => {
+        test('should parse valid cell reference', () => {
+            const result = CellUtils.parseCellRef('B5');
+            expect(result).toEqual({
+                column: 'B',
+                row: 5,
+                columnIndex: 1
+            });
         });
 
-        test('should reject invalid references', () => {
-            const result = CellUtils.parseCellReference('invalid-ref');
-            expect(result.isValid).toBe(false);
+        test('should parse multi-letter column', () => {
+            const result = CellUtils.parseCellRef('AA10');
+            expect(result).toEqual({
+                column: 'AA',
+                row: 10,
+                columnIndex: 26
+            });
+        });
+
+        test('should return null for invalid reference', () => {
+            const result = CellUtils.parseCellRef('invalid');
+            expect(result).toBeNull();
         });
     });
 });

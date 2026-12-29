@@ -159,6 +159,10 @@
 
 .wpcalx-preview-form {
     background: #fff;
+    padding: 20px;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .wpcalx-preview-empty {
@@ -169,15 +173,34 @@
 }
 
 .wpcalx-preview-field {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
+    padding: 15px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.wpcalx-preview-field:hover {
+    background: #f5f5f5;
+    border-color: #d5d5d5;
 }
 
 .wpcalx-preview-field label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-weight: 600;
-    color: #333;
+    color: #23282d;
     font-size: 14px;
+}
+
+.wpcalx-preview-field label .description {
+    display: block;
+    margin-top: 4px;
+    font-weight: 400;
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
 }
 
 .wpcalx-preview-input,
@@ -289,14 +312,164 @@
 
 /* Preview Display/Result */
 .wpcalx-preview-display {
-    padding: 12px 16px;
-    background: #f8f9fa;
-    border: 2px solid #0073aa;
-    border-radius: 4px;
-    font-size: 18px;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 6px;
+    font-size: 24px;
     font-weight: 700;
-    color: #0073aa;
+    color: #fff;
     max-width: 400px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    text-align: center;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpcalx-preview-result-field {
+    margin-top: 30px;
+    padding: 25px;
+    background: #fff;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.wpcalx-preview-result-field label {
+    font-size: 16px;
+    color: #667eea;
+    margin-bottom: 15px;
+}
+
+/* Preview Section Grouping */
+.wpcalx-preview-section {
+    margin: 30px 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.wpcalx-preview-section:first-child {
+    margin-top: 0;
+}
+
+.wpcalx-preview-section h3 {
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #667eea;
+    color: #23282d;
+    font-size: 18px;
+}
+
+/* Preview Error Styles */
+.wpcalx-preview-error {
+    background: #fff3cd;
+    border: 2px solid #ff6b6b;
+    border-radius: 8px;
+    padding: 25px;
+    margin: 20px 0;
+    display: flex;
+    gap: 20px;
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2);
+}
+
+.wpcalx-preview-error-icon {
+    flex-shrink: 0;
+}
+
+.wpcalx-preview-error-icon .dashicons {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    color: #ff6b6b;
+}
+
+.wpcalx-preview-error-content {
+    flex: 1;
+}
+
+.wpcalx-preview-error-content h3 {
+    margin: 0 0 15px 0;
+    color: #d32f2f;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.wpcalx-preview-error-content p {
+    margin: 10px 0;
+    line-height: 1.6;
+    color: #333;
+}
+
+.wpcalx-preview-error-content details {
+    margin: 15px 0;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.wpcalx-preview-error-content summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #666;
+    padding: 5px;
+}
+
+.wpcalx-preview-error-content summary:hover {
+    color: #333;
+}
+
+.wpcalx-preview-error-content pre {
+    margin: 10px 0 0 0;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #d32f2f;
+}
+
+.wpcalx-preview-error-help {
+    margin-top: 20px !important;
+    font-weight: 600;
+    color: #555;
+}
+
+.wpcalx-preview-error-list {
+    margin: 10px 0 0 20px;
+    padding: 0;
+}
+
+.wpcalx-preview-error-list li {
+    margin: 8px 0;
+    color: #666;
+    line-height: 1.5;
+}
+
+.wpcalx-preview-error-component {
+    background: #fff3cd;
+    border-left: 4px solid #ff9800;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+
+.wpcalx-preview-error-component strong {
+    color: #e65100;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.wpcalx-preview-error-component p {
+    margin: 0;
+    color: #666;
+    font-size: 13px;
 }
 
 /* Preview Heading, Paragraph, Divider */
@@ -450,8 +623,6 @@
     margin: 0 auto;
 }
 
-/* Legacy preview field styles */
-
 .wpcalx-builder-layout {
     display: flex;
     gap: 0;
@@ -463,6 +634,12 @@
 .wpcalx-builder-main {
     flex: 1;
     min-width: 0;
+    transition: margin-right 0.3s ease;
+}
+
+/* Expand canvas when drawer is hidden */
+.wpcalx-builder-layout:has(.wpcalx-drawer-hidden) .wpcalx-builder-main {
+    margin-right: 0;
 }
 
 .wpcalx-builder-toolbar {
@@ -540,6 +717,94 @@
     max-height: calc(100vh - 100px);
     display: flex;
     flex-direction: column;
+    transition: width 0.3s ease;
+    overflow: hidden;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed {
+    width: 80px;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-drawer-header {
+    justify-content: center;
+    padding: 15px 8px;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-drawer-header h3 {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+}
+
+/* Icon-only mode for collapsed drawer */
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-drawer-body {
+    opacity: 1;
+    pointer-events: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-tabs {
+    display: none;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-tab-content {
+    display: block !important;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-section h4 {
+    display: none;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-item {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    position: relative;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-item .dashicons {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-item .wpcalx-component-info {
+    display: none;
+}
+
+/* Tooltip for collapsed mode */
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-item::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 8px;
+    padding: 6px 10px;
+    background: #1d2327;
+    color: #fff;
+    font-size: 12px;
+    white-space: nowrap;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 1000;
+}
+
+.wpcalx-builder-drawer.wpcalx-drawer-collapsed .wpcalx-component-item:hover::after {
+    opacity: 1;
 }
 
 .wpcalx-drawer-header {
@@ -549,6 +814,31 @@
     justify-content: space-between;
     align-items: center;
     background: #f9f9f9;
+    flex-shrink: 0;
+}
+
+.wpcalx-drawer-toggle {
+    background: transparent;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border-radius: 3px;
+}
+
+.wpcalx-drawer-toggle:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: #2271b1;
+}
+
+.wpcalx-drawer-toggle .dashicons {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
 }
 
 .wpcalx-drawer-header h3 {
@@ -723,101 +1013,186 @@
 
 /* Drag and Drop States */
 .wpcalx-canvas-body.drag-over {
-    background: #f0f6fc;
-    border: 2px dashed #0073aa;
+    background: linear-gradient(135deg, #f0f6fc 0%, #e3f2fd 100%);
+    border: 3px dashed #2271b1;
+    border-radius: 8px;
+    box-shadow: inset 0 0 20px rgba(34, 113, 177, 0.1);
+    position: relative;
 }
 
 .wpcalx-component-item.dragging {
     opacity: 0.5;
+    transform: scale(0.95);
+    cursor: grabbing !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 /* Canvas Components */
-.wpcalx-canvas-component {
+.wpcalx-canvas-component,
+.wpcalx-component {
     background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
     margin-bottom: 15px;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
     cursor: default;
     position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
-.wpcalx-canvas-component:hover {
-    border-color: #0073aa;
-    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+.wpcalx-canvas-component:hover,
+.wpcalx-component:hover {
+    border-color: #2271b1;
+    box-shadow: 0 2px 8px rgba(34, 113, 177, 0.15);
+    transform: translateY(-1px);
 }
 
 .wpcalx-canvas-component.dragging {
-    opacity: 0.5;
-    cursor: grabbing;
+    opacity: 0.3;
+    cursor: grabbing !important;
+    border-style: dashed;
+    transform: scale(0.98);
+    box-shadow: none;
+}
+
+.wpcalx-canvas-component.drag-over-top {
+    margin-top: 80px;
+    transition: margin-top 0.3s ease;
 }
 
 .wpcalx-canvas-component.drag-over-top::before {
     content: '';
     position: absolute;
-    top: -3px;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: #0073aa;
-    border-radius: 2px;
-    z-index: 10;
+    top: -72px;
+    left: -12px;
+    right: -12px;
+    height: 64px;
+    background: linear-gradient(135deg, rgba(34, 113, 177, 0.15), rgba(0, 115, 170, 0.2));
+    border: 3px dashed #2271b1;
+    border-radius: 8px;
+    z-index: 5;
+    animation: gap-highlight 1.2s ease-in-out infinite;
+    box-shadow: 0 0 0 4px rgba(34, 113, 177, 0.1);
+}
+
+.wpcalx-canvas-component.drag-over-bottom {
+    margin-bottom: 80px;
+    transition: margin-bottom 0.3s ease;
 }
 
 .wpcalx-canvas-component.drag-over-bottom::after {
     content: '';
     position: absolute;
-    bottom: -3px;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: #0073aa;
-    border-radius: 2px;
-    z-index: 10;
+    bottom: -72px;
+    left: -12px;
+    right: -12px;
+    height: 64px;
+    background: linear-gradient(135deg, rgba(34, 113, 177, 0.15), rgba(0, 115, 170, 0.2));
+    border: 3px dashed #2271b1;
+    border-radius: 8px;
+    z-index: 5;
+    animation: gap-highlight 1.2s ease-in-out infinite;
+    box-shadow: 0 0 0 4px rgba(34, 113, 177, 0.1);
+}
+
+@keyframes gap-highlight {
+    0%, 100% {
+        background: linear-gradient(135deg, rgba(34, 113, 177, 0.15), rgba(0, 115, 170, 0.2));
+        border-color: #2271b1;
+        box-shadow: 0 0 0 4px rgba(34, 113, 177, 0.1);
+    }
+    50% {
+        background: linear-gradient(135deg, rgba(34, 113, 177, 0.25), rgba(0, 115, 170, 0.3));
+        border-color: #0073aa;
+        box-shadow: 0 0 0 6px rgba(34, 113, 177, 0.15);
+    }
 }
 
 .wpcalx-component-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 15px;
-    background: #f9f9f9;
-    border-bottom: 1px solid #e0e0e0;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+    border-bottom: 1px solid #e5e7eb;
+    border-radius: 4px 4px 0 0;
+}
+
+.wpcalx-component:hover .wpcalx-component-header,
+.wpcalx-canvas-component:hover .wpcalx-component-header {
+    background: linear-gradient(180deg, #f0f6fc 0%, #e3f2fd 100%);
+    border-bottom-color: #2271b1;
 }
 
 .wpcalx-component-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
-.wpcalx-drag-handle {
-    cursor: grab;
+.wpcalx-drag-handle,
+.wpcalx-component-drag-handle {
+    cursor: grab !important;
     color: #999 !important;
-    transition: color 0.2s;
+    transition: color 0.2s, transform 0.2s;
+    font-size: 16px;
+    position: relative;
 }
 
-.wpcalx-drag-handle:hover {
+.wpcalx-drag-handle:hover,
+.wpcalx-component-drag-handle:hover {
     color: #0073aa !important;
+    transform: scale(1.1);
 }
 
-.wpcalx-drag-handle:active {
-    cursor: grabbing;
+.wpcalx-drag-handle:hover::after,
+.wpcalx-component-drag-handle:hover::after {
+    content: 'Drag to reorder';
+    position: absolute;
+    left: 50%;
+    bottom: -28px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+    animation: tooltip-fade-in 0.2s ease-out;
+}
+
+@keyframes tooltip-fade-in {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.wpcalx-drag-handle:active,
+.wpcalx-component-drag-handle:active {
+    cursor: grabbing !important;
 }
 
 .wpcalx-component-title .dashicons {
     color: #0073aa;
     flex-shrink: 0;
+    font-size: 16px;
 }
 
 .wpcalx-component-title strong {
-    font-size: 14px;
+    font-size: 13px;
     color: #1d2327;
 }
 
 .wpcalx-component-title small {
     color: #666;
-    font-size: 12px;
+    font-size: 11px;
     background: #e0e0e0;
     padding: 2px 8px;
     border-radius: 3px;
@@ -825,26 +1200,44 @@
 
 .wpcalx-component-actions {
     display: flex;
-    gap: 5px;
+    gap: 4px;
+    align-items: center;
 }
 
+.wpcalx-component-edit,
+.wpcalx-component-delete,
 .button-icon {
     background: none;
     border: none;
     padding: 4px;
     cursor: pointer;
     border-radius: 3px;
-    transition: background 0.2s;
+    transition: all 0.2s ease;
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
+.wpcalx-component-edit:hover,
 .button-icon:hover {
-    background: #e0e0e0;
+    background: #2271b1;
+    color: #fff;
+    transform: scale(1.1);
 }
 
+.wpcalx-component-delete:hover {
+    background: #dc3232;
+    color: #fff;
+    transform: scale(1.1);
+}
+
+.wpcalx-component-edit .dashicons,
+.wpcalx-component-delete .dashicons,
 .button-icon .dashicons {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
 }
 
 .wpcalx-component-preview {
@@ -1055,6 +1448,13 @@
     min-height: 80px;
 }
 
+.wpcalx-row-columns {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    min-height: 80px;
+}
+
 .wpcalx-row-column {
     background: #f9f9f9;
     border: 2px dashed #c3c4c7;
@@ -1065,6 +1465,32 @@
     flex-direction: column;
     gap: 8px;
     transition: all 0.2s;
+}
+
+.wpcalx-row-column-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    background: #fff;
+    border-radius: 3px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.wpcalx-row-dropzone {
+    flex: 1;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wpcalx-row-dropzone.wpcalx-dragover {
+    background: #e3f2fd;
+    border: 2px dashed #2196f3;
+    border-radius: 4px;
 }
 
 .wpcalx-row-column.drag-over-column {
@@ -1383,6 +1809,35 @@
     border-radius: 4px;
 }
 
+/* Section Component Dropzone */
+.wpcalx-section-content {
+    padding: 10px;
+}
+
+.wpcalx-section-dropzone {
+    min-height: 150px;
+    padding: 15px;
+    border: 2px dashed #dcdcdc;
+    border-radius: 4px;
+    background: #fafafa;
+    transition: all 0.2s ease;
+}
+
+.wpcalx-section-dropzone:empty::after {
+    content: 'Drop components here';
+    display: block;
+    text-align: center;
+    color: #999;
+    font-size: 13px;
+    padding: 50px 20px;
+}
+
+.wpcalx-section-dropzone.wpcalx-dragover {
+    background: #e3f2fd;
+    border-color: #2196f3;
+    border-style: solid;
+}
+
 /* Edit Modal Styles */
 .wpcalx-edit-modal {
     display: none;
@@ -1523,6 +1978,33 @@
     box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.1);
 }
 
+/* Validation Error Styles */
+.wpcalx-field-error,
+input.wpcalx-field-error,
+select.wpcalx-field-error,
+textarea.wpcalx-field-error {
+    border-color: #dc3232 !important;
+    background-color: #fff8f8 !important;
+}
+
+.wpcalx-field-error:focus {
+    box-shadow: 0 0 0 2px rgba(220, 50, 50, 0.1) !important;
+}
+
+.wpcalx-error-message {
+    color: #dc3232;
+    font-size: 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wpcalx-error-message::before {
+    content: "⚠";
+    font-size: 14px;
+}
+
 .wpcalx-field .description {
     margin: 4px 0 0;
     font-size: 11px;
@@ -1658,12 +2140,249 @@
     border-color: #135e96;
 }
 
+/* ===========================================
+   Preview Modal (Modern Style)
+   =========================================== */
+.wpcalx-preview-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100000;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.wpcalx-preview-modal-content {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 60px);
+}
+
+.wpcalx-preview-modal-header {
+    padding: 16px 20px;
+    background: #2271b1;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.wpcalx-preview-modal-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.wpcalx-preview-modal-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #fff;
+    line-height: 1;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.wpcalx-preview-modal-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.wpcalx-preview-modal-body {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #fafafa;
+}
+
+.wpcalx-preview-modal-footer {
+    padding: 14px 20px;
+    background: #f9f9f9;
+    border-top: 1px solid #e5e5e5;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.wpcalx-preview-modal-footer .button {
+    font-size: 13px;
+    padding: 4px 14px;
+    height: auto !important;
+    line-height: 24px;
+    min-height: auto !important;
+}
+
+/* ===========================================
+   JSON Modal (Modern Style)
+   =========================================== */
+.wpcalx-json-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100000;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.wpcalx-json-modal-content {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 60px);
+}
+
+.wpcalx-json-modal-header {
+    padding: 16px 20px;
+    background: #2271b1;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.wpcalx-json-modal-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.wpcalx-json-modal-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #fff;
+    line-height: 1;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.wpcalx-json-modal-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.wpcalx-json-modal-body {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #fafafa;
+}
+
+.wpcalx-json-actions .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wpcalx-json-actions .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 1;
+}
+
+.wpcalx-json-modal-footer {
+    padding: 14px 20px;
+    background: #f9f9f9;
+    border-top: 1px solid #e5e5e5;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.wpcalx-json-modal-footer .button {
+    font-size: 13px;
+    padding: 4px 14px;
+    height: auto !important;
+    line-height: 24px;
+    min-height: auto !important;
+}
+
 /* Formula Editor */
 .wpcalx-formula-editor {
     position: relative;
 }
 
-/* CodeMirror Customization */
+/* Formula Editor Wrapper */
+.wpcalx-formula-editor-wrapper {
+    width: 100%;
+}
+
+.wpcalx-formula-editor-wrapper .CodeMirror {
+    border: 1px solid #dcdcdc;
+    border-radius: 3px;
+    font-size: 13px;
+    height: auto;
+    min-height: 100px;
+    max-height: 300px;
+}
+
+.wpcalx-formula-editor-wrapper .CodeMirror-scroll {
+    min-height: 100px;
+    max-height: 300px;
+}
+
+.wpcalx-formula-editor-wrapper .CodeMirror-focused {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.1);
+}
+
+.wpcalx-formula-editor-wrapper .CodeMirror-cursor {
+    border-left-color: #2271b1;
+}
+
+.wpcalx-formula-editor-wrapper .CodeMirror-selected {
+    background: rgba(34, 113, 177, 0.2);
+}
+
+.wpcalx-formula-editor-wrapper textarea.wpcalx-formula-textarea {
+    width: 100%;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 8px;
+    border: 1px solid #dcdcdc;
+    border-radius: 3px;
+    resize: vertical;
+}
+
+/* Legacy support for old .wpcalx-formula-editor class */
 .wpcalx-formula-editor .CodeMirror {
     border: 1px solid #dcdcdc;
     border-radius: 3px;
@@ -2115,4 +2834,617 @@
 
 .wpcalx-preview-error p:last-child {
     margin-bottom: 0;
+}
+
+/* Table Editor Modal Styles */
+.wpcalx-table-editor-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100001;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.wpcalx-table-editor-content {
+    max-width: 1100px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 60px);
+}
+
+.wpcalx-table-editor-header {
+    padding: 16px 20px;
+    background: #2271b1;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.wpcalx-table-editor-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.wpcalx-table-editor-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #fff;
+    line-height: 1;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.wpcalx-table-editor-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.wpcalx-table-editor-body {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #fafafa;
+}
+
+.wpcalx-table-editor-info {
+    background: #e7f3ff;
+    border: 1px solid #b3d7ff;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+
+.wpcalx-table-editor-info p {
+    margin: 0 0 6px 0;
+    font-size: 13px;
+    color: #2c5282;
+}
+
+.wpcalx-table-editor-info p:last-child {
+    margin-bottom: 0;
+}
+
+.wpcalx-table-editor-preview {
+    background: #fff;
+    padding: 20px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    overflow: auto;
+}
+
+.wpcalx-editable-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 14px;
+}
+
+.wpcalx-editable-table th,
+.wpcalx-editable-table td {
+    border: 1px solid #ddd;
+    padding: 10px 12px;
+    min-width: 100px;
+}
+
+.wpcalx-editable-table th {
+    background: #f0f0f1;
+    font-weight: 600;
+    text-align: left;
+}
+
+.wpcalx-editable-cell {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.wpcalx-editable-cell:hover {
+    background-color: #f0f8ff !important;
+    outline: 2px solid #2271b1;
+    outline-offset: -2px;
+}
+
+.wpcalx-table-editor-footer {
+    padding: 16px 20px;
+    background: #f5f5f5;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Cell/Header Editor Modal */
+.wpcalx-cell-editor-modal {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 100002;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.wpcalx-cell-editor-content {
+    max-width: 600px;
+    margin: 50px auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 100px);
+}
+
+.wpcalx-cell-editor-header {
+    padding: 14px 18px;
+    background: #16a085;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.wpcalx-cell-editor-header h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* ===========================================
+   Chart Editor Modal
+   =========================================== */
+.wpcalx-chart-editor-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100003;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.wpcalx-chart-editor-content {
+    max-width: 600px;
+    margin: 50px auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 100px);
+}
+
+.wpcalx-chart-editor-header {
+    padding: 14px 18px;
+    background: #8e44ad;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.wpcalx-chart-editor-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.wpcalx-chart-editor-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #fff;
+    line-height: 1;
+    padding: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    transition: all 0.2s;
+}
+
+.wpcalx-chart-editor-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.wpcalx-chart-editor-body {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #fafafa;
+}
+
+.wpcalx-series-form .wpcalx-field {
+    margin-bottom: 18px;
+}
+
+.wpcalx-color-picker-wrapper {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.wpcalx-color-input {
+    width: 60px;
+    height: 38px;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 2px;
+}
+
+.wpcalx-color-text {
+    flex: 1;
+    height: 38px;
+    padding: 6px 10px;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 13px;
+}
+
+.wpcalx-chart-editor-footer {
+    padding: 12px 18px;
+    background: #f9f9f9;
+    border-top: 1px solid #e5e5e5;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* ===========================================
+   Chart Preview in Editor
+   =========================================== */
+.wpcalx-editor-chart-preview {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+}
+
+.wpcalx-chart-canvas-wrapper {
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpcalx-chart-canvas-wrapper canvas {
+    max-width: 100%;
+}
+
+.wpcalx-chart-series-manager {
+    background: #f9f9f9;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 15px;
+}
+
+.wpcalx-series-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.wpcalx-series-header h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.wpcalx-add-series {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wpcalx-add-series .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.wpcalx-series-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wpcalx-empty-series {
+    padding: 30px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    background: #fff;
+    border: 2px dashed #ddd;
+    border-radius: 4px;
+}
+
+.wpcalx-series-item-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+}
+
+.wpcalx-series-item-card:hover {
+    border-color: #8e44ad;
+    box-shadow: 0 2px 8px rgba(142, 68, 173, 0.15);
+}
+
+.wpcalx-series-color-indicator {
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #ddd;
+    flex-shrink: 0;
+}
+
+.wpcalx-series-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.wpcalx-series-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #333;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wpcalx-series-formula {
+    font-size: 12px;
+    color: #666;
+    font-family: 'Monaco', 'Menlo', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wpcalx-series-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.wpcalx-edit-series,
+.wpcalx-delete-series {
+    padding: 4px 8px !important;
+    min-height: auto !important;
+    height: auto !important;
+    line-height: 1;
+}
+
+.wpcalx-edit-series .dashicons,
+.wpcalx-delete-series .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.wpcalx-edit-series:hover {
+    color: #8e44ad;
+    border-color: #8e44ad;
+}
+
+.wpcalx-delete-series:hover {
+    color: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.wpcalx-cell-editor-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #fff;
+    line-height: 1;
+    padding: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.wpcalx-cell-editor-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.wpcalx-cell-editor-body {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    background: #fafafa;
+}
+
+.wpcalx-editor-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.wpcalx-tab-btn {
+    background: transparent;
+    border: none;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+}
+
+.wpcalx-tab-btn:hover {
+    color: #2271b1;
+    background: rgba(34, 113, 177, 0.05);
+}
+
+.wpcalx-tab-btn.active {
+    color: #2271b1;
+    border-bottom-color: #2271b1;
+}
+
+.wpcalx-tab-content {
+    display: none;
+}
+
+.wpcalx-tab-content.active {
+    display: block;
+}
+
+.wpcalx-style-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.wpcalx-style-grid .wpcalx-field:first-child {
+    grid-column: 1 / -1;
+}
+
+.wpcalx-cell-editor-footer {
+    padding: 14px 18px;
+    background: #f5f5f5;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+body.wpcalx-table-editor-open {
+    overflow: hidden;
+}
+
+/* Responsive */
+@media screen and (max-width: 782px) {
+    .wpcalx-table-editor-modal,
+    .wpcalx-cell-editor-modal {
+        padding: 0;
+    }
+
+    .wpcalx-table-editor-content,
+    .wpcalx-cell-editor-content {
+        margin: 0;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .wpcalx-style-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Editor Table Preview */
+.wpcalx-table-preview-container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 16px;
+    overflow: auto;
+    max-height: 500px;
+}
+
+.wpcalx-editor-table-wrapper {
+    width: 100%;
+}
+
+.wpcalx-editor-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 13px;
+    background: #fff;
+}
+
+.wpcalx-editor-table th,
+.wpcalx-editor-table td {
+    border: 1px solid #ddd;
+    padding: 8px 10px;
+    min-width: 80px;
+    text-align: left;
+}
+
+.wpcalx-editor-table th {
+    background: #f0f0f1;
+    font-weight: 600;
+}
+
+.wpcalx-editor-table .wpcalx-editable-cell {
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.wpcalx-editor-table .wpcalx-editable-cell:hover {
+    background-color: #e3f2fd !important;
+    outline: 2px solid #2196f3;
+    outline-offset: -2px;
+}
+
+.wpcalx-editor-table .wpcalx-editable-cell:hover::after {
+    content: '✎';
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 11px;
+    color: #2196f3;
+    font-weight: bold;
 }

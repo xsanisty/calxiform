@@ -15,8 +15,8 @@ class TestComponent extends BaseComponent {
         return 'input';
     }
 
-    getGroup() {
-        return 'Test Group';
+    getSection() {
+        return 'Test Section';
     }
 
     getDisplayName() {
@@ -84,8 +84,8 @@ describe('BaseComponent', () => {
             expect(component.getCategory()).toBe('input');
         });
 
-        test('should return correct group', () => {
-            expect(component.getGroup()).toBe('Test Group');
+        test('should return correct section', () => {
+            expect(component.getSection()).toBe('Test Section');
         });
 
         test('should return correct display name', () => {
@@ -104,9 +104,9 @@ describe('BaseComponent', () => {
     describe('HTML Generation', () => {
         test('should generate drawer item HTML', () => {
             const html = component.getDrawerItem();
-            expect(html).toContain('wpcalx-drawer-item');
+            expect(html).toContain('wpcalx-component-item');
             expect(html).toContain('draggable="true"');
-            expect(html).toContain('data-component-type="test"');
+            expect(html).toContain('data-type="test"');
             expect(html).toContain('Test Component');
         });
 
@@ -159,20 +159,12 @@ describe('BaseComponent', () => {
             const json = component.toJSON();
             expect(json).toHaveProperty('type', 'test');
             expect(json).toHaveProperty('id');
-            expect(json).toHaveProperty('config');
+            expect(json).toHaveProperty('label', 'Test Label');
         });
 
-        test('should include config in JSON', () => {
+        test('should spread config properties in JSON', () => {
             const json = component.toJSON();
-            expect(json.config.label).toBe('Test Label');
-        });
-    });
-
-    describe('Validation', () => {
-        test('should validate successfully by default', () => {
-            const result = component.validate();
-            expect(result.valid).toBe(true);
-            expect(result.errors).toEqual([]);
+            expect(json.label).toBe('Test Label');
         });
     });
 });

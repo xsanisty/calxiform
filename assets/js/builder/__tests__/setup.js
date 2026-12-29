@@ -3,13 +3,10 @@
  * Setup JSDOM environment for testing
  */
 
-// Mock DOM environment
-global.document = {
-    querySelector: jest.fn(),
-    querySelectorAll: jest.fn(),
-    createElement: jest.fn(),
-    createTextNode: jest.fn()
-};
+import { jest } from '@jest/globals';
+
+// Mock DOM environment - use real JSDOM since we're using jest-environment-jsdom
+// Just add any custom globals or mocks here
 
 // Mock jQuery
 global.jQuery = global.$ = jest.fn(() => ({

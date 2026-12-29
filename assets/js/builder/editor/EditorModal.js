@@ -2,8 +2,7 @@
  * EditorModal - Manages component editing modal
  */
 
-import { DOMUtils } from '../utils/DOMUtils.js';
-
+import { DOMUtils } from '../utils/DOMUtils.js';import { ValidationUtils } from '../utils/ValidationUtils.js';
 export class EditorModal {
     constructor() {
         this.modal = null;
@@ -26,19 +25,18 @@ export class EditorModal {
      */
     createModal() {
         const modalHTML = `
-            <div id="wpcalx-edit-modal" class="wpcalx-modal" style="display: none;">
-                <div class="wpcalx-modal-overlay"></div>
-                <div class="wpcalx-modal-content">
-                    <div class="wpcalx-modal-header">
-                        <h2 class="wpcalx-modal-title">Edit Component</h2>
-                        <button class="wpcalx-modal-close" aria-label="Close">
+            <div id="wpcalx-edit-modal" class="wpcalx-edit-modal" style="display: none;">
+                <div class="wpcalx-edit-modal-content">
+                    <div class="wpcalx-edit-modal-header">
+                        <h3>Edit Component</h3>
+                        <button class="wpcalx-edit-modal-close" aria-label="Close">
                             <span class="dashicons dashicons-no-alt"></span>
                         </button>
                     </div>
-                    <div class="wpcalx-modal-body">
+                    <div class="wpcalx-edit-modal-body">
                         <!-- Fields will be generated here -->
                     </div>
-                    <div class="wpcalx-modal-footer">
+                    <div class="wpcalx-edit-modal-footer">
                         <button class="button button-secondary wpcalx-modal-cancel">Cancel</button>
                         <button class="button button-primary wpcalx-modal-save">Save Changes</button>
                     </div>
@@ -64,7 +62,7 @@ export class EditorModal {
         if (!this.modal) return;
 
         // Close button
-        const closeBtn = this.modal.querySelector('.wpcalx-modal-close');
+        const closeBtn = this.modal.querySelector('.wpcalx-edit-modal-close');
         closeBtn?.addEventListener('click', () => this.close());
 
         // Cancel button
@@ -75,9 +73,12 @@ export class EditorModal {
         const saveBtn = this.modal.querySelector('.wpcalx-modal-save');
         saveBtn?.addEventListener('click', () => this.save());
 
-        // Overlay click
-        const overlay = this.modal.querySelector('.wpcalx-modal-overlay');
-        overlay?.addEventListener('click', () => this.close());
+        // Click outside to close
+        this.modal.addEventListener('click', (e) => {
+            if (e.target === this.modal) {
+                this.close();
+            }
+        });
 
         // ESC key
         document.addEventListener('keydown', (e) => {
@@ -97,13 +98,13 @@ export class EditorModal {
         this.saveCallback = onSave;
 
         // Update title
-        const title = this.modal.querySelector('.wpcalx-modal-title');
+        const title = this.modal.querySelector('.wpcalx-edit-modal-header h3');
         if (title) {
             title.textContent = `Edit ${component.getDisplayName()}`;
         }
 
-        // Generate form fields
-        this.renderFields(component);
+        // Generate and render fields
+        this.renderFields();
 
         // Show modal
         this.modal.style.display = 'block';
@@ -133,11 +134,11 @@ export class EditorModal {
      * Render form fields
      * @param {BaseComponent} component - Component to render fields for
      */
-    renderFields(component) {
-        const body = this.modal.querySelector('.wpcalx-modal-body');
-        if (!body) return;
+    renderFields() {
+        const body = this.modal.querySelector('.wpcalx-edit-modal-body');
+        if (!body || !this.currentComponent) return;
 
-        const fieldGroups = component.getEditorFields();
+        const fieldGroups = this.currentComponent.getEditorFields();
 
         let html = '<form class="wpcalx-edit-form">';
 
@@ -148,9 +149,15 @@ export class EditorModal {
                 html += `<h3 class="wpcalx-field-group-title">${DOMUtils.escapeHtml(group.title)}</h3>`;
             }
 
+            // Start grid container
+            html += '<div class="wpcalx-fields-grid">';
+
             group.fields.forEach(field => {
                 html += this.renderField(field);
             });
+
+            // Close grid container
+            html += '</div>';
 
             html += `</div>`;
         });
@@ -158,6 +165,197 @@ export class EditorModal {
         html += '</form>';
 
         body.innerHTML = html;
+
+        // Attach field event handlers
+        this.attachFieldHandlers();
+
+        // Initialize CodeMirror for formula fields
+        this.initializeCodeMirror();
+
+        // Call component's custom initializer if it exists
+        if (this.currentComponent.onEditorOpen) {
+            this.currentComponent.onEditorOpen(this.modal, body);
+        }
+    }
+
+    /**
+     * Attach field event handlers
+     */
+    attachFieldHandlers() {
+        const body = this.modal.querySelector('.wpcalx-edit-modal-body');
+        if (!body) return;
+
+        // Handle conditional field visibility
+        body.querySelectorAll('[data-conditional-field]').forEach(field => {
+            const targetFieldName = field.dataset.conditionalField;
+            const targetValue = field.dataset.conditionalValue;
+            const targetInput = body.querySelector(`[name="${targetFieldName}"]`);
+
+            if (targetInput) {
+                // Check initial state
+                const checkVisibility = () => {
+                    const currentValue = targetInput.value;
+                    if (currentValue == targetValue) {
+                        field.style.display = '';
+                    } else {
+                        field.style.display = 'none';
+                    }
+                };
+
+                checkVisibility();
+
+                // Listen for changes
+                targetInput.addEventListener('change', checkVisibility);
+            }
+        });
+
+        // Handle columns field change to update layout options
+        const columnsField = body.querySelector('[name="columns"]');
+        const layoutField = body.querySelector('[name="layout"]');
+
+        if (columnsField && layoutField && this.currentComponent.type === 'row') {
+            // Store original layout value from component config to restore if user returns to original column count
+            const originalLayout = this.currentComponent.config.layout || 'equal';
+            const originalColumns = parseInt(this.currentComponent.config.columns) || 2;
+            layoutField.dataset.originalLayout = originalLayout;
+            layoutField.dataset.originalColumns = originalColumns;
+
+            columnsField.addEventListener('change', (e) => {
+                this.updateLayoutOptions(layoutField, parseInt(e.target.value));
+            });
+        }
+
+        // Handle formula button clicks
+        body.querySelectorAll('.wpcalx-formula-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const textToInsert = btn.dataset.insert;
+                const wrapper = btn.closest('.wpcalx-formula-editor-wrapper');
+                if (wrapper) {
+                    const textarea = wrapper.querySelector('.wpcalx-formula-textarea');
+                    const cmInstance = textarea.nextSibling?.CodeMirror;
+
+                    if (cmInstance) {
+                        // Insert into CodeMirror
+                        const doc = cmInstance.getDoc();
+                        const cursor = doc.getCursor();
+                        doc.replaceRange(textToInsert, cursor);
+                        cmInstance.focus();
+                    } else {
+                        // Fallback to textarea
+                        const cursorPos = textarea.selectionStart;
+                        const textBefore = textarea.value.substring(0, cursorPos);
+                        const textAfter = textarea.value.substring(textarea.selectionEnd);
+                        textarea.value = textBefore + textToInsert + textAfter;
+                        textarea.selectionStart = textarea.selectionEnd = cursorPos + textToInsert.length;
+                        textarea.focus();
+                    }
+                }
+            });
+        });
+
+        // Handle custom button field clicks (e.g., editTable)
+        body.querySelectorAll('.wpcalx-field-button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const actionName = btn.dataset.action;
+
+                // Check if component has a custom button handler
+                if (this.currentComponent && typeof this.currentComponent[`on${actionName.charAt(0).toUpperCase()}${actionName.slice(1)}`] === 'function') {
+                    this.currentComponent[`on${actionName.charAt(0).toUpperCase()}${actionName.slice(1)}`](this.modal, body);
+                }
+            });
+        });
+    }
+
+    /**
+     * Update layout options based on column count
+     */
+    updateLayoutOptions(layoutSelect, columns) {
+        const currentValue = layoutSelect.value;
+        const originalLayout = layoutSelect.dataset.originalLayout;
+        const originalColumns = parseInt(layoutSelect.dataset.originalColumns);
+
+        let options = '<option value="equal">Equal Width</option>';
+
+        if (columns === 2) {
+            options += `
+                <option value="67-33">67% - 33%</option>
+                <option value="33-67">33% - 67%</option>
+                <option value="75-25">75% - 25%</option>
+                <option value="25-75">25% - 75%</option>
+            `;
+        } else if (columns === 3) {
+            options += `
+                <option value="50-25-25">50% - 25% - 25%</option>
+                <option value="25-50-25">25% - 50% - 25%</option>
+                <option value="25-25-50">25% - 25% - 50%</option>
+            `;
+        }
+
+        options += '<option value="custom">Custom Widths</option>';
+        layoutSelect.innerHTML = options;
+
+        // Determine which value to set
+        let valueToSet = 'equal';
+
+        // First priority: if returning to original column count, try to restore original layout
+        if (columns === originalColumns && originalLayout) {
+            const hasOriginalOption = Array.from(layoutSelect.options).some(opt => opt.value === originalLayout);
+            if (hasOriginalOption) {
+                valueToSet = originalLayout;
+            }
+        }
+
+        // Second priority: try to maintain the current value if it's still valid
+        if (valueToSet === 'equal' && currentValue) {
+            const hasCurrentOption = Array.from(layoutSelect.options).some(opt => opt.value === currentValue);
+            if (hasCurrentOption) {
+                valueToSet = currentValue;
+            }
+        }
+
+        layoutSelect.value = valueToSet;
+    }
+
+    /**
+     * Initialize CodeMirror for formula fields
+     */
+    initializeCodeMirror() {
+        // Check if CodeMirror is available
+        if (typeof CodeMirror === 'undefined') {
+            console.warn('CodeMirror not loaded - formula fields will use plain textarea');
+            return;
+        }
+
+        const body = this.modal.querySelector('.wpcalx-edit-modal-body');
+        if (!body) return;
+
+        // Initialize CodeMirror for all formula textareas
+        body.querySelectorAll('.wpcalx-formula-textarea').forEach(textarea => {
+            const cm = CodeMirror.fromTextArea(textarea, {
+                mode: 'javascript',
+                lineNumbers: true,
+                lineWrapping: true,
+                theme: 'default',
+                indentUnit: 2,
+                tabSize: 2,
+                matchBrackets: true,
+                autoCloseBrackets: true,
+                viewportMargin: Infinity,
+                extraKeys: {
+                    'Ctrl-Space': 'autocomplete'
+                }
+            });
+
+            // Store CodeMirror instance for later access
+            textarea.nextSibling.CodeMirror = cm;
+
+            // Update textarea on change
+            cm.on('change', () => {
+                cm.save();
+            });
+        });
     }
 
     /**
@@ -166,12 +364,34 @@ export class EditorModal {
      * @returns {string} Field HTML
      */
     renderField(field) {
-        const { type, name, label, value, helpText, options, rows } = field;
+        const { type, name, label, value, helpText, options, rows, conditional, width } = field;
 
         let fieldHTML = '';
         let inputHTML = '';
 
-        switch (type) {
+        // Compute width class for CSS Grid layout
+        const widthClass = width === 'full' ? ' wpcalx-field-full' : '';
+
+        // Handle conditional visibility
+        let conditionalAttr = '';
+        let conditionalStyle = '';
+        if (conditional) {
+            conditionalAttr = `data-conditional-field="${conditional.field}" data-conditional-value="${conditional.value}"`;
+            // Initially hide if condition not met
+            conditionalStyle = ' style="display:none;"';
+        }
+
+        // Check if component can render custom field first
+        if (this.currentComponent && typeof this.currentComponent.renderCustomField === 'function') {
+            const customHTML = this.currentComponent.renderCustomField(field);
+            if (customHTML) {
+                inputHTML = customHTML;
+            }
+        }
+
+        // If not handled by component, use default field types
+        if (!inputHTML) {
+            switch (type) {
             case 'text':
                 inputHTML = `<input type="text"
                                    name="${name}"
@@ -197,6 +417,38 @@ export class EditorModal {
                 inputHTML = `<textarea name="${name}"
                                       rows="${rows || 3}"
                                       class="wpcalx-field-input">${DOMUtils.escapeHtml(value || '')}</textarea>`;
+                break;
+
+            case 'wysiwyg':
+                // Generate unique ID for the textarea (required by wp.editor)
+                const textareaId = `wpcalx-wysiwyg-${name}-${Date.now()}`;
+                inputHTML = `<textarea id="${textareaId}"
+                                      name="${name}"
+                                      rows="${rows || 10}"
+                                      class="wpcalx-field-input wpcalx-wysiwyg-textarea">${DOMUtils.escapeHtml(value || '')}</textarea>`;
+                break;
+
+            case 'formula':
+                // Formula field with CodeMirror support
+                inputHTML = `<div class="wpcalx-formula-editor-wrapper">
+                                <textarea name="${name}"
+                                          rows="${rows || 4}"
+                                          class="wpcalx-field-input wpcalx-formula-textarea">${DOMUtils.escapeHtml(value || '')}</textarea>
+                                <div class="wpcalx-formula-buttons">
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="+">+</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="-">-</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="*">×</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="/">÷</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="(">(</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert=")">)</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="SUM()">SUM</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="AVG()">AVG</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="MIN()">MIN</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="MAX()">MAX</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="IF()">IF</button>
+                                    <button type="button" class="button wpcalx-formula-btn" data-insert="ROUND()">ROUND</button>
+                                </div>
+                            </div>`;
                 break;
 
             case 'select':
@@ -232,27 +484,24 @@ export class EditorModal {
                 inputHTML = this.renderOptionsListField(name, value);
                 break;
 
-            case 'data-series':
-                inputHTML = this.renderDataSeriesField(name, value);
-                break;
-
             default:
-                inputHTML = `<input type="text"
-                                   name="${name}"
-                                   value="${DOMUtils.escapeHtml(value || '')}"
-                                   class="wpcalx-field-input">`;
+                // Fallback for unknown types: create container for component to populate via onEditorOpen
+                inputHTML = `<div class="wpcalx-custom-field-container" data-field-name="${name}" data-field-type="${type}">
+                                <!-- Custom field content will be rendered here by component -->
+                             </div>`;
+        }
         }
 
         if (type === 'checkbox') {
             fieldHTML = `
-                <div class="wpcalx-field-row">
+                <div class="wpcalx-field${widthClass}"${conditionalAttr}${conditionalStyle}>
                     ${inputHTML}
                     ${helpText ? `<p class="wpcalx-field-help">${DOMUtils.escapeHtml(helpText)}</p>` : ''}
                 </div>
             `;
         } else {
             fieldHTML = `
-                <div class="wpcalx-field-row">
+                <div class="wpcalx-field${widthClass}"${conditionalAttr}${conditionalStyle}>
                     ${label && type !== 'button' ? `<label class="wpcalx-field-label">${DOMUtils.escapeHtml(label)}</label>` : ''}
                     ${inputHTML}
                     ${helpText ? `<p class="wpcalx-field-help">${DOMUtils.escapeHtml(helpText)}</p>` : ''}
@@ -357,10 +606,49 @@ export class EditorModal {
 
         const formData = this.getFormData();
 
-        // Validate
-        const validation = this.currentComponent.validate();
+        // Clear previous validation errors
+        document.querySelectorAll('.wpcalx-field-error').forEach(el => {
+            el.classList.remove('wpcalx-field-error');
+        });
+        document.querySelectorAll('.wpcalx-error-message').forEach(el => {
+            el.remove();
+        });
+
+        // Validate using ValidationUtils
+        const componentData = {
+            type: this.currentComponent.type,
+            id: this.currentComponent.id,
+            ...formData
+        };
+        const validation = ValidationUtils.validateComponent(componentData);
+
         if (!validation.valid) {
-            DOMUtils.showNotification('Please fix validation errors: ' + validation.errors.join(', '), 'error');
+            // Show notification with error count
+            DOMUtils.showNotification(`Validation failed: ${validation.errors.join(', ')}`, 'error');
+
+            // Highlight fields with errors
+            validation.errors.forEach(error => {
+                // Find the field that has the error
+                const errorLower = error.toLowerCase();
+                let fieldName = null;
+
+                if (errorLower.includes('name')) fieldName = 'name';
+                else if (errorLower.includes('formula')) fieldName = 'formula';
+                else if (errorLower.includes('row')) fieldName = 'rows';
+                else if (errorLower.includes('column')) fieldName = 'cols';
+
+                if (fieldName) {
+                    const field = document.querySelector(`[name="${fieldName}"]`);
+                    if (field) {
+                        field.classList.add('wpcalx-field-error');
+                        const errorMsg = document.createElement('div');
+                        errorMsg.className = 'wpcalx-error-message';
+                        errorMsg.textContent = error;
+                        field.parentElement.appendChild(errorMsg);
+                    }
+                }
+            });
+
             return;
         }
 

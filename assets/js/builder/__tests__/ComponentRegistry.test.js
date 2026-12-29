@@ -59,7 +59,9 @@ describe('ComponentRegistry', () => {
             const json = {
                 type: 'number',
                 id: 'comp-123',
-                config: { label: 'Age', min: 0, max: 100 }
+                label: 'Age',
+                min: 0,
+                max: 100
             };
             const component = registry.createFromJSON(json);
             expect(component).toBeInstanceOf(NumberComponent);
@@ -99,41 +101,39 @@ describe('ComponentRegistry', () => {
             const html = registry.generateDrawerHTML();
             expect(html).toContain('wpcalx-drawer-header');
             expect(html).toContain('wpcalx-drawer-body');
-            expect(html).toContain('wpcalx-drawer-category');
         });
 
-        test('should include all categories in drawer', () => {
+        test('should include all category tabs', () => {
             const html = registry.generateDrawerHTML();
-            expect(html).toContain('Input Fields');
-            expect(html).toContain('Display Elements');
+            expect(html).toContain('Inputs');
+            expect(html).toContain('Outputs');
             expect(html).toContain('Layout');
             expect(html).toContain('Advanced');
         });
 
         test('should group components within categories', () => {
             const html = registry.generateDrawerHTML();
-            expect(html).toContain('Text &amp; Number');
-            expect(html).toContain('Selection');
-            expect(html).toContain('Structure');
-            expect(html).toContain('Content');
+            // Check for actual group names in the HTML
+            expect(html).toContain('<h4>');  // Groups should be rendered as h4 headers
+            expect(html).toContain('Text & Number');  // Not escaped in plain text
         });
 
         test('should include drawer items with correct attributes', () => {
             const html = registry.generateDrawerHTML();
-            expect(html).toContain('wpcalx-drawer-item');
+            expect(html).toContain('wpcalx-component-item');
             expect(html).toContain('draggable="true"');
-            expect(html).toContain('data-component-type');
+            expect(html).toContain('data-type');
         });
     });
 
     describe('Component Validation', () => {
         test('should validate component with type', () => {
-            const result = registry.validate({ type: 'text', config: {} });
+            const result = registry.validate({ type: 'text', id: 'test-id', name: 'test' });
             expect(result.valid).toBe(true);
         });
 
         test('should fail validation without type', () => {
-            const result = registry.validate({ config: {} });
+            const result = registry.validate({ id: 'test-id' });
             expect(result.valid).toBe(false);
             expect(result.errors).toContain('Component type is required');
         });

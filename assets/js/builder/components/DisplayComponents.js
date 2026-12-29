@@ -17,7 +17,7 @@ export class ResultComponent extends BaseComponent {
         return 'display';
     }
 
-    getGroup() {
+    getSection() {
         return 'Results';
     }
 
@@ -39,7 +39,7 @@ export class ResultComponent extends BaseComponent {
         const format = this.config.format || 'number';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
+            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
                 <div class="wpcalx-component-header">
                     <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
                     <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
@@ -85,12 +85,12 @@ export class ResultComponent extends BaseComponent {
                 title: 'Formula',
                 fields: [
                     {
-                        type: 'textarea',
+                        type: 'formula',
                         name: 'formula',
                         label: 'Formula',
                         value: this.config.formula || '',
                         helpText: 'Use field names and operators (e.g., price * quantity)',
-                        rows: 3
+                        rows: 4
                     },
                     {
                         type: 'select',
@@ -120,6 +120,33 @@ export class ResultComponent extends BaseComponent {
                 ]
             }
         ];
+    }
+
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Result';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update formula display
+            const resultPreview = preview.querySelector('.wpcalx-result-preview');
+            if (resultPreview) {
+                const formula = newConfig.formula || '';
+                resultPreview.innerHTML = `<strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}`;
+            }
+
+            // Update format info
+            const infoDiv = preview.querySelector('.wpcalx-field-info');
+            if (infoDiv) {
+                const format = newConfig.format || 'number';
+                infoDiv.textContent = `Format: ${format}`;
+            }
+        }
+
+        return true; // Handled update
     }
 
     getPreviewContent() {
@@ -158,7 +185,7 @@ export class DisplayComponent extends BaseComponent {
         return 'display';
     }
 
-    getGroup() {
+    getSection() {
         return 'Results';
     }
 
@@ -216,12 +243,12 @@ export class DisplayComponent extends BaseComponent {
                         helpText: 'Internal label, not shown to users'
                     },
                     {
-                        type: 'textarea',
+                        type: 'formula',
                         name: 'formula',
                         label: 'Formula',
                         value: this.config.formula || '',
                         helpText: 'Use field names and operators',
-                        rows: 3
+                        rows: 4
                     },
                     {
                         type: 'select',
@@ -258,6 +285,33 @@ export class DisplayComponent extends BaseComponent {
                 ]
             }
         ];
+    }
+
+    onUpdate(element, oldConfig, newConfig) {
+        // Update title
+        const title = element.querySelector('.wpcalx-component-title');
+        if (title) {
+            title.textContent = newConfig.label || 'Display';
+        }
+
+        const preview = element.querySelector('.wpcalx-component-preview');
+        if (preview) {
+            // Update formula display
+            const resultPreview = preview.querySelector('.wpcalx-result-preview');
+            if (resultPreview) {
+                const formula = newConfig.formula || '';
+                resultPreview.innerHTML = `<strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}`;
+            }
+
+            // Update format info
+            const infoDiv = preview.querySelector('.wpcalx-field-info');
+            if (infoDiv) {
+                const format = newConfig.format || 'number';
+                infoDiv.textContent = `Format: ${format} (inline display)`;
+            }
+        }
+
+        return true; // Handled update
     }
 
     getPreviewContent() {

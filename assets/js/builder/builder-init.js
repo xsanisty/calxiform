@@ -107,37 +107,68 @@ import { DOMUtils } from './utils/DOMUtils.js';
         const calculatorIdInput = document.getElementById('wpcalx-calculator-id');
         const configTextarea = document.getElementById('wpcalx-calculator-config');
 
+        console.log('Loading existing config...');
+        console.log('Calculator ID input:', calculatorIdInput);
+        console.log('Config textarea:', configTextarea);
+
         if (calculatorIdInput) {
             const calculatorId = parseInt(calculatorIdInput.value);
             if (calculatorId) {
                 configManager.calculatorId = calculatorId;
+                console.log('Set calculator ID:', calculatorId);
             }
         }
 
         if (configTextarea) {
             const configText = configTextarea.value;
+            console.log('Config text length:', configText ? configText.length : 0);
+            console.log('Config text:', configText);
+
             if (configText && configText.trim() && configText !== '{}') {
                 try {
-                    const components = JSON.parse(configText);
-                    if (Array.isArray(components) && components.length > 0) {
+                    const parsed = JSON.parse(configText);
+                    console.log('Parsed components:', parsed);
+
+                    // Handle both formats: direct array or object with components property
+                    let components;
+                    if (Array.isArray(parsed)) {
+                        // Direct array format: [...]
+                        components = parsed;
+                    } else if (parsed.components && Array.isArray(parsed.components)) {
+                        // Object format: { components: [...] }
+                        components = parsed.components;
+                    } else {
+                        console.log('Config is not in expected format:', parsed);
+                        return;
+                    }
+
+                    if (components.length > 0) {
                         const config = {
                             name: '',
                             description: '',
                             components: components
                         };
 
+                        console.log('Loading configuration with', components.length, 'components');
                         // Load configuration into builder
                         builder.loadConfiguration(config);
 
                         // Update component counter to avoid ID conflicts
                         updateComponentCounter(builder, components);
 
-                        console.log('Loaded existing configuration with', components.length, 'components');
+                        console.log('✓ Loaded existing configuration with', components.length, 'components');
+                    } else {
+                        console.log('Components array is empty');
                     }
                 } catch (e) {
                     console.error('Failed to parse config:', e);
+                    console.error('Config text that failed:', configText);
                 }
+            } else {
+                console.log('No valid config text found (empty, whitespace, or "{}")');
             }
+        } else {
+            console.log('Config textarea not found in DOM');
         }
     }
 
@@ -167,7 +198,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
      */
     function setupToolbar(builder, configManager, previewRenderer) {
         // Save button
-        const saveBtn = document.getElementById('wpcalx-save-btn');
+        const saveBtn = document.getElementById('wpcalx-save-config');
         if (saveBtn) {
             saveBtn.addEventListener('click', async () => {
                 // Get name and description from form
@@ -195,7 +226,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
         }
 
         // Preview button
-        const previewBtn = document.getElementById('wpcalx-preview-btn');
+        const previewBtn = document.getElementById('wpcalx-preview-calc');
         if (previewBtn) {
             previewBtn.addEventListener('click', () => {
                 const components = builder.getAllComponents();
@@ -205,7 +236,8 @@ import { DOMUtils } from './utils/DOMUtils.js';
                     return;
                 }
 
-                previewRenderer.open(components);
+                // Pass rootComponent which contains the entire tree
+                previewRenderer.open(builder.rootComponent);
             });
         }
 
@@ -220,22 +252,126 @@ import { DOMUtils } from './utils/DOMUtils.js';
             });
         }
 
-        // Export JSON button
-        const exportBtn = document.getElementById('wpcalx-export-json-btn');
+        // View JSON button
+        const exportBtn = document.getElementById('wpcalx-view-json');
         if (exportBtn) {
             exportBtn.addEventListener('click', () => {
                 const json = configManager.exportJSON();
+                showJSONModal(json);
+            });
+        }
 
-                // Download as file
-                const blob = new Blob([json], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'calculator-config.json';
-                a.click();
-                URL.revokeObjectURL(url);
+        /**
+         * Show JSON in modal
+         */
+        function showJSONModal(json) {
+            // Create modal if not exists
+            let modal = document.getElementById('wpcalx-json-modal');
+            if (!modal) {
+                const modalHTML = `
+                    <div id="wpcalx-json-modal" class="wpcalx-json-modal" style="display: none;">
+                        <div class="wpcalx-json-modal-content">
+                            <div class="wpcalx-json-modal-header">
+                                <h3>Configuration JSON</h3>
+                                <button class="wpcalx-json-modal-close" aria-label="Close">×</button>
+                            </div>
+                            <div class="wpcalx-json-modal-body">
+                                <div class="wpcalx-json-actions" style="margin-bottom: 15px; display: flex; gap: 10px;">
+                                    <button type="button" class="button" id="wpcalx-copy-json">
+                                        <span class="dashicons dashicons-clipboard"></span> Copy to Clipboard
+                                    </button>
+                                    <button type="button" class="button" id="wpcalx-download-json">
+                                        <span class="dashicons dashicons-download"></span> Download JSON
+                                    </button>
+                                </div>
+                                <pre id="wpcalx-json-content" style="background: #f5f5f5; padding: 15px; border-radius: 4px; max-height: 500px; overflow: auto; font-size: 12px; line-height: 1.5;"></pre>
+                            </div>
+                            <div class="wpcalx-json-modal-footer">
+                                <button type="button" class="button button-secondary wpcalx-json-close-btn">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', modalHTML);
+                modal = document.getElementById('wpcalx-json-modal');
 
-                DOMUtils.showNotification('Configuration exported', 'success');
+                // Attach close handlers (header and footer)
+                modal.querySelectorAll('.wpcalx-json-modal-close, .wpcalx-json-close-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        modal.style.display = 'none';
+                        document.body.classList.remove('wpcalx-modal-open');
+                    });
+                });
+
+                // Backdrop click
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                        document.body.classList.remove('wpcalx-modal-open');
+                    }
+                });
+
+                // Copy button
+                document.getElementById('wpcalx-copy-json')?.addEventListener('click', () => {
+                    const jsonText = document.getElementById('wpcalx-json-content').textContent;
+                    navigator.clipboard.writeText(jsonText).then(() => {
+                        DOMUtils.showNotification('JSON copied to clipboard', 'success');
+                    }).catch(() => {
+                        DOMUtils.showNotification('Failed to copy JSON', 'error');
+                    });
+                });
+
+                // Download button
+                document.getElementById('wpcalx-download-json')?.addEventListener('click', () => {
+                    const jsonText = document.getElementById('wpcalx-json-content').textContent;
+                    const blob = new Blob([jsonText], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'calculator-config.json';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    DOMUtils.showNotification('JSON downloaded', 'success');
+                });
+            }
+
+            // Format and display JSON
+            const jsonContent = modal.querySelector('#wpcalx-json-content');
+            if (jsonContent) {
+                try {
+                    const formatted = JSON.stringify(JSON.parse(json), null, 2);
+                    jsonContent.textContent = formatted;
+                } catch (e) {
+                    jsonContent.textContent = json;
+                }
+            }
+
+            // Show modal
+            modal.style.display = 'block';
+            document.body.classList.add('wpcalx-modal-open');
+        }
+
+        // Toggle drawer button (now inside drawer)
+        const drawer = document.getElementById('wpcalx-drawer');
+        if (drawer) {
+            // Add toggle button to drawer header via delegation
+            drawer.addEventListener('click', (e) => {
+                const toggleBtn = e.target.closest('.wpcalx-drawer-toggle');
+                if (toggleBtn) {
+                    drawer.classList.toggle('wpcalx-drawer-collapsed');
+                    const icon = toggleBtn.querySelector('.dashicons');
+                    if (icon) {
+                        if (drawer.classList.contains('wpcalx-drawer-collapsed')) {
+                            icon.classList.remove('dashicons-arrow-right-alt2');
+                            icon.classList.add('dashicons-arrow-left-alt2');
+                            toggleBtn.setAttribute('title', 'Expand Components Panel');
+                        } else {
+                            icon.classList.remove('dashicons-arrow-left-alt2');
+                            icon.classList.add('dashicons-arrow-right-alt2');
+                            toggleBtn.setAttribute('title', 'Collapse Components Panel');
+                        }
+                    }
+                }
             });
         }
 
@@ -263,22 +399,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
                 });
 
                 input.click();
-            });
-        }
-
-        // Toggle drawer button
-        const toggleDrawerBtn = document.getElementById('wpcalx-toggle-drawer-btn');
-        if (toggleDrawerBtn) {
-            toggleDrawerBtn.addEventListener('click', () => {
-                const drawer = document.querySelector(builder.drawerSelector);
-                if (drawer) {
-                    drawer.classList.toggle('wpcalx-drawer-collapsed');
-                    const icon = toggleDrawerBtn.querySelector('.dashicons');
-                    if (icon) {
-                        icon.classList.toggle('dashicons-arrow-left-alt2');
-                        icon.classList.toggle('dashicons-arrow-right-alt2');
-                    }
-                }
             });
         }
     }
