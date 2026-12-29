@@ -1,14 +1,15 @@
 <?php
 /**
  * Plugin Name: CalxiForm
- * Plugin URI: https://github.com/xsanisty/calx.js
+ * Plugin URI: https://github.com/xsanisty/wp-calx
  * Description: Build calculators with spreadsheet formulas, and put them on your pages
  * Version: 1.1.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
- * Author: Sanisty
+ * Author: Xsanisty
  * Author URI: https://github.com/xsanisty
  * License: MIT
+ * License URI: https://opensource.org/licenses/MIT
  * Text Domain: calxiform
  */
 

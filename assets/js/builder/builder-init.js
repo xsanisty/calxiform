@@ -28,8 +28,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
     }
 
     function init() {
-        console.log('Initializing CalxiForm Builder (Modular)...');
-
         // Create main builder instance
         const builder = new CalxBuilder({
             canvasSelector: '#calxiform-canvas-drop-zone',
@@ -67,77 +65,27 @@ import { DOMUtils } from './utils/DOMUtils.js';
             previewRenderer,
             configManager
         };
-
-        console.log('CalxiForm Builder initialized successfully');
     }
 
     /**
      * Load existing configuration from page
      */
     function loadExistingConfig(builder, configManager) {
-        const calculatorIdInput = document.getElementById('calxiform-calculator-id');
-        const configTextarea = document.getElementById('calxiform-calculator-config');
+        configManager.calculatorId = parseInt(document.getElementById('calxiform-calculator-id')?.value) || null;
 
-        console.log('Loading existing config...');
-        console.log('Calculator ID input:', calculatorIdInput);
-        console.log('Config textarea:', configTextarea);
+        const text = document.getElementById('calxiform-calculator-config')?.value.trim();
+        if (!text) return;
 
-        if (calculatorIdInput) {
-            const calculatorId = parseInt(calculatorIdInput.value);
-            if (calculatorId) {
-                configManager.calculatorId = calculatorId;
-                console.log('Set calculator ID:', calculatorId);
-            }
-        }
+        try {
+            const config = JSON.parse(text);
 
-        if (configTextarea) {
-            const configText = configTextarea.value;
-            console.log('Config text length:', configText ? configText.length : 0);
-            console.log('Config text:', configText);
+            // Older versions saved the list of components only
+            const components = Array.isArray(config) ? config : config.components;
+            if (!Array.isArray(components)) return;
 
-            if (configText && configText.trim() && configText !== '{}') {
-                try {
-                    const parsed = JSON.parse(configText);
-                    console.log('Parsed components:', parsed);
-
-                    // Handle both formats: direct array or object with components property
-                    let components;
-                    if (Array.isArray(parsed)) {
-                        // Direct array format: [...]
-                        components = parsed;
-                    } else if (parsed.components && Array.isArray(parsed.components)) {
-                        // Object format: { components: [...] }
-                        components = parsed.components;
-                    } else {
-                        console.log('Config is not in expected format:', parsed);
-                        return;
-                    }
-
-                    if (components.length > 0 || parsed.settings) {
-                        const config = {
-                            name: '',
-                            description: '',
-                            settings: parsed.settings,
-                            components: components
-                        };
-
-                        console.log('Loading configuration with', components.length, 'components');
-                        // Load configuration into builder
-                        builder.loadConfiguration(config);
-
-                        console.log('✓ Loaded existing configuration with', components.length, 'components');
-                    } else {
-                        console.log('Components array is empty');
-                    }
-                } catch (e) {
-                    console.error('Failed to parse config:', e);
-                    console.error('Config text that failed:', configText);
-                }
-            } else {
-                console.log('No valid config text found (empty, whitespace, or "{}")');
-            }
-        } else {
-            console.log('Config textarea not found in DOM');
+            builder.loadConfiguration({ name: '', description: '', settings: config.settings, components });
+        } catch (error) {
+            console.error('Failed to load the calculator:', error);
         }
     }
 

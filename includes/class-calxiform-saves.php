@@ -216,6 +216,13 @@ class CalxiForm_Saves {
      * Administrators have it in the menu of the plugin, other users don't see that menu
      */
     public function add_menu() {
+        // Opened with the button in the list of calculators
+        add_submenu_page('', 'Saved Data', 'Saved Data', 'manage_options', 'calxiform-saved-data', array($this, 'render_admin_page'));
+
+        if (!$this->is_used()) {
+            return;
+        }
+
         $page = array('My Saved Calculators', 'My Saved Calculators', 'read', 'calxiform-saved', array($this, 'render_my_page'));
 
         if (current_user_can('manage_options')) {
@@ -223,16 +230,27 @@ class CalxiForm_Saves {
         } else {
             add_menu_page(...array_merge($page, array('dashicons-calculator', 30)));
         }
+    }
 
-        // Opened with the button in the list of calculators
-        add_submenu_page('', 'Saved Data', 'Saved Data', 'manage_options', 'calxiform-saved-data', array($this, 'render_admin_page'));
+    /**
+     * True if a calculator has a save button, or the user has saved something before
+     */
+    private function is_used() {
+        global $wpdb;
+        return (bool) $wpdb->get_var($wpdb->prepare(
+            'SELECT EXISTS(SELECT 1 FROM %i WHERE config LIKE %s) OR EXISTS(SELECT 1 FROM %i WHERE user_id = %d)',
+            $wpdb->prefix . 'calxiform_calculators',
+            '%' . $wpdb->esc_like('"type":"save"') . '%',
+            $this->table_name,
+            get_current_user_id()
+        ));
     }
 
     /**
      * Link in the menu with the name of the user, also on the site
      */
     public function add_toolbar_link($toolbar) {
-        if (is_user_logged_in()) {
+        if (is_user_logged_in() && $this->is_used()) {
             $toolbar->add_node(array(
                 'parent' => 'user-actions',
                 'id' => 'calxiform-saved',

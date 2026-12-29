@@ -14,14 +14,14 @@ if (!defined('ABSPATH')) {
 <?php $this->documentation_image('save-dialog', 'The dialog of the Save button, with a name for the saved calculator'); ?>
 
 <h3>For users</h3>
-<p>Users find what they saved under <strong>My Saved Calculators</strong> in the admin menu, and in the menu with their name in the toolbar. <strong>Open</strong> shows the calculator on its page with the saved values. Saving it again can change it or make a new one.</p>
+<p>If a calculator has a Save button, users find what they saved under <strong>My Saved Calculators</strong> in the admin menu, and in the menu with their name in the toolbar. <strong>Open</strong> shows the calculator on its page with the saved values. Saving it again can change it or make a new one.</p>
 <?php $this->documentation_image('my-saved', 'The list My Saved Calculators'); ?>
 <p>If your users don't see the admin area, put the list on a page: <code>[calxiform_saved]</code></p>
 
 <h3>For administrators</h3>
 <p>In the list of calculators, <strong>Saved Data</strong> shows what all users saved with a calculator.</p>
 <?php $this->documentation_image('saved-data', 'The saved data of a calculator, with the values of a user'); ?>
-<p>If you delete a calculator or a user, the saved data is deleted too.</p>
+<p>If you delete a calculator, a user or the plugin, the saved data is deleted too.</p>
 
 <h2>Print</h2>
 <p>Downloads the calculator as a PDF, with the values and charts of that moment. Set the title, paper size and orientation in the settings of the button.</p>

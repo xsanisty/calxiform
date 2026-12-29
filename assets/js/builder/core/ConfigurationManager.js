@@ -230,7 +230,6 @@ export class ConfigurationManager {
     setupAutoSave(interval = 60000) {
         setInterval(() => {
             if (this.hasDirtyChanges() && this.calculatorId) {
-                console.log('Auto-saving...');
                 this.save().catch(e => {
                     console.error('Auto-save failed:', e);
                 });

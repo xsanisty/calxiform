@@ -495,8 +495,6 @@ export class CalxBuilder {
      * @param {Object} config - Configuration to load
      */
     loadConfiguration(config) {
-        console.log('CalxBuilder.loadConfiguration called with:', config);
-
         // Clear current state
         this.clear();
 
@@ -507,12 +505,9 @@ export class CalxBuilder {
 
         // Load components
         if (config.components && Array.isArray(config.components)) {
-            console.log('Loading', config.components.length, 'components...');
-            config.components.forEach((componentData, index) => {
-                console.log(`Loading component ${index + 1}:`, componentData);
+            config.components.forEach(componentData => {
                 this.loadComponent(componentData);
             });
-            console.log('✓ All components loaded');
         } else {
             console.warn('No components array found in config');
         }
@@ -524,8 +519,6 @@ export class CalxBuilder {
      * @param {string} targetSelector - Target container selector
      */
     loadComponent(componentData, targetSelector = null) {
-        console.log('loadComponent called:', componentData.type, componentData.id, 'target:', targetSelector);
-
         const component = this.addComponent(componentData.type, componentData, targetSelector);
 
         // Find parent component and add as child
@@ -546,8 +539,6 @@ export class CalxBuilder {
 
         // Load nested components
         if (component.isDroppable() && componentData.components) {
-            console.log('Loading nested components for', component.type, component.id);
-
             if (component.type === 'row') {
                 // Load into columns
                 componentData.components.forEach(nestedData => {

@@ -61,7 +61,7 @@ Yes, with the save button. They have to be logged in. They find what they saved 
 
 = What data does the plugin keep? =
 
-The values that logged-in users save, until they, you or the deletion of their account removes them. For the usage it only keeps totals for each day, nothing about the visitor. All of it stays in the database of your site.
+The calculators, and the values that logged-in users save, until they, you or the deletion of their account removes them. For the usage it only keeps totals for each day, nothing about the visitor. All of it stays in the database of your site, and is deleted when you delete the plugin.
 
 = Does it load anything from other servers? =
 
@@ -75,6 +75,15 @@ No. All scripts are part of the plugin.
 4. Insert a calculator from the page editor
 5. The calculator as a PDF
 6. The usage of the calculators
+
+== Source Code ==
+
+The plugin is developed at https://github.com/xsanisty/wp-calx. These libraries are part of it in their minified form:
+
+* Calx 3.1.2 (MIT): https://github.com/xsanisty/calx.js
+* Chart.js 4.4.0 (MIT): https://github.com/chartjs/Chart.js/tree/v4.4.0
+* DataTables 1.13.7 (MIT): https://github.com/DataTables/DataTables/tree/1.13.7
+* jsPDF 4.2.1 (MIT): https://github.com/parallax/jsPDF/tree/v4.2.1
 
 == Changelog ==
 

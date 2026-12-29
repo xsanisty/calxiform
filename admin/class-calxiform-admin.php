@@ -149,20 +149,10 @@ class CalxiForm_Admin {
             // Enqueue WordPress editor (TinyMCE) for WYSIWYG support
             wp_enqueue_editor();
 
-            // CodeMirror, the code editor
-            $codemirror = CALXIFORM_PLUGIN_URL . 'assets/vendor/codemirror/';
-            wp_enqueue_style('codemirror', $codemirror . 'codemirror.min.css', array(), '5.65.16');
-            wp_enqueue_style('codemirror-hint', $codemirror . 'show-hint.min.css', array('codemirror'), '5.65.16');
-            wp_enqueue_script('codemirror', $codemirror . 'codemirror.min.js', array(), '5.65.16', true);
-
-            foreach (array('javascript', 'closebrackets', 'matchbrackets', 'show-hint', 'javascript-hint') as $addon) {
-                wp_enqueue_script('codemirror-' . $addon, $codemirror . $addon . '.min.js', array('codemirror'), '5.65.16', true);
-            }
-
             wp_enqueue_style(
                 'calxiform-builder',
                 CALXIFORM_PLUGIN_URL . 'assets/css/builder.css',
-                array('codemirror'),
+                array('wp-codemirror'),
                 calxiform_asset_version('assets/css/builder.css')
             );
 
@@ -179,7 +169,7 @@ class CalxiForm_Admin {
             wp_enqueue_script(
                 'calxiform-builder',
                 CALXIFORM_PLUGIN_URL . 'assets/js/builder/builder-init.js',
-                array('jquery', 'chartjs'),
+                array('jquery', 'chartjs', 'wp-codemirror'),
                 calxiform_asset_version('assets/js/builder/builder-init.js'),
                 true
             );
