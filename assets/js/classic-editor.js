@@ -5,24 +5,16 @@
     'use strict';
 
     tinymce.PluginManager.add('wpcalx', function(editor) {
-        var calculators = (window.wpcalxEditor || {}).calculators || [];
-
-        var menu = calculators.map(function(calculator) {
-            return {
-                text: calculator.name,
-                onclick: function() {
-                    // A paragraph of its own, also when the cursor is in a text
-                    editor.insertContent('<p>[wpcalx id="' + calculator.id + '"]</p>');
-                }
-            };
-        });
-
         editor.addButton('wpcalx', {
-            type: 'menubutton',
-            text: 'Calculator',
-            icon: false,
-            tooltip: 'Insert a calculator',
-            menu: menu.length ? menu : [{ text: 'There are no calculators yet', disabled: true }]
+            icon: 'wpcalx',
+            tooltip: 'WP Calx',
+            onclick: function() {
+                window.wpcalxOpenDialog(function(id) {
+                    // A paragraph of its own, also when the cursor is in a text
+                    editor.focus();
+                    editor.insertContent('<p>[wpcalx id="' + id + '"]</p>');
+                });
+            }
         });
     });
 })(window.tinymce);

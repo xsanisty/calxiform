@@ -87,14 +87,14 @@ class WPCalx_Admin {
         // Enqueue DataTables
         wp_enqueue_style(
             'datatables',
-            'https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css',
+            WPCALX_PLUGIN_URL . 'assets/vendor/datatables/jquery.dataTables.min.css',
             array(),
             '1.13.7'
         );
 
         wp_enqueue_script(
             'datatables',
-            'https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js',
+            WPCALX_PLUGIN_URL . 'assets/vendor/datatables/jquery.dataTables.min.js',
             array('jquery'),
             '1.13.7',
             true
@@ -131,75 +131,15 @@ class WPCalx_Admin {
             // Enqueue WordPress editor (TinyMCE) for WYSIWYG support
             wp_enqueue_editor();
 
-            // Enqueue CodeMirror
-            wp_enqueue_style(
-                'codemirror',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css',
-                array(),
-                '5.65.16'
-            );
+            // CodeMirror, the code editor
+            $codemirror = WPCALX_PLUGIN_URL . 'assets/vendor/codemirror/';
+            wp_enqueue_style('codemirror', $codemirror . 'codemirror.min.css', array(), '5.65.16');
+            wp_enqueue_style('codemirror-hint', $codemirror . 'show-hint.min.css', array('codemirror'), '5.65.16');
+            wp_enqueue_script('codemirror', $codemirror . 'codemirror.min.js', array(), '5.65.16', true);
 
-            wp_enqueue_style(
-                'codemirror-theme-monokai',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css',
-                array('codemirror'),
-                '5.65.16'
-            );
-
-            wp_enqueue_style(
-                'codemirror-hint',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css',
-                array('codemirror'),
-                '5.65.16'
-            );
-
-            wp_enqueue_script(
-                'codemirror',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js',
-                array(),
-                '5.65.16',
-                true
-            );
-
-            wp_enqueue_script(
-                'codemirror-mode-javascript',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js',
-                array('codemirror'),
-                '5.65.16',
-                true
-            );
-
-            wp_enqueue_script(
-                'codemirror-closebrackets',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js',
-                array('codemirror'),
-                '5.65.16',
-                true
-            );
-
-            wp_enqueue_script(
-                'codemirror-matchbrackets',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js',
-                array('codemirror'),
-                '5.65.16',
-                true
-            );
-
-            wp_enqueue_script(
-                'codemirror-show-hint',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js',
-                array('codemirror'),
-                '5.65.16',
-                true
-            );
-
-            wp_enqueue_script(
-                'codemirror-javascript-hint',
-                'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js',
-                array('codemirror', 'codemirror-show-hint'),
-                '5.65.16',
-                true
-            );
+            foreach (array('javascript', 'closebrackets', 'matchbrackets', 'show-hint', 'javascript-hint') as $addon) {
+                wp_enqueue_script('codemirror-' . $addon, $codemirror . $addon . '.min.js', array('codemirror'), '5.65.16', true);
+            }
 
             wp_enqueue_style(
                 'wpcalx-builder',

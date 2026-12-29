@@ -1,0 +1,149 @@
+/* Dialog to insert a calculator, see assets/js/insert-dialog.js */
+.wpcalx-dialog {
+    width: min(720px, calc(100vw - 32px));
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    color: #1d2327;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+}
+
+.wpcalx-dialog-preview {
+    width: min(960px, calc(100vw - 32px));
+}
+
+.wpcalx-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.wpcalx-dialog-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 80px);
+}
+
+.wpcalx-dialog header,
+.wpcalx-dialog footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+}
+
+.wpcalx-dialog header {
+    justify-content: space-between;
+    background: #2271b1;
+}
+
+.wpcalx-dialog h2 {
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.wpcalx-dialog header .wpcalx-dialog-close {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.wpcalx-dialog footer {
+    justify-content: flex-end;
+    border-top: 1px solid #e5e5e5;
+    background: #f9f9f9;
+}
+
+.wpcalx-dialog footer:empty {
+    display: none;
+}
+
+.wpcalx-dialog-list footer {
+    justify-content: flex-start;
+}
+
+.wpcalx-dialog-body {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 20px;
+    overflow-y: auto;
+}
+
+.wpcalx-dialog table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.wpcalx-dialog tr + tr {
+    border-top: 1px solid #e5e5e5;
+}
+
+.wpcalx-dialog td {
+    padding: 12px 0;
+    vertical-align: middle;
+}
+
+.wpcalx-dialog td:last-child {
+    width: 1%;
+    padding-left: 16px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.wpcalx-dialog td strong {
+    display: block;
+    font-size: 14px;
+}
+
+.wpcalx-dialog td span {
+    color: #646970;
+}
+
+.wpcalx-dialog-preview .wpcalx-dialog-body {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+
+.wpcalx-dialog iframe {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 220px);
+    border: 0;
+}
+
+.wpcalx-dialog .spinner {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    float: none;
+    margin: 0 0 0 -10px;
+}
+
+.wpcalx-dialog .spinner[hidden] {
+    display: none;
+}
+
+/* Button in the classic editor */
+i.mce-i-wpcalx {
+    font: 400 20px/1 dashicons;
+}
+
+i.mce-i-wpcalx::before {
+    content: "\f16e";
+}
+
+.wpcalx-dialog-list .wpcalx-dialog-show {
+    margin-right: 6px;
+}

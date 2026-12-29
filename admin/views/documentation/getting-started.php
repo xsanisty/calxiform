@@ -21,11 +21,19 @@ if (!defined('ABSPATH')) {
 <?php $this->documentation_image('preview', 'The preview of the calculator'); ?>
 
 <h2>5. Put it on a page</h2>
-<p>Click <strong>Save Configuration</strong>. Then edit the page, and choose the calculator with the calculator button in the toolbar. You can also add the <strong>Calculator</strong> block.</p>
-<?php $this->documentation_image('insert-block', 'The calculator button in the block editor, with a list of calculators'); ?>
+<p>Click <strong>Save Configuration</strong>. Then edit the page, put the cursor where the calculator should come, and click the calculator button <strong>WP Calx</strong> in the toolbar.</p>
+<p>In the classic editor:</p>
+<?php $this->documentation_image('insert-classic', 'The toolbar of the classic editor with the button WP Calx'); ?>
 
-<p>The classic editor has a <strong>Calculator</strong> button too, which adds the shortcode:</p>
-<?php $this->documentation_image('insert-classic', 'The Calculator button in the classic editor'); ?>
+<p>In the block editor:</p>
+<?php $this->documentation_image('insert-block', 'The toolbar of the block editor with the button WP Calx'); ?>
 
-<p>In other places, such as a page builder, enter the shortcode yourself. You find it under <strong>Calculator Settings</strong>:</p>
-<p><code>[wpcalx id="my-calculator"]</code></p>
+<p>Choose a calculator from the list. <strong>Preview</strong> shows it first, <strong>Insert</strong> adds it to the page and closes the list.</p>
+<?php $this->documentation_image('insert-dialog', 'The list of calculators, each with a Preview and an Insert button'); ?>
+
+<ul>
+    <li>The classic editor adds a shortcode. The calculator is shown on the page, not in the editor.</li>
+    <li>The block editor adds a <strong>Calculator</strong> block, which shows the calculator. You can also add this block with the <strong>+</strong> button.</li>
+    <li>In other places, such as a page builder, enter the shortcode yourself: <code>[wpcalx id="my-calculator"]</code>. You find it under <strong>Calculator Settings</strong>.</li>
+</ul>
+<p>Changes that you save in the builder are shown on all pages with the calculator.</p>

@@ -4,8 +4,8 @@
 (function(wp, settings) {
     'use strict';
 
-    const { createElement: el, Fragment, createPortal, useEffect, useRef, useState } = wp.element;
-    const { Button, Dropdown, ExternalLink, MenuGroup, MenuItem, PanelBody, Placeholder, SelectControl } = wp.components;
+    const { createElement: el, createPortal, useEffect, useRef, useState } = wp.element;
+    const { Button, ExternalLink, PanelBody, Placeholder, SelectControl } = wp.components;
     const { InspectorControls, useBlockProps } = wp.blockEditor;
 
     const BLOCK = 'wpcalx/calculator';
@@ -98,23 +98,6 @@
         }
     }
 
-    function CalculatorMenu({ onClose }) {
-        return el(Fragment, null,
-            el(MenuGroup, { label: 'Insert a calculator' },
-                calculators.length
-                    ? calculators.map(({ id, name }) => el(MenuItem, {
-                        key: id,
-                        onClick: () => {
-                            insertCalculator(id);
-                            onClose();
-                        }
-                    }, name))
-                    : el('p', null, 'There are no calculators yet.')
-            ),
-            manageUrl && el(MenuGroup, null, el(ExternalLink, { href: manageUrl, style: { display: 'block', padding: 8 } }, 'Manage calculators'))
-        );
-    }
-
     /**
      * WordPress has no place for buttons in this toolbar, so the button is put there by its class
      */
@@ -136,16 +119,11 @@
             return wp.data.subscribe(place); // The toolbar can be drawn again
         }, []);
 
-        return createPortal(el(Dropdown, {
-            position: 'bottom right',
-            renderToggle: ({ isOpen, onToggle }) => el(Button, {
-                icon: 'calculator',
-                label: 'Insert a calculator',
-                showTooltip: true,
-                'aria-expanded': isOpen,
-                onClick: onToggle
-            }),
-            renderContent: ({ onClose }) => el(CalculatorMenu, { onClose })
+        return createPortal(el(Button, {
+            icon: 'calculator',
+            label: 'WP Calx',
+            showTooltip: true,
+            onClick: () => window.wpcalxOpenDialog(insertCalculator)
         }), container);
     }
 

@@ -4,6 +4,7 @@
  *
  * The block editor gets a block and a toolbar button, see assets/js/block.js.
  * The classic editor gets a toolbar button, see assets/js/classic-editor.js.
+ * Both buttons open the same dialog, see assets/js/insert-dialog.js.
  */
 
 if (!defined('ABSPATH')) {
@@ -21,13 +22,31 @@ class WPCalx_Page_Editor {
     }
 
     private function __construct() {
+        add_action('init', array($this, 'register_assets'));
         add_action('init', array($this, 'register_block'));
-        add_action('enqueue_block_editor_assets', array($this, 'add_block_editor_data'));
+        add_action('enqueue_block_editor_assets', array($this, 'enqueue_dialog'));
         add_action('wp_ajax_wpcalx_show_calculator', array($this, 'show_calculator'));
 
         add_filter('mce_external_plugins', array($this, 'add_classic_plugin'));
         add_filter('mce_buttons', array($this, 'add_classic_button'));
-        add_action('before_wp_tiny_mce', array($this, 'print_classic_editor_data'));
+        add_action('wp_enqueue_editor', array($this, 'enqueue_classic_dialog'));
+    }
+
+    public function register_assets() {
+        wp_register_style(
+            'wpcalx-insert-dialog',
+            WPCALX_PLUGIN_URL . 'assets/css/insert-dialog.css',
+            array('dashicons'),
+            wpcalx_asset_version('assets/css/insert-dialog.css')
+        );
+
+        wp_register_script(
+            'wpcalx-insert-dialog',
+            WPCALX_PLUGIN_URL . 'assets/js/insert-dialog.js',
+            array(),
+            wpcalx_asset_version('assets/js/insert-dialog.js'),
+            true
+        );
     }
 
     /* ---------- Block editor ---------- */
@@ -36,7 +55,7 @@ class WPCalx_Page_Editor {
         wp_register_script(
             'wpcalx-block',
             WPCALX_PLUGIN_URL . 'assets/js/block.js',
-            array('wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-element', 'wp-plugins'),
+            array('wpcalx-insert-dialog', 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-element', 'wp-plugins'),
             wpcalx_asset_version('assets/js/block.js'),
             true
         );
@@ -56,10 +75,6 @@ class WPCalx_Page_Editor {
 
     public function render_block($attributes) {
         return empty($attributes['id']) ? '' : WPCalx_Shortcode::get_instance()->render_calculator($attributes);
-    }
-
-    public function add_block_editor_data() {
-        wp_add_inline_script('wpcalx-block', $this->editor_data(), 'before');
     }
 
     /**
@@ -108,9 +123,9 @@ class WPCalx_Page_Editor {
         return $buttons;
     }
 
-    public function print_classic_editor_data() {
+    public function enqueue_classic_dialog() {
         if ($this->has_classic_button()) {
-            echo '<script>' . $this->editor_data() . '</script>';
+            $this->enqueue_dialog();
         }
     }
 
@@ -123,13 +138,28 @@ class WPCalx_Page_Editor {
 
     /* ---------- Both ---------- */
 
+    public function enqueue_dialog() {
+        // A page can have several editors, the data is needed once
+        if (wp_script_is('wpcalx-insert-dialog', 'enqueued')) {
+            return;
+        }
+
+        wp_enqueue_style('wpcalx-insert-dialog');
+        wp_enqueue_script('wpcalx-insert-dialog');
+        wp_add_inline_script('wpcalx-insert-dialog', $this->editor_data(), 'before');
+    }
+
     /**
      * Script with the calculators to choose from
      */
     private function editor_data() {
         $calculators = array();
         foreach (WPCalx_Database::get_instance()->get_all_calculators() as $calculator) {
-            $calculators[] = array('id' => $calculator->shortcode, 'name' => $calculator->name);
+            $calculators[] = array(
+                'id' => $calculator->shortcode,
+                'name' => $calculator->name,
+                'description' => (string) $calculator->description,
+            );
         }
 
         $can_manage = current_user_can('manage_options');
