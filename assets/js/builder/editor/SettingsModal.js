@@ -1,5 +1,5 @@
 /**
- * SettingsModal - Variables, named ranges, functions and circular references of a calculator
+ * SettingsModal - Variables, named ranges and circular references of a calculator
  */
 
 import { SettingsDialog } from './SettingsDialog.js';
@@ -15,12 +15,6 @@ const VARIABLE_COLUMNS = [
 const RANGE_COLUMNS = [
     { key: 'name', label: 'Name' },
     { key: 'range', label: 'Cells or fields' }
-];
-
-const FUNCTION_COLUMNS = [
-    { key: 'name', label: 'Name' },
-    { key: 'params', label: 'Inputs, as price, percent' },
-    { key: 'body', label: 'JavaScript', type: 'code' }
 ];
 
 const CIRCULAR_MODES = {
@@ -39,8 +33,7 @@ export class SettingsModal extends SettingsDialog {
     }
 
     open() {
-        const { variables, ranges, functions, circular } = this.builder.settings;
-        const canEditFunctions = window.calxiformAdmin?.canEditFunctions !== false;
+        const { variables, ranges, circular } = this.builder.settings;
         const modes = Object.entries(CIRCULAR_MODES).map(([value, label]) =>
             `<option value="${value}" ${value === circular.mode ? 'selected' : ''}>${label}</option>`);
 
@@ -61,13 +54,6 @@ export class SettingsModal extends SettingsDialog {
                 'One name for several cells, such as <code>T1_B1:T1_B4</code> or <code>housing, food</code>. Use it as <code>SUM(costs)</code>.',
                 renderList('ranges', RANGE_COLUMNS, ranges, 'Add Range')),
 
-            section('Custom Functions', canEditFunctions
-                ? 'JavaScript for your own functions, such as <code>price * (1 - percent)</code>. Use <code>return</code> if it has more than one line. Cells of a range are given as an array.'
-                : 'Your account can use these functions, but not change them.',
-            `<fieldset class="calxiform-list-functions" ${canEditFunctions ? '' : 'disabled'}>
-                ${renderList('functions', FUNCTION_COLUMNS, functions, 'Add Function')}
-            </fieldset>`),
-
             section('Circular References',
                 'What to do with formulas that depend on each other.',
                 `<div class="calxiform-settings-circular">
@@ -81,7 +67,6 @@ export class SettingsModal extends SettingsDialog {
                 </div>`)
         ].join('');
 
-        // The code editors stay blank when they are created while hidden
         this.show();
         attachLists(this.body);
 
@@ -120,7 +105,7 @@ export class SettingsModal extends SettingsDialog {
      * Check the settings
      * @returns {string|undefined} Message for the user
      */
-    findError({ variables, ranges, functions, circular }) {
+    findError({ variables, ranges, circular }) {
         const used = new Set();
         this.builder.components.forEach(({ config }) => [config.name, config.address]
             .forEach(text => text && used.add(text.toLowerCase())));
@@ -133,21 +118,6 @@ export class SettingsModal extends SettingsDialog {
 
         const incomplete = variables.find(item => !item.value) || ranges.find(item => !item.range);
         if (incomplete) return `"${incomplete.name}" is empty`;
-
-        const functionNames = new Set();
-        for (const { name, params, body } of functions) {
-            if (!ValidationUtils.isFormulaName(name)) return `"${name}" can't be used as a function name. ${ValidationUtils.NAME_RULE}`;
-            if (functionNames.has(name.toLowerCase())) return `The function "${name}" exists twice`;
-            functionNames.add(name.toLowerCase());
-            if (!body) return `The function "${name}" is empty`;
-
-            try {
-                // Only checks the syntax, nothing is run
-                new Function(...params.split(',').filter(param => param.trim()), /\breturn\b/.test(body) ? body : `return (${body});`);
-            } catch (error) {
-                return `The function "${name}" has an error: ${error.message}`;
-            }
-        }
 
         if (circular.mode === 'until' && !circular.stopWhen) return 'Enter the condition that stops the circular reference';
     }

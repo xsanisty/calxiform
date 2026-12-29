@@ -4,7 +4,7 @@ Tags: calculator, forms, spreadsheet, chart, pdf
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.0.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -17,7 +17,7 @@ CalxiForm adds a visual builder for calculators to WordPress. Drag fields, resul
 * Text, number, currency, date, slider, select, radio and checkbox fields
 * Results, tables and charts
 * Formulas that use field names or cell addresses such as A1
-* Variables, named ranges, custom functions and circular references
+* Variables, named ranges and circular references
 * Conditional formatting
 * Buttons to reset, save and print a calculator as PDF
 * Usage for each calculator, without data about the visitors
@@ -53,7 +53,7 @@ No. You drag components to the canvas, and write formulas as in a spreadsheet, s
 
 = Which functions can I use? =
 
-The common spreadsheet functions, such as SUM, IF, ROUND and PMT. 'CalxiForm > Documentation' has a list with examples. You can also add functions of your own in JavaScript.
+The common spreadsheet functions, such as SUM, IF, ROUND and PMT. 'CalxiForm > Documentation' has a list with examples.
 
 = Can visitors save their calculation? =
 
@@ -87,20 +87,10 @@ The plugin is developed at https://github.com/xsanisty/calxiform. These librarie
 
 == Changelog ==
 
-= 1.1.0 =
-* New calculator builder, with a preview that calculates
-* Tables, charts and conditional formatting
-* Variables, named ranges, custom functions and circular references
-* Label positions and cell addresses
-* Reset, save and print buttons, saved calculators and usage
-* Button and block for the page editors
-* Sample calculators and documentation
-* All scripts are part of the plugin
-
 = 1.0.0 =
-* Initial release
+* First release
 
 == Upgrade Notice ==
 
-= 1.1.0 =
-New calculator builder. Calculators made with 1.0.0 are not converted, so make them again.
+= 1.0.0 =
+First release.

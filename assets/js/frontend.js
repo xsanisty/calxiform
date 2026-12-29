@@ -46,8 +46,7 @@ jQuery(function($) {
         var keepEmpty = createEmptyFields(form);
 
         $(form).calx({
-            formatters: createFormatters(form),
-            functions: createFunctions(settings.functions || [])
+            formatters: createFormatters(form)
         });
 
         var sheet = $(form).calx('getSheet');
@@ -177,29 +176,6 @@ jQuery(function($) {
         });
 
         return formatters;
-    }
-
-    /**
-     * Functions written in the formula settings
-     */
-    function createFunctions(list) {
-        var functions = {};
-
-        list.forEach(function(item) {
-            var params = item.params.split(',').filter(function(param) {
-                return param.trim();
-            });
-            var body = /\breturn\b/.test(item.body) ? item.body : 'return (' + item.body + ');';
-
-            try {
-                functions[item.name] = new Function(params.join(','), body);
-            } catch (error) {
-                // Formulas that use it show #NAME?
-                console.error('CalxiForm: function ' + item.name, error);
-            }
-        });
-
-        return functions;
     }
 
     function createCircularSettings(sheet, circular) {

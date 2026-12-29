@@ -40,7 +40,7 @@ export class SettingsDialog {
 
         document.addEventListener('keydown', event => {
             // In the code editor, Escape closes the suggestions
-            if (event.key === 'Escape' && this.isOpen() && !event.target.closest?.('.CodeMirror')) {
+            if (event.key === 'Escape' && this.isOpen()) {
                 this.close();
             }
         });

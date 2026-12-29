@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 ?>
-<p>These functions are used most. Other common Excel functions work too, and you can <a href="<?php echo esc_url($this->documentation_url('formula-settings')); ?>">add your own</a>. The examples have numbers, but you can use names and cells instead.</p>
+<p>These functions are used most. Other common Excel functions work too. The examples have numbers, but you can use names and cells instead.</p>
 
 <h2>Numbers</h2>
 <table class="widefat striped">

@@ -14,7 +14,6 @@ const settings = {
     labelPosition: 'left',
     variables: [{ name: 'tax', value: '0.1' }],
     ranges: [{ name: 'costs', range: 'T1_B1:T1_B4' }],
-    functions: [{ name: 'DISCOUNT', params: 'price, percent', body: 'price * (1 - percent)' }],
     circular: { mode: 'until', maxIterations: 50, maxChange: 0.01, stopWhen: 'IF(a="x", TRUE, FALSE)' }
 };
 
@@ -63,8 +62,7 @@ describe('Formula settings', () => {
     test.each([
         ['a name of a field', 'variables', 'name', 'Price', 'used twice'],
         ['a name with a space', 'ranges', 'name', 'my costs', "can't be used"],
-        ['a variable without a value', 'variables', 'value', '', 'is empty'],
-        ['a function with a mistake', 'functions', 'body', 'price * (', 'has an error']
+        ['a variable without a value', 'variables', 'value', '', 'is empty']
     ])('do not accept %s', (what, name, key, value, message) => {
         list(name).querySelector(`[data-key="${key}"]`).value = value;
         modal.save();

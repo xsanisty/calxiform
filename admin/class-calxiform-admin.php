@@ -190,8 +190,7 @@ class CalxiForm_Admin {
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('calxiform_ajax_nonce'),
             'buildPageUrl' => admin_url('admin.php?page=calxiform-build'),
-            'savedPageUrl' => admin_url('admin.php?page=calxiform-saved-data'),
-            'canEditFunctions' => current_user_can('unfiltered_html')
+            'savedPageUrl' => admin_url('admin.php?page=calxiform-saved-data')
         ));
     }
 
@@ -231,7 +230,7 @@ class CalxiForm_Admin {
             'labels-and-layout' => array('title' => 'Labels and layout', 'description' => 'Label positions, increments and rows'),
             'buttons' => array('title' => 'Buttons', 'description' => 'Reset, save, print and what is used'),
             'conditional-formatting' => array('title' => 'Conditional formatting', 'description' => 'Colors that depend on the value'),
-            'formula-settings' => array('title' => 'Variables, ranges and functions', 'description' => 'Names and functions of your own'),
+            'formula-settings' => array('title' => 'Variables and ranges', 'description' => 'Names for values and for groups of cells'),
             'circular-references' => array('title' => 'Circular references', 'description' => 'Formulas that depend on each other'),
             'errors' => array('title' => 'When something is wrong', 'description' => 'What the errors mean'),
         );
@@ -432,7 +431,6 @@ class CalxiForm_Admin {
             wp_send_json_error('Invalid JSON configuration');
             return;
         }
-        $this->protect_functions($config_decoded, isset($post['id']) ? intval($post['id']) : 0);
         $config_sanitized = json_encode($config_decoded);
 
         $data = array(
@@ -473,27 +471,6 @@ class CalxiForm_Admin {
     }
 
     /**
-     * Custom functions are JavaScript. Users who may not write scripts keep the saved ones,
-     * on a multisite that includes the administrators of a site.
-     *
-     * @param object $config Configuration sent by the builder, changed in place
-     * @param int    $id     Calculator that is edited, 0 for a new one
-     */
-    private function protect_functions($config, $id) {
-        if (current_user_can('unfiltered_html') || !is_object($config)) {
-            return;
-        }
-
-        $calculator = $id ? CalxiForm_Database::get_instance()->get_calculator($id) : null;
-        $saved = $calculator ? json_decode($calculator->config) : null;
-
-        if (empty($config->settings) || !is_object($config->settings)) {
-            $config->settings = new stdClass();
-        }
-        $config->settings->functions = isset($saved->settings->functions) ? $saved->settings->functions : array();
-    }
-
-    /**
      * Ajax: Page with the calculator as the site shows it, for the preview in the builder
      */
     public function ajax_preview_calculator() {
@@ -507,8 +484,6 @@ class CalxiForm_Admin {
         if (!is_object($config)) {
             wp_send_json_error('Invalid JSON configuration');
         }
-
-        $this->protect_functions($config, isset($_POST['id']) ? intval($_POST['id']) : 0);
 
         // The renderer works with arrays
         $saved = isset($_POST['id']) ? CalxiForm_Database::get_instance()->get_calculator(intval($_POST['id'])) : null;
