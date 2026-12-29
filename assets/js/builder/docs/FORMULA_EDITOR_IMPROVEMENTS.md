@@ -7,7 +7,7 @@
 **Problem:** Section component had too small of a drop area, making it difficult to drop components into sections.
 
 **Solution:**
-- Increased `.wpcalx-section-dropzone` min-height from 80px to **150px**
+- Increased `.calxiform-section-dropzone` min-height from 80px to **150px**
 - Added more padding (15px instead of 10px)
 - Added dashed border and background color for better visual indication
 - Added empty state with "Drop components here" message
@@ -18,7 +18,7 @@
 
 **Visual Improvements:**
 ```css
-.wpcalx-section-dropzone {
+.calxiform-section-dropzone {
     min-height: 150px;  /* Was too small before */
     padding: 15px;
     border: 2px dashed #dcdcdc;
@@ -51,9 +51,9 @@
    - Changed DisplayComponent formula field from `textarea` to `formula` type
 
 3. [builder.css](../css/builder.css):
-   - Added `.wpcalx-formula-editor-wrapper` styles
+   - Added `.calxiform-formula-editor-wrapper` styles
    - Added CodeMirror customizations for formula fields
-   - Added `.wpcalx-formula-buttons` and `.wpcalx-formula-btn` styles
+   - Added `.calxiform-formula-buttons` and `.calxiform-formula-btn` styles
 
 **Features:**
 
@@ -151,14 +151,14 @@ When a formula button is clicked:
 
 ### Dependencies
 
-**Required (already loaded by WPCalx):**
+**Required (already loaded by CalxiForm):**
 - CodeMirror core: `codemirror.min.js`
 - JavaScript mode: `mode/javascript/javascript.min.js`
 - Close brackets addon: `addon/edit/closebrackets.min.js`
 - Match brackets addon: `addon/edit/matchbrackets.min.js`
 - CodeMirror CSS: `codemirror.min.css`
 
-These are already enqueued in `class-wpcalx-admin.php`.
+These are already enqueued in `class-calxiform-admin.php`.
 
 ---
 
@@ -177,7 +177,7 @@ These are already enqueued in `class-wpcalx-admin.php`.
 ```javascript
 // Old: Manual CodeMirror initialization in modal
 function initFormulaEditors($modal) {
-    $modal.find('textarea.wpcalx-formula-input').each(function() {
+    $modal.find('textarea.calxiform-formula-input').each(function() {
         const cm = CodeMirror.fromTextArea(this, {...});
     });
 }
@@ -187,7 +187,7 @@ function initFormulaEditors($modal) {
 ```javascript
 // New: Automatic initialization for 'formula' field type
 initializeCodeMirror() {
-    body.querySelectorAll('.wpcalx-formula-textarea').forEach(textarea => {
+    body.querySelectorAll('.calxiform-formula-textarea').forEach(textarea => {
         const cm = CodeMirror.fromTextArea(textarea, {...});
     });
 }
@@ -244,4 +244,4 @@ Potential improvements for future versions:
 - [builder.css](../css/builder.css) - Dropzone and formula editor styles
 - [EditorModal.js](../editor/EditorModal.js) - Formula field rendering and CodeMirror init
 - [DisplayComponents.js](../components/DisplayComponents.js) - Result/Display components
-- [class-wpcalx-admin.php](../../../admin/class-wpcalx-admin.php) - CodeMirror asset enqueuing
+- [class-calxiform-admin.php](../../../admin/class-calxiform-admin.php) - CodeMirror asset enqueuing

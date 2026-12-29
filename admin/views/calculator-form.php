@@ -10,9 +10,9 @@ $title = $is_edit ? 'Edit Calculator' : 'Add New Calculator';
 <div class="wrap">
     <h1><?php echo esc_html($title); ?></h1>
 
-    <form method="post" action="<?php echo admin_url('admin-post.php'); ?>" id="wpcalx-calculator-form">
-        <?php wp_nonce_field('wpcalx_save_calculator'); ?>
-        <input type="hidden" name="action" value="wpcalx_save_calculator">
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="calxiform-calculator-form">
+        <?php wp_nonce_field('calxiform_save_calculator'); ?>
+        <input type="hidden" name="action" value="calxiform_save_calculator">
         <?php if ($is_edit): ?>
             <input type="hidden" name="calculator_id" value="<?php echo esc_attr($calculator->id); ?>">
         <?php endif; ?>
@@ -47,7 +47,7 @@ $title = $is_edit ? 'Edit Calculator' : 'Add New Calculator';
                            required>
                     <p class="description">Use lowercase letters, numbers, and hyphens only (e.g., loan-calculator)</p>
                     <?php if ($is_edit): ?>
-                        <p class="description"><strong>Shortcode:</strong> <code>[wpcalx id="<?php echo esc_attr($calculator->shortcode); ?>"]</code></p>
+                        <p class="description"><strong>Shortcode:</strong> <code>[calxiform id="<?php echo esc_attr($calculator->shortcode); ?>"]</code></p>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -79,9 +79,9 @@ $title = $is_edit ? 'Edit Calculator' : 'Add New Calculator';
 
         <p class="submit">
             <input type="submit" name="submit" id="submit" class="button button-primary" value="<?php echo $is_edit ? 'Update Calculator' : 'Create Calculator'; ?>">
-            <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="button">Cancel</a>
+            <a href="<?php echo esc_url(admin_url('admin.php?page=calxiform')); ?>" class="button">Cancel</a>
             <?php if ($is_edit): ?>
-                <a href="<?php echo admin_url('admin.php?page=wpcalx-build&id=' . $calculator->id); ?>" class="button button-secondary">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=calxiform-build&id=' . $calculator->id)); ?>" class="button button-secondary">
                     <span class="dashicons dashicons-admin-generic" style="vertical-align: middle;"></span> Open Builder
                 </a>
             <?php endif; ?>

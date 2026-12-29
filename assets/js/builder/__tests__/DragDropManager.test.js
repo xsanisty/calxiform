@@ -37,14 +37,14 @@ describe('DragDropManager', () => {
     const layout = () => ids(builder.buildConfiguration().components);
 
     // jsdom has no layout: component N is 80px high and starts at N * 100
-    const place = () => document.querySelectorAll('.wpcalx-component').forEach(element => {
+    const place = () => document.querySelectorAll('.calxiform-component').forEach(element => {
         const top = element.dataset.componentId.replace('comp-', '') * 100;
         element.getBoundingClientRect = () => ({ top, height: 80, bottom: top + 80, left: 0, width: 300 });
     });
 
     beforeEach(() => {
         document.body.innerHTML = `
-            <div id="canvas"><div class="wpcalx-canvas-empty"></div></div>
+            <div id="canvas"><div class="calxiform-canvas-empty"></div></div>
             <div id="drawer"></div>`;
 
         jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -69,7 +69,7 @@ describe('DragDropManager', () => {
 
         fire(get('comp-1'), 'dragend');
         expect(manager.line.isConnected).toBe(false);
-        expect(document.querySelector('.wpcalx-drop-target, .dragging')).toBeNull();
+        expect(document.querySelector('.calxiform-drop-target, .dragging')).toBeNull();
     });
 
     test('shows no line where the component already is', () => {
@@ -115,7 +115,7 @@ describe('DragDropManager', () => {
     });
 
     test('shows the empty state again without components', () => {
-        const isEmpty = () => !!document.querySelector('.wpcalx-canvas-empty');
+        const isEmpty = () => !!document.querySelector('.calxiform-canvas-empty');
         expect(isEmpty()).toBe(false);
 
         ['comp-1', 'comp-2', 'comp-4'].forEach(id => builder.deleteComponent(id));

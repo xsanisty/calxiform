@@ -42,12 +42,12 @@ describe('Formula settings', () => {
     });
 
     test('rows can be added and removed, empty rows are left out', () => {
-        list('variables').querySelector('.wpcalx-list-add').click();
-        list('variables').querySelector('.wpcalx-list-add').click();
-        const [, added] = list('variables').querySelectorAll('.wpcalx-list-item');
+        list('variables').querySelector('.calxiform-list-add').click();
+        list('variables').querySelector('.calxiform-list-add').click();
+        const [, added] = list('variables').querySelectorAll('.calxiform-list-item');
         added.querySelector('[data-key="name"]').value = 'total';
         added.querySelector('[data-key="value"]').value = '=price * 2';
-        list('ranges').querySelector('.wpcalx-list-remove').click();
+        list('ranges').querySelector('.calxiform-list-remove').click();
         modal.save();
 
         expect(builder.settings.variables).toEqual([...settings.variables, { name: 'total', value: '=price * 2' }]);
@@ -55,8 +55,8 @@ describe('Formula settings', () => {
     });
 
     test('stay as they were after Cancel', () => {
-        list('variables').querySelector('.wpcalx-list-remove').click();
-        modal.modal.querySelector('.wpcalx-settings-cancel').click();
+        list('variables').querySelector('.calxiform-list-remove').click();
+        modal.modal.querySelector('.calxiform-settings-cancel').click();
         expect(builder.settings.variables).toEqual(settings.variables);
     });
 
@@ -85,9 +85,9 @@ describe('Lists in the edit dialog', () => {
         const onSave = jest.fn();
         new EditorModal().open(new SelectComponent({ id: 'comp-1', name: 'size', options: [{ label: '3" pipe', value: '3' }] }), onSave);
 
-        document.querySelector('[data-list="options"] .wpcalx-list-add').click();
+        document.querySelector('[data-list="options"] .calxiform-list-add').click();
         document.querySelectorAll('[data-list="options"] [data-key="label"]')[1].value = 'Large';
-        document.querySelector('.wpcalx-modal-save').click();
+        document.querySelector('.calxiform-modal-save').click();
 
         expect(onSave.mock.calls[0][0].options).toEqual([{ label: '3" pipe', value: '3' }, { label: 'Large', value: 'Large' }]);
     });
@@ -97,9 +97,9 @@ describe('Lists in the edit dialog', () => {
         const onSave = jest.fn();
         new EditorModal().open(new TableComponent({ id: 'comp-1', rows: 1, cols: 1, cells: { T1_A1: cell } }), onSave);
 
-        document.querySelector('#wpcalx-edit-modal td').click();
-        document.querySelector('.wpcalx-cell-save').click();
-        document.querySelector('.wpcalx-modal-save').click();
+        document.querySelector('#calxiform-edit-modal td').click();
+        document.querySelector('.calxiform-cell-save').click();
+        document.querySelector('.calxiform-modal-save').click();
 
         expect(onSave.mock.calls[0][0].cells.T1_A1).toMatchObject(cell);
     });

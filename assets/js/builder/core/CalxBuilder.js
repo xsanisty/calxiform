@@ -20,8 +20,8 @@ function createSettings(saved = {}) {
 
 export class CalxBuilder {
     constructor(options = {}) {
-        this.canvasSelector = options.canvasSelector || '#wpcalx-canvas';
-        this.drawerSelector = options.drawerSelector || '#wpcalx-drawer';
+        this.canvasSelector = options.canvasSelector || '#calxiform-canvas';
+        this.drawerSelector = options.drawerSelector || '#calxiform-drawer';
         this.componentCounter = 0;
         this.components = new Map();
         this.rootComponent = null; // RootComponent to hold canvas components
@@ -82,20 +82,20 @@ export class CalxBuilder {
      * Add a tab with links to the documentation, see admin/views/calculator-builder.php
      */
     addDocumentation(drawer) {
-        const template = document.getElementById('wpcalx-documentation');
+        const template = document.getElementById('calxiform-documentation');
         if (!template) return;
 
-        drawer.querySelector('.wpcalx-component-tabs').insertAdjacentHTML('beforeend', `
-            <button type="button" class="wpcalx-tab-button" data-tab="help">
+        drawer.querySelector('.calxiform-component-tabs').insertAdjacentHTML('beforeend', `
+            <button type="button" class="calxiform-tab-button" data-tab="help">
                 <span class="dashicons dashicons-editor-help"></span> Help
             </button>
         `);
 
         const content = document.createElement('div');
-        content.className = 'wpcalx-tab-content';
+        content.className = 'calxiform-tab-content';
         content.dataset.tabContent = 'help';
         content.append(template.content.cloneNode(true));
-        drawer.querySelector('.wpcalx-drawer-body').append(content);
+        drawer.querySelector('.calxiform-drawer-body').append(content);
     }
 
     /**
@@ -105,21 +105,21 @@ export class CalxBuilder {
         const drawer = document.querySelector(this.drawerSelector);
         if (!drawer) return;
 
-        const tabButtons = drawer.querySelectorAll('.wpcalx-tab-button');
+        const tabButtons = drawer.querySelectorAll('.calxiform-tab-button');
         tabButtons.forEach(button => {
             button.addEventListener('click', (e) => {
                 const tabName = button.dataset.tab;
 
                 // Update active states
-                drawer.querySelectorAll('.wpcalx-tab-button').forEach(btn => {
+                drawer.querySelectorAll('.calxiform-tab-button').forEach(btn => {
                     btn.classList.remove('active');
                 });
                 button.classList.add('active');
 
-                drawer.querySelectorAll('.wpcalx-tab-content').forEach(content => {
+                drawer.querySelectorAll('.calxiform-tab-content').forEach(content => {
                     content.classList.remove('active');
                 });
-                const targetContent = drawer.querySelector(`.wpcalx-tab-content[data-tab-content="${tabName}"]`);
+                const targetContent = drawer.querySelector(`.calxiform-tab-content[data-tab-content="${tabName}"]`);
                 if (targetContent) {
                     targetContent.classList.add('active');
                 }
@@ -136,10 +136,10 @@ export class CalxBuilder {
 
         // Component edit buttons
         canvas.addEventListener('click', (e) => {
-            const editBtn = e.target.closest('.wpcalx-component-edit');
+            const editBtn = e.target.closest('.calxiform-component-edit');
             if (editBtn) {
                 e.preventDefault();
-                const componentEl = editBtn.closest('.wpcalx-component');
+                const componentEl = editBtn.closest('.calxiform-component');
                 if (componentEl) {
                     const componentId = componentEl.dataset.componentId;
                     this.editComponent(componentId);
@@ -147,11 +147,11 @@ export class CalxBuilder {
             }
 
             // Component delete buttons
-            const deleteBtn = e.target.closest('.wpcalx-component-delete');
+            const deleteBtn = e.target.closest('.calxiform-component-delete');
             if (deleteBtn) {
                 e.preventDefault();
                 e.stopPropagation();
-                const componentEl = deleteBtn.closest('.wpcalx-component');
+                const componentEl = deleteBtn.closest('.calxiform-component');
                 if (componentEl) {
                     const componentId = componentEl.dataset.componentId;
                     this.deleteComponent(componentId);
@@ -213,7 +213,7 @@ export class CalxBuilder {
         element.setAttribute('draggable', 'true');
 
         // Append to target
-        target.querySelector(':scope > .wpcalx-dropzone-placeholder')?.remove();
+        target.querySelector(':scope > .calxiform-dropzone-placeholder')?.remove();
         target.appendChild(element);
 
         // Store element reference on component
@@ -248,10 +248,10 @@ export class CalxBuilder {
         const canvas = document.querySelector(this.canvasSelector);
         if (!canvas) return;
 
-        this.emptyState = this.emptyState || canvas.querySelector('.wpcalx-canvas-empty');
+        this.emptyState = this.emptyState || canvas.querySelector('.calxiform-canvas-empty');
         if (!this.emptyState) return;
 
-        if (canvas.querySelector('.wpcalx-component')) {
+        if (canvas.querySelector('.calxiform-component')) {
             this.emptyState.remove();
         } else {
             canvas.appendChild(this.emptyState);
@@ -268,13 +268,13 @@ export class CalxBuilder {
             return;
         }
 
-        const placeholder = container.querySelector(':scope > .wpcalx-dropzone-placeholder');
-        const isEmpty = !container.querySelector(':scope > .wpcalx-component');
+        const placeholder = container.querySelector(':scope > .calxiform-dropzone-placeholder');
+        const isEmpty = !container.querySelector(':scope > .calxiform-component');
 
         if (!isEmpty) {
             placeholder?.remove();
         } else if (!placeholder) {
-            container.innerHTML = '<div class="wpcalx-dropzone-placeholder">Drop components here</div>';
+            container.innerHTML = '<div class="calxiform-dropzone-placeholder">Drop components here</div>';
         }
     }
 
@@ -321,7 +321,7 @@ export class CalxBuilder {
             if (!handled) {
                 // Keep the components inside, with the slot they are in
                 const children = this.getDropzones(element).flatMap(dropzone =>
-                    Array.from(dropzone.querySelectorAll(':scope > .wpcalx-component'))
+                    Array.from(dropzone.querySelectorAll(':scope > .calxiform-component'))
                         .map(child => ({ child, slot: dropzone.dataset.slot }))
                 );
 
@@ -340,7 +340,7 @@ export class CalxBuilder {
                     const target = dropzones.find(dropzone => dropzone.dataset.slot === slot)
                         || dropzones[dropzones.length - 1];
 
-                    target.querySelector(':scope > .wpcalx-dropzone-placeholder')?.remove();
+                    target.querySelector(':scope > .calxiform-dropzone-placeholder')?.remove();
                     target.appendChild(child);
 
                     if (target.dataset.slot !== slot) {
@@ -366,8 +366,8 @@ export class CalxBuilder {
      * @returns {Array<HTMLElement>} Dropzones
      */
     getDropzones(element) {
-        return Array.from(element.querySelectorAll('.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone'))
-            .filter(dropzone => dropzone.closest('.wpcalx-component') === element);
+        return Array.from(element.querySelectorAll('.calxiform-row-dropzone, .calxiform-section-dropzone, .calxiform-fieldset-dropzone'))
+            .filter(dropzone => dropzone.closest('.calxiform-component') === element);
     }
 
     /**
@@ -392,7 +392,7 @@ export class CalxBuilder {
                 this.rootComponent.removeChild(componentId);
             } else {
                 // Nested component - find parent and remove
-                const parentElement = element.parentElement.closest('.wpcalx-component');
+                const parentElement = element.parentElement.closest('.calxiform-component');
                 if (parentElement) {
                     const parentId = parentElement.dataset.componentId;
                     const parentComponent = this.components.get(parentId);
@@ -464,11 +464,11 @@ export class CalxBuilder {
      * @returns {Array<Object>} Component data
      */
     readComponents(container) {
-        const parent = container.closest('.wpcalx-component');
+        const parent = container.closest('.calxiform-component');
 
-        return Array.from(container.querySelectorAll('.wpcalx-component'))
+        return Array.from(container.querySelectorAll('.calxiform-component'))
             // Leave out the components that belong to a component further inside
-            .filter(element => element.parentElement.closest('.wpcalx-component') === parent)
+            .filter(element => element.parentElement.closest('.calxiform-component') === parent)
             .filter(element => this.components.has(element.dataset.componentId))
             .map(element => {
                 const component = this.components.get(element.dataset.componentId);
@@ -532,7 +532,7 @@ export class CalxBuilder {
         if (targetSelector) {
             const targetElement = document.querySelector(targetSelector);
             if (targetElement) {
-                const parentElement = targetElement.closest('.wpcalx-component');
+                const parentElement = targetElement.closest('.calxiform-component');
                 if (parentElement) {
                     const parentId = parentElement.dataset.componentId;
                     const parentComponent = this.components.get(parentId);
@@ -552,18 +552,18 @@ export class CalxBuilder {
                 // Load into columns
                 componentData.components.forEach(nestedData => {
                     const colIndex = nestedData.column || 0;
-                    const colSelector = `[data-component-id="${component.id}"] .wpcalx-row-dropzone[data-slot="${colIndex + 1}"]`;
+                    const colSelector = `[data-component-id="${component.id}"] .calxiform-row-dropzone[data-slot="${colIndex + 1}"]`;
                     this.loadComponent(nestedData, colSelector);
                 });
             } else if (component.type === 'section') {
                 // Load into section
-                const sectionSelector = `[data-component-id="${component.id}"] .wpcalx-section-dropzone`;
+                const sectionSelector = `[data-component-id="${component.id}"] .calxiform-section-dropzone`;
                 componentData.components.forEach(nestedData => {
                     this.loadComponent(nestedData, sectionSelector);
                 });
             } else if (component.type === 'fieldset') {
                 // Load into fieldset
-                const fieldsetSelector = `[data-component-id="${component.id}"] .wpcalx-fieldset-dropzone`;
+                const fieldsetSelector = `[data-component-id="${component.id}"] .calxiform-fieldset-dropzone`;
                 componentData.components.forEach(nestedData => {
                     this.loadComponent(nestedData, fieldsetSelector);
                 });

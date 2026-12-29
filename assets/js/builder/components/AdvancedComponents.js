@@ -44,22 +44,22 @@ export class TableComponent extends BaseComponent {
         const cols = this.config.cols || 3;
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     ${this.renderCanvasTable(rows, cols)}
-                    <div class="wpcalx-field-info">${rows} rows × ${cols} columns</div>
+                    <div class="calxiform-field-info">${rows} rows × ${cols} columns</div>
                 </div>
             </div>
         `;
@@ -78,7 +78,7 @@ export class TableComponent extends BaseComponent {
         // Long texts are cut off by the CSS, the tooltip has all of it
         const renderCell = (tag, data, text, emptyText) => {
             const content = DOMUtils.escapeHtml(text || emptyText);
-            const className = text ? '' : 'wpcalx-table-preview-empty';
+            const className = text ? '' : 'calxiform-table-preview-empty';
             return `<${tag} class="${className}" style="${DOMUtils.buildStyle(data.style)}" title="${content}">${content}</${tag}>`;
         };
 
@@ -98,10 +98,10 @@ export class TableComponent extends BaseComponent {
 
         const hidden = rows - shownRows;
         const more = hidden > 0
-            ? `<tr><td class="wpcalx-table-preview-more" colspan="${cols}">${hidden} more ${hidden === 1 ? 'row' : 'rows'}</td></tr>`
+            ? `<tr><td class="calxiform-table-preview-more" colspan="${cols}">${hidden} more ${hidden === 1 ? 'row' : 'rows'}</td></tr>`
             : '';
 
-        return `<table class="wpcalx-table-preview wpcalx-align-${this.config.align || 'full'}"><thead><tr>${head}</tr></thead><tbody>${body}${more}</tbody></table>`;
+        return `<table class="calxiform-table-preview calxiform-align-${this.config.align || 'full'}"><thead><tr>${head}</tr></thead><tbody>${body}${more}</tbody></table>`;
     }
 
     getEditorFields() {
@@ -190,7 +190,7 @@ export class TableComponent extends BaseComponent {
      */
     renderCustomField(field) {
         if (field.type === 'table-preview') {
-            return `<div class="wpcalx-table-preview-container" data-field-name="${field.name}">
+            return `<div class="calxiform-table-preview-container" data-field-name="${field.name}">
                         <!-- Table will be rendered here by onEditorOpen -->
                     </div>`;
         }
@@ -252,8 +252,8 @@ export class TableComponent extends BaseComponent {
         const headers = this.config.headers || [];
         const cells = this.config.cells || {};
 
-        let tableHTML = '<div class="wpcalx-editor-table-wrapper">';
-        tableHTML += '<table class="wpcalx-editor-table">';
+        let tableHTML = '<div class="calxiform-editor-table-wrapper">';
+        tableHTML += '<table class="calxiform-editor-table">';
 
         // Render headers
         tableHTML += '<thead><tr>';
@@ -264,7 +264,7 @@ export class TableComponent extends BaseComponent {
             const headerStyle = DOMUtils.buildStyle(headerData.style);
             const headerClass = headerData.cssClass || '';
 
-            tableHTML += `<th class="wpcalx-editable-cell wpcalx-header-cell ${headerClass}"
+            tableHTML += `<th class="calxiform-editable-cell calxiform-header-cell ${headerClass}"
                              style="${headerStyle}"
                              data-cell-type="header"
                              data-col="${col}"
@@ -289,7 +289,7 @@ export class TableComponent extends BaseComponent {
 
                 const displayValue = cellFormula ? `=${cellFormula}` : cellText || cellAddress;
 
-                tableHTML += `<td class="wpcalx-editable-cell ${cellClass}"
+                tableHTML += `<td class="calxiform-editable-cell ${cellClass}"
                                  style="${cellStyle}"
                                  data-cell-type="cell"
                                  data-row="${row}"
@@ -309,7 +309,7 @@ export class TableComponent extends BaseComponent {
         container.innerHTML = tableHTML;
 
         // Attach cell click handlers
-        const editableCells = container.querySelectorAll('.wpcalx-editable-cell');
+        const editableCells = container.querySelectorAll('.calxiform-editable-cell');
         editableCells.forEach(cell => {
             cell.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -339,7 +339,7 @@ export class TableComponent extends BaseComponent {
         const checkClosed = setInterval(() => {
             if (!tableEditor.currentCellEditor) {
                 clearInterval(checkClosed);
-                const body = parentModal.querySelector('.wpcalx-edit-modal-body');
+                const body = parentModal.querySelector('.calxiform-edit-modal-body');
                 if (body) {
                     this.renderInteractiveTable(parentModal, body);
                 }
@@ -358,7 +358,7 @@ export class TableComponent extends BaseComponent {
         const checkClosed = setInterval(() => {
             if (!tableEditor.currentCellEditor) {
                 clearInterval(checkClosed);
-                const body = parentModal.querySelector('.wpcalx-edit-modal-body');
+                const body = parentModal.querySelector('.calxiform-edit-modal-body');
                 if (body) {
                     this.renderInteractiveTable(parentModal, body);
                 }
@@ -404,25 +404,25 @@ export class ChartComponent extends BaseComponent {
         const chartType = this.config.chartType || 'bar';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <div class="wpcalx-chart-preview">
+                <div class="calxiform-component-preview">
+                    <div class="calxiform-chart-preview">
                         <span class="dashicons ${this.getChartIcon(chartType)}"></span>
                         <div>${chartType.toUpperCase()} Chart</div>
                     </div>
-                    <div class="wpcalx-field-info">${this.getInfo()}</div>
+                    <div class="calxiform-field-info">${this.getInfo()}</div>
                 </div>
             </div>
         `;
@@ -545,7 +545,7 @@ export class ChartComponent extends BaseComponent {
      */
     renderCustomField(field) {
         if (field.type === 'chart-preview') {
-            return `<div class="wpcalx-chart-preview-container" data-field-name="${field.name}">
+            return `<div class="calxiform-chart-preview-container" data-field-name="${field.name}">
                         <!-- Chart will be rendered here by onEditorOpen -->
                     </div>`;
         }
@@ -592,41 +592,41 @@ export class ChartComponent extends BaseComponent {
         const ratio = modalBody.querySelector('[name="ratio"]')?.value || '';
         const dataSource = this.config.dataSource || [];
 
-        // The same size as on the site, see render_chart() in class-wpcalx-form-renderer.php
+        // The same size as on the site, see render_chart() in class-calxiform-form-renderer.php
         const size = (align === 'full' ? 'width: 100%' : `width: ${width}px`)
             + (ratio ? `; aspect-ratio: ${ratio.replace(':', ' / ')}` : `; height: ${height}px`);
 
         let html = `
-            <div class="wpcalx-editor-chart-preview">
-                <div class="wpcalx-chart-canvas-wrapper wpcalx-align-${align}" style="${size}">
-                    <canvas id="wpcalx-preview-canvas-${this.id}"></canvas>
+            <div class="calxiform-editor-chart-preview">
+                <div class="calxiform-chart-canvas-wrapper calxiform-align-${align}" style="${size}">
+                    <canvas id="calxiform-preview-canvas-${this.id}"></canvas>
                 </div>
-                <div class="wpcalx-chart-series-manager">
-                    <div class="wpcalx-series-header">
+                <div class="calxiform-chart-series-manager">
+                    <div class="calxiform-series-header">
                         <h4>Data Series</h4>
-                        <button type="button" class="button button-secondary wpcalx-add-series">
+                        <button type="button" class="button button-secondary calxiform-add-series">
                             <span class="dashicons dashicons-plus-alt2"></span> Add Series
                         </button>
                     </div>
-                    <div class="wpcalx-series-list">
+                    <div class="calxiform-series-list">
         `;
 
         if (dataSource.length === 0) {
-            html += `<div class="wpcalx-empty-series">No data series. Click "Add Series" to get started.</div>`;
+            html += `<div class="calxiform-empty-series">No data series. Click "Add Series" to get started.</div>`;
         } else {
             dataSource.forEach((series, index) => {
                 html += `
-                    <div class="wpcalx-series-item-card" data-index="${index}">
-                        <div class="wpcalx-series-color-indicator" style="background-color: ${series.color || '#3498db'}"></div>
-                        <div class="wpcalx-series-info">
-                            <div class="wpcalx-series-label">${DOMUtils.escapeHtml(series.label || 'Unnamed Series')}</div>
-                            <div class="wpcalx-series-formula">${DOMUtils.escapeHtml(series.formula || series.value || 'No formula')}</div>
+                    <div class="calxiform-series-item-card" data-index="${index}">
+                        <div class="calxiform-series-color-indicator" style="background-color: ${series.color || '#3498db'}"></div>
+                        <div class="calxiform-series-info">
+                            <div class="calxiform-series-label">${DOMUtils.escapeHtml(series.label || 'Unnamed Series')}</div>
+                            <div class="calxiform-series-formula">${DOMUtils.escapeHtml(series.formula || series.value || 'No formula')}</div>
                         </div>
-                        <div class="wpcalx-series-actions">
-                            <button type="button" class="button button-small wpcalx-edit-series" data-index="${index}" title="Edit Series">
+                        <div class="calxiform-series-actions">
+                            <button type="button" class="button button-small calxiform-edit-series" data-index="${index}" title="Edit Series">
                                 <span class="dashicons dashicons-edit"></span>
                             </button>
-                            <button type="button" class="button button-small wpcalx-delete-series" data-index="${index}" title="Delete Series">
+                            <button type="button" class="button button-small calxiform-delete-series" data-index="${index}" title="Delete Series">
                                 <span class="dashicons dashicons-trash"></span>
                             </button>
                         </div>
@@ -660,7 +660,7 @@ export class ChartComponent extends BaseComponent {
             return;
         }
 
-        const canvas = document.getElementById(`wpcalx-preview-canvas-${this.id}`);
+        const canvas = document.getElementById(`calxiform-preview-canvas-${this.id}`);
         if (!canvas) return;
 
         // Destroy existing chart if any
@@ -706,7 +706,7 @@ export class ChartComponent extends BaseComponent {
      */
     attachChartPreviewEvents(previewContainer, modalBody) {
         // Add series button
-        const addBtn = previewContainer.querySelector('.wpcalx-add-series');
+        const addBtn = previewContainer.querySelector('.calxiform-add-series');
         if (addBtn) {
             addBtn.addEventListener('click', () => {
                 this.openSeriesEditor(modalBody, -1, null);
@@ -714,7 +714,7 @@ export class ChartComponent extends BaseComponent {
         }
 
         // Edit series buttons
-        previewContainer.querySelectorAll('.wpcalx-edit-series').forEach(btn => {
+        previewContainer.querySelectorAll('.calxiform-edit-series').forEach(btn => {
             btn.addEventListener('click', () => {
                 const index = parseInt(btn.dataset.index);
                 const series = this.config.dataSource[index];
@@ -723,7 +723,7 @@ export class ChartComponent extends BaseComponent {
         });
 
         // Delete series buttons
-        previewContainer.querySelectorAll('.wpcalx-delete-series').forEach(btn => {
+        previewContainer.querySelectorAll('.calxiform-delete-series').forEach(btn => {
             btn.addEventListener('click', () => {
                 const index = parseInt(btn.dataset.index);
                 if (confirm(`Delete series "${this.config.dataSource[index].label || 'Unnamed'}"?`)) {

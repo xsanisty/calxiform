@@ -49,7 +49,7 @@ describe('Row Component Slot Placement', () => {
         container.innerHTML = rowComponent.getCanvasComponent();
 
         // Find all dropzones
-        const dropzones = container.querySelectorAll('.wpcalx-row-dropzone');
+        const dropzones = container.querySelectorAll('.calxiform-row-dropzone');
 
         // Verify we have 3 dropzones (one per column)
         expect(dropzones.length).toBe(3);
@@ -101,7 +101,7 @@ describe('Row Component Slot Placement', () => {
         container.innerHTML = rowComponent.getCanvasComponent();
 
         // Get the middle column dropzone (slot 2)
-        const dropzones = container.querySelectorAll('.wpcalx-row-dropzone');
+        const dropzones = container.querySelectorAll('.calxiform-row-dropzone');
         const slot2Dropzone = dropzones[1]; // Second dropzone
 
         // Verify it has data-slot="2"
@@ -207,7 +207,7 @@ describe('Row Component Slot Placement', () => {
         container.innerHTML = rowComponent.getCanvasComponent();
 
         // Verify 4 dropzones with correct data-slot attributes
-        const dropzones = container.querySelectorAll('.wpcalx-row-dropzone');
+        const dropzones = container.querySelectorAll('.calxiform-row-dropzone');
         expect(dropzones.length).toBe(4);
         expect(dropzones[0].dataset.slot).toBe('1');
         expect(dropzones[1].dataset.slot).toBe('2');

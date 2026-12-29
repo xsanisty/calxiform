@@ -30,15 +30,15 @@ describe('Saving', () => {
 
     beforeEach(() => {
         document.body.innerHTML = `
-            <input id="wpcalx-calculator-name" value="It's a loan">
-            <input id="wpcalx-calculator-shortcode" value="loan">
-            <textarea id="wpcalx-calculator-description">About loans</textarea>
+            <input id="calxiform-calculator-name" value="It's a loan">
+            <input id="calxiform-calculator-shortcode" value="loan">
+            <textarea id="calxiform-calculator-description">About loans</textarea>
             <div id="canvas"></div>`;
 
         DOMUtils.showNotification = jest.fn();
         jest.spyOn(console, 'error').mockImplementation(() => {});
         jest.spyOn(console, 'log').mockImplementation(() => {});
-        window.wpcalxAdmin = { ajaxUrl: '/ajax', nonce: 'abc' };
+        window.calxiformAdmin = { ajaxUrl: '/ajax', nonce: 'abc' };
         jQuery.ajax = jest.fn(options => {
             request = options;
             options.success({ success: true, data: { id: 5 } });
@@ -58,7 +58,7 @@ describe('Saving', () => {
 
         expect(request.url).toBe('/ajax');
         expect(request.data).toMatchObject({
-            action: 'wpcalx_save_calculator', nonce: 'abc', id: 5,
+            action: 'calxiform_save_calculator', nonce: 'abc', id: 5,
             name: "It's a loan", shortcode: 'loan', description: 'About loans'
         });
     });
@@ -100,7 +100,7 @@ describe('Saving', () => {
     });
 
     test('knows when there are unsaved changes', async () => {
-        document.querySelector('#canvas .wpcalx-component').style.width = '10px';
+        document.querySelector('#canvas .calxiform-component').style.width = '10px';
         expect(manager.hasDirtyChanges()).toBe(false);
 
         builder.updateComponent('comp-1', { name: 'cost' });
@@ -109,7 +109,7 @@ describe('Saving', () => {
         await manager.save();
         expect(manager.hasDirtyChanges()).toBe(false);
 
-        document.querySelector('#wpcalx-calculator-name').value = 'Other';
+        document.querySelector('#calxiform-calculator-name').value = 'Other';
         expect(manager.hasDirtyChanges()).toBe(true);
     });
 
@@ -132,7 +132,7 @@ describe('Saving', () => {
     });
 
     test('does not save without a name', async () => {
-        document.querySelector('#wpcalx-calculator-name').value = ' ';
+        document.querySelector('#calxiform-calculator-name').value = ' ';
 
         await expect(manager.save()).rejects.toThrow('Enter a name');
         expect(jQuery.ajax).not.toHaveBeenCalled();

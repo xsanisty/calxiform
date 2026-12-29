@@ -53,24 +53,24 @@ export class ResultComponent extends CalculatedComponent {
         const format = this.config.format || 'number';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <div class="wpcalx-result-preview">
+                <div class="calxiform-component-preview">
+                    <div class="calxiform-result-preview">
                         <strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}
                     </div>
-                    <div class="wpcalx-field-info">${this.getInfo(`Format: ${format}`)}</div>
+                    <div class="calxiform-field-info">${this.getInfo(`Format: ${format}`)}</div>
                 </div>
             </div>
         `;
@@ -185,24 +185,24 @@ export class DisplayComponent extends CalculatedComponent {
         const format = this.config.format || 'number';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <div class="wpcalx-result-preview">
+                <div class="calxiform-component-preview">
+                    <div class="calxiform-result-preview">
                         <strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}
                     </div>
-                    <div class="wpcalx-field-info">${this.getInfo(`Format: ${format} (inline display)`)}</div>
+                    <div class="calxiform-field-info">${this.getInfo(`Format: ${format} (inline display)`)}</div>
                 </div>
             </div>
         `;

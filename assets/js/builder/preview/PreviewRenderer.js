@@ -1,7 +1,7 @@
 /**
  * PreviewRenderer - Shows the calculator as it looks on the site
  *
- * The page comes from ajax_preview_calculator() in admin/class-wpcalx-admin.php, which uses
+ * The page comes from ajax_preview_calculator() in admin/class-calxiform-admin.php, which uses
  * the renderer, script and styles of the site. The frame keeps the admin styles out.
  */
 
@@ -24,30 +24,30 @@ export class PreviewRenderer {
      * Create the preview window
      */
     createModal() {
-        document.getElementById('wpcalx-preview-modal')?.remove();
+        document.getElementById('calxiform-preview-modal')?.remove();
 
         document.body.insertAdjacentHTML('beforeend', `
-            <div id="wpcalx-preview-modal" class="wpcalx-preview-modal" style="display: none;">
-                <div class="wpcalx-preview-modal-content">
-                    <div class="wpcalx-preview-modal-header">
+            <div id="calxiform-preview-modal" class="calxiform-preview-modal" style="display: none;">
+                <div class="calxiform-preview-modal-content">
+                    <div class="calxiform-preview-modal-header">
                         <h3>Preview Calculator</h3>
-                        <button class="wpcalx-preview-modal-close" aria-label="Close">×</button>
+                        <button class="calxiform-preview-modal-close" aria-label="Close">×</button>
                     </div>
-                    <div class="wpcalx-preview-modal-body">
-                        <div class="wpcalx-preview-loading" role="status">
-                            <span class="wpcalx-preview-spinner"></span>
+                    <div class="calxiform-preview-modal-body">
+                        <div class="calxiform-preview-loading" role="status">
+                            <span class="calxiform-preview-spinner"></span>
                             Loading preview
                         </div>
-                        <iframe class="wpcalx-preview-frame" title="Preview"></iframe>
+                        <iframe class="calxiform-preview-frame" title="Preview"></iframe>
                     </div>
-                    <div class="wpcalx-preview-modal-footer">
-                        <button class="button button-secondary wpcalx-preview-close-btn">Close</button>
+                    <div class="calxiform-preview-modal-footer">
+                        <button class="button button-secondary calxiform-preview-close-btn">Close</button>
                     </div>
                 </div>
             </div>
         `);
 
-        this.modal = document.getElementById('wpcalx-preview-modal');
+        this.modal = document.getElementById('calxiform-preview-modal');
         this.frame = this.modal.querySelector('iframe');
     }
 
@@ -56,7 +56,7 @@ export class PreviewRenderer {
      */
     attachEventListeners() {
         this.modal.addEventListener('click', (e) => {
-            if (e.target === this.modal || e.target.closest('.wpcalx-preview-modal-close, .wpcalx-preview-close-btn')) {
+            if (e.target === this.modal || e.target.closest('.calxiform-preview-modal-close, .calxiform-preview-close-btn')) {
                 this.close();
             }
         });
@@ -88,10 +88,10 @@ export class PreviewRenderer {
 
         this.modal.classList.add('is-loading');
         this.modal.style.display = 'block';
-        document.body.classList.add('wpcalx-modal-open');
+        document.body.classList.add('calxiform-modal-open');
 
         try {
-            const { html } = await this.configManager.request('wpcalx_preview_calculator', {
+            const { html } = await this.configManager.request('calxiform_preview_calculator', {
                 id: this.configManager.calculatorId,
                 config: JSON.stringify(this.configManager.getConfig())
             });
@@ -115,7 +115,7 @@ export class PreviewRenderer {
     close() {
         this.opened++;
         this.modal.style.display = 'none';
-        document.body.classList.remove('wpcalx-modal-open');
+        document.body.classList.remove('calxiform-modal-open');
         this.frame.srcdoc = '';
     }
 

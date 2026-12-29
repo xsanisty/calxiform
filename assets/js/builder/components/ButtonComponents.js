@@ -20,7 +20,7 @@ class ButtonComponent extends BaseComponent {
     }
 
     /**
-     * Style of a button without a setting, as in includes/class-wpcalx-form-renderer.php
+     * Style of a button without a setting, as in includes/class-calxiform-form-renderer.php
      * @returns {string} 'primary' or 'secondary'
      */
     getDefaultStyle() {
@@ -31,21 +31,21 @@ class ButtonComponent extends BaseComponent {
         const name = this.getDisplayName();
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${name}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${name}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <span class="wpcalx-button-preview wpcalx-button-preview-${this.config.style || this.getDefaultStyle()}">
+                <div class="calxiform-component-preview">
+                    <span class="calxiform-button-preview calxiform-button-preview-${this.config.style || this.getDefaultStyle()}">
                         ${DOMUtils.escapeHtml(this.config.label || this.getDefaultLabel())}
                     </span>
                 </div>

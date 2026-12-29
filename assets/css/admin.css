@@ -1,5 +1,5 @@
 /**
- * Admin styles for WPCalx
+ * Admin styles for CalxiForm
  */
 
 /* Spinner animation for dashicons */
@@ -12,7 +12,7 @@
     }
 }
 
-.wpcalx-calculator-wrapper {
+.calxiform-calculator-wrapper {
     background: #fff;
     padding: 20px;
     border: 1px solid #ddd;
@@ -29,9 +29,9 @@
     border-radius: 4px;
 }
 
-.wpcalx-calculator input[type="number"],
-.wpcalx-calculator input[type="text"],
-.wpcalx-calculator input[type="date"] {
+.calxiform-calculator input[type="number"],
+.calxiform-calculator input[type="text"],
+.calxiform-calculator input[type="date"] {
     padding: 8px;
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -39,7 +39,7 @@
     max-width: 300px;
 }
 
-.wpcalx-calculator .result {
+.calxiform-calculator .result {
     display: inline-block;
     padding: 8px 12px;
     background: #f0f0f0;
@@ -48,11 +48,11 @@
     min-width: 100px;
 }
 
-.wpcalx-calculator .form-group {
+.calxiform-calculator .form-group {
     margin: 15px 0;
 }
 
-.wpcalx-calculator label {
+.calxiform-calculator label {
     display: block;
     margin-bottom: 5px;
     font-weight: 600;
@@ -67,7 +67,7 @@
 }
 
 /* Modal Styles */
-.wpcalx-modal {
+.calxiform-modal {
     display: none;
     position: fixed;
     z-index: 100000;
@@ -79,7 +79,7 @@
     background-color: rgba(0,0,0,0.5);
 }
 
-.wpcalx-modal-content {
+.calxiform-modal-content {
     background-color: #fefefe;
     margin: 2% auto;
     width: 90%;
@@ -91,7 +91,7 @@
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
-.wpcalx-modal-header {
+.calxiform-modal-header {
     padding: 20px;
     background: #f5f5f5;
     border-bottom: 1px solid #ddd;
@@ -101,12 +101,12 @@
     border-radius: 4px 4px 0 0;
 }
 
-.wpcalx-modal-header h2 {
+.calxiform-modal-header h2 {
     margin: 0;
     font-size: 20px;
 }
 
-.wpcalx-modal-close {
+.calxiform-modal-close {
     color: #666;
     font-size: 32px;
     font-weight: bold;
@@ -114,18 +114,18 @@
     line-height: 1;
 }
 
-.wpcalx-modal-close:hover,
-.wpcalx-modal-close:focus {
+.calxiform-modal-close:hover,
+.calxiform-modal-close:focus {
     color: #000;
 }
 
-.wpcalx-modal-body {
+.calxiform-modal-body {
     padding: 20px;
     overflow-y: auto;
     flex: 1;
 }
 
-#wpcalx-modal-message {
+#calxiform-modal-message {
     margin: 0 0 15px 0;
     padding: 10px 15px;
     border-left: 4px solid #46b450;
@@ -133,21 +133,21 @@
     box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);
 }
 
-#wpcalx-modal-message.wpcalx-success {
+#calxiform-modal-message.calxiform-success {
     background: #d7f0db;
     border-left-color: #46b450;
 }
 
-#wpcalx-modal-message.wpcalx-error {
+#calxiform-modal-message.calxiform-error {
     background: #fef0f0;
     border-left-color: #dc3232;
 }
 
-#wpcalx-modal-message p {
+#calxiform-modal-message p {
     margin: 0;
 }
 
-.wpcalx-modal-footer {
+.calxiform-modal-footer {
     padding: 15px 20px;
     background: #f5f5f5;
     border-top: 1px solid #ddd;
@@ -155,12 +155,12 @@
     border-radius: 0 0 4px 4px;
 }
 
-.wpcalx-modal-footer .button {
+.calxiform-modal-footer .button {
     margin-left: 10px;
 }
 
 /* DataTables Custom Styles */
-#wpcalx-calculators-table_wrapper {
+#calxiform-calculators-table_wrapper {
     margin-top: 20px;
 }
 
@@ -200,18 +200,18 @@ table.dataTable tbody td:nth-child(2) code {
 
 /* Responsive */
 @media (max-width: 768px) {
-    .wpcalx-modal-content {
+    .calxiform-modal-content {
         width: 95%;
         margin: 5% auto;
     }
 
-    .wpcalx-modal-body {
+    .calxiform-modal-body {
         padding: 15px;
     }
 }
 
 /* Links to the documentation in the sidebar of the builder */
-.wpcalx-help a {
+.calxiform-help a {
     display: block;
     padding: 12px 16px;
     border-bottom: 1px solid #e0e0e0;
@@ -220,29 +220,29 @@ table.dataTable tbody td:nth-child(2) code {
     text-decoration: none;
 }
 
-.wpcalx-help a:hover {
+.calxiform-help a:hover {
     background: #f6f7f7;
 }
 
-.wpcalx-help strong {
+.calxiform-help strong {
     display: block;
     margin-bottom: 2px;
     color: #2271b1;
 }
 
 /* The collapsed sidebar only has room for icons */
-.wpcalx-drawer-collapsed .wpcalx-help {
+.calxiform-drawer-collapsed .calxiform-help {
     display: none;
 }
 
 /* Documentation */
-.wpcalx-documentation {
+.calxiform-documentation {
     display: flex;
     align-items: flex-start;
     gap: 24px;
 }
 
-.wpcalx-documentation-menu {
+.calxiform-documentation-menu {
     position: sticky;
     top: 52px;
     flex: 0 0 220px;
@@ -250,21 +250,21 @@ table.dataTable tbody td:nth-child(2) code {
     border: 1px solid #dcdcde;
 }
 
-.wpcalx-documentation-menu a {
+.calxiform-documentation-menu a {
     display: block;
     padding: 10px 14px;
     border-left: 3px solid transparent;
     text-decoration: none;
 }
 
-.wpcalx-documentation-menu a[aria-current] {
+.calxiform-documentation-menu a[aria-current] {
     border-left-color: #2271b1;
     background: #f0f6fc;
     color: #1d2327;
     font-weight: 600;
 }
 
-.wpcalx-documentation-content {
+.calxiform-documentation-content {
     flex: 1;
     box-sizing: border-box;
     min-width: 0;
@@ -274,32 +274,32 @@ table.dataTable tbody td:nth-child(2) code {
     border: 1px solid #dcdcde;
 }
 
-.wpcalx-documentation-content h2 {
+.calxiform-documentation-content h2 {
     margin: 32px 0 8px;
 }
 
-.wpcalx-documentation-content p,
-.wpcalx-documentation-content li,
-.wpcalx-documentation-content dd,
-.wpcalx-documentation-content dt {
+.calxiform-documentation-content p,
+.calxiform-documentation-content li,
+.calxiform-documentation-content dd,
+.calxiform-documentation-content dt {
     font-size: 14px;
     line-height: 1.6;
 }
 
-.wpcalx-documentation-content ul {
+.calxiform-documentation-content ul {
     margin-left: 20px;
     list-style: disc;
 }
 
-.wpcalx-documentation-content dt {
+.calxiform-documentation-content dt {
     font-weight: 600;
 }
 
-.wpcalx-documentation-content dd {
+.calxiform-documentation-content dd {
     margin: 0 0 12px;
 }
 
-.wpcalx-documentation-content img {
+.calxiform-documentation-content img {
     display: block;
     box-sizing: border-box;
     max-width: 100%;
@@ -308,24 +308,24 @@ table.dataTable tbody td:nth-child(2) code {
     border: 1px solid #dcdcde;
 }
 
-.wpcalx-documentation-next {
+.calxiform-documentation-next {
     display: flex;
     gap: 8px;
     margin-top: 32px;
 }
 
 @media (max-width: 960px) {
-    .wpcalx-documentation {
+    .calxiform-documentation {
         flex-direction: column;
     }
 
-    .wpcalx-documentation-menu {
+    .calxiform-documentation-menu {
         position: static;
         flex: none;
         width: 100%;
     }
 
-    .wpcalx-documentation-content {
+    .calxiform-documentation-content {
         width: 100%;
         padding: 16px;
         overflow-x: auto;
@@ -333,7 +333,7 @@ table.dataTable tbody td:nth-child(2) code {
 }
 
 /* Usage */
-.wpcalx-usage-chart {
+.calxiform-usage-chart {
     position: relative;
     height: 280px;
     margin: 16px 0;
@@ -342,8 +342,8 @@ table.dataTable tbody td:nth-child(2) code {
     border: 1px solid #dcdcde;
 }
 
-.wpcalx-usage-table th + th,
-.wpcalx-usage-table td + td {
+.calxiform-usage-table th + th,
+.calxiform-usage-table td + td {
     width: 120px;
     text-align: right;
 }

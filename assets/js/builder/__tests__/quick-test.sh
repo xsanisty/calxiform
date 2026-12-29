@@ -1,10 +1,10 @@
 #!/bin/bash
-# Quick test runner for WPCalx Builder
+# Quick test runner for CalxiForm Builder
 # Usage: ./quick-test.sh
 
 set -e
 
-echo "🧪 WPCalx Builder - Quick Test"
+echo "🧪 CalxiForm Builder - Quick Test"
 echo "=============================="
 echo ""
 

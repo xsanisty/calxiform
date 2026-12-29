@@ -9,8 +9,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class WPCalx_Samples {
-    const OPTION = 'wpcalx_samples_installed';
+class CalxiForm_Samples {
+    const OPTION = 'calxiform_samples_installed';
 
     /**
      * Add the samples once, so samples that were deleted do not come back
@@ -20,9 +20,9 @@ class WPCalx_Samples {
             return;
         }
 
-        $db = WPCalx_Database::get_instance();
+        $db = CalxiForm_Database::get_instance();
 
-        foreach (glob(WPCALX_PLUGIN_DIR . 'samples/*.json') as $file) {
+        foreach (glob(CALXIFORM_PLUGIN_DIR . 'samples/*.json') as $file) {
             // Decoded to objects, as an array would turn an empty {} into []
             $sample = json_decode(file_get_contents($file));
             $shortcode = 'sample-' . basename($file, '.json');
@@ -39,6 +39,6 @@ class WPCalx_Samples {
             ));
         }
 
-        update_option(self::OPTION, WPCALX_VERSION, false);
+        update_option(self::OPTION, CALXIFORM_VERSION, false);
     }
 }

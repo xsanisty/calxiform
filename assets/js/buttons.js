@@ -1,15 +1,15 @@
 /**
  * The reset, save and print buttons of the calculators
  *
- * window.wpcalxFrontend has the addresses, see enqueue_frontend_assets() in wpcalx.php
+ * window.calxiformFrontend has the addresses, see enqueue_frontend_assets() in calxiform.php
  */
 (function(settings) {
     'use strict';
 
     // Values of a visitor who has to log in first
-    const PENDING = 'wpcalx-pending';
+    const PENDING = 'calxiform-pending';
 
-    const forms = Array.from(document.querySelectorAll('.wpcalx-form'), form => ({
+    const forms = Array.from(document.querySelectorAll('.calxiform-form'), form => ({
         form,
         // Read before Calx starts, as it changes empty fields
         initial: readValues(form, true),
@@ -21,7 +21,7 @@
     jQuery(() => {
         forms.forEach(calculator => {
             calculator.form.addEventListener('click', event => {
-                const button = event.target.closest('.wpcalx-button');
+                const button = event.target.closest('.calxiform-button');
                 if (button) actions[button.dataset.action](calculator, button);
             });
         });
@@ -46,10 +46,10 @@
 
             try {
                 for (const url of settings.pdfScripts) await loadScript(url);
-                await new WPCalxPdfRenderer(form, { title, paper, orientation, readField }).save();
-                wpcalxTrack(form, 'printed');
+                await new CalxiFormPdfRenderer(form, { title, paper, orientation, readField }).save();
+                calxiformTrack(form, 'printed');
             } catch (error) {
-                console.error('WP CalxJS: print', error);
+                console.error('CalxiForm: print', error);
                 openDialog('Print', 'The PDF could not be made. Try it again.');
             } finally {
                 button.disabled = false;
@@ -71,7 +71,7 @@
             const id = field.dataset.id;
 
             if (field.type === 'hidden') {
-                values[id] = Array.from(field.closest('.wpcalx-choices').querySelectorAll('input:not([type="hidden"])'))
+                values[id] = Array.from(field.closest('.calxiform-choices').querySelectorAll('input:not([type="hidden"])'))
                     .filter(input => standard ? input.defaultChecked : input.checked)
                     .map(input => input.value);
             } else if (standard && field.options) {
@@ -94,7 +94,7 @@
             const value = id in values ? values[id] : initial[id];
 
             if (field.type === 'hidden') {
-                const group = field.closest('.wpcalx-choices');
+                const group = field.closest('.calxiform-choices');
                 group.querySelectorAll('input:not([type="hidden"])').forEach(input => {
                     input.checked = value.includes(input.value);
                 });
@@ -109,12 +109,12 @@
 
     /**
      * Label and value of a field or result as the visitor sees them
-     * @param {HTMLElement} field - Element with the class wpcalx-field
+     * @param {HTMLElement} field - Element with the class calxiform-field
      */
     function readField(field) {
-        const label = field.querySelector('.wpcalx-label')?.firstChild.textContent.trim() || '';
-        const result = field.querySelector('.wpcalx-result');
-        const group = field.querySelector('.wpcalx-choices');
+        const label = field.querySelector('.calxiform-label')?.firstChild.textContent.trim() || '';
+        const result = field.querySelector('.calxiform-result');
+        const group = field.querySelector('.calxiform-choices');
         const input = field.querySelector('[data-id]');
 
         if (result) {
@@ -124,9 +124,9 @@
         if (group) {
             const checked = Array.from(group.querySelectorAll('input:checked'), getChoiceLabel);
             // A single checkbox has its label next to it
-            return label || group.querySelectorAll('.wpcalx-choice').length > 1
+            return label || group.querySelectorAll('.calxiform-choice').length > 1
                 ? { label, text: checked.join(', ') }
-                : { label: getChoiceLabel(group.querySelector('.wpcalx-choice input')), text: checked.length ? 'Yes' : 'No' };
+                : { label: getChoiceLabel(group.querySelector('.calxiform-choice input')), text: checked.length ? 'Yes' : 'No' };
         }
 
         let text = input.value;
@@ -136,7 +136,7 @@
             text = new Date(text + 'T00:00').toLocaleDateString(undefined, { dateStyle: 'long' });
         }
 
-        const symbol = field.querySelector('.wpcalx-currency-symbol');
+        const symbol = field.querySelector('.calxiform-currency-symbol');
         if (symbol && text) {
             text = symbol.nextElementSibling ? symbol.textContent + ' ' + text : text + ' ' + symbol.textContent;
         }
@@ -145,7 +145,7 @@
     }
 
     function getChoiceLabel(input) {
-        return input.closest('.wpcalx-choice').textContent.trim();
+        return input.closest('.calxiform-choice').textContent.trim();
     }
 
     /* ---------- Saving ---------- */
@@ -182,8 +182,8 @@
         }
 
         const dialog = openDialog('Save');
-        const body = dialog.querySelector('.wpcalx-save-body');
-        body.innerHTML = '<label>Name <input type="text" class="wpcalx-input" maxlength="200"></label><p role="alert"></p>';
+        const body = dialog.querySelector('.calxiform-save-body');
+        body.innerHTML = '<label>Name <input type="text" class="calxiform-input" maxlength="200"></label><p role="alert"></p>';
 
         const input = body.querySelector('input');
         input.value = saved ? saved.name : form.dataset.name + ', ' + new Date().toLocaleDateString(undefined, { dateStyle: 'medium' });
@@ -194,7 +194,7 @@
             buttons.forEach(button => { button.disabled = true; });
 
             try {
-                calculator.saved = await request('wpcalx_save_values', {
+                calculator.saved = await request('calxiform_save_values', {
                     calculator: form.dataset.calculator,
                     id,
                     name: input.value.trim(),
@@ -217,7 +217,7 @@
         }
 
         input.addEventListener('keydown', event => {
-            if (event.key === 'Enter') dialog.querySelector('.wpcalx-button-primary').click();
+            if (event.key === 'Enter') dialog.querySelector('.calxiform-button-primary').click();
         });
     }
 
@@ -226,14 +226,14 @@
         const link = document.createElement('a');
         link.href = settings.savedUrl;
         link.textContent = 'My saved calculators';
-        dialog.querySelector('.wpcalx-save-body p').append(link, '.');
+        dialog.querySelector('.calxiform-save-body p').append(link, '.');
     }
 
     /**
      * What the lists of saved calculators show
      */
     function readSummary(form) {
-        return Array.from(form.querySelectorAll('.wpcalx-field:not(.wpcalx-field-table, .wpcalx-field-chart)'), readField);
+        return Array.from(form.querySelectorAll('.calxiform-field:not(.calxiform-field-table, .calxiform-field-chart)'), readField);
     }
 
     /**
@@ -241,7 +241,7 @@
      */
     function getPageUrl() {
         const url = new URL(location.href);
-        url.searchParams.delete('wpcalx_saved');
+        url.searchParams.delete('calxiform_saved');
         url.hash = '';
         return url.href;
     }
@@ -268,7 +268,7 @@
      * Open the saved calculator in the address of the page
      */
     async function openSaved() {
-        const id = new URLSearchParams(location.search).get('wpcalx_saved');
+        const id = new URLSearchParams(location.search).get('calxiform_saved');
         if (!id) return;
 
         if (!settings.nonce) {
@@ -281,7 +281,7 @@
         }
 
         try {
-            const saved = await request('wpcalx_get_values', { id });
+            const saved = await request('calxiform_get_values', { id });
             const calculator = findCalculator(saved.calculator);
             if (!calculator) throw new Error('The calculator is no longer on this page.');
 
@@ -298,8 +298,8 @@
 
     function openDialog(title, text = '') {
         const dialog = document.createElement('dialog');
-        dialog.className = 'wpcalx-save-dialog';
-        dialog.innerHTML = '<h2></h2><div class="wpcalx-save-body"><p></p></div><div class="wpcalx-buttons wpcalx-buttons-right"></div>';
+        dialog.className = 'calxiform-save-dialog';
+        dialog.innerHTML = '<h2></h2><div class="calxiform-save-body"><p></p></div><div class="calxiform-buttons calxiform-buttons-right"></div>';
         dialog.querySelector('h2').textContent = title;
         dialog.querySelector('p').textContent = text;
         document.body.append(dialog);
@@ -314,24 +314,24 @@
     function addButton(dialog, label, isPrimary, onClick) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'wpcalx-button wpcalx-button-' + (isPrimary ? 'primary' : 'secondary');
+        button.className = 'calxiform-button calxiform-button-' + (isPrimary ? 'primary' : 'secondary');
         button.textContent = label;
         button.addEventListener('click', onClick);
-        dialog.querySelector('.wpcalx-buttons').append(button);
+        dialog.querySelector('.calxiform-buttons').append(button);
     }
 
     function loadScript(url) {
-        if (document.querySelector('script[data-wpcalx-loaded="' + CSS.escape(url) + '"]')) return Promise.resolve();
+        if (document.querySelector('script[data-calxiform-loaded="' + CSS.escape(url) + '"]')) return Promise.resolve();
 
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = url;
             script.onload = () => {
-                script.dataset.wpcalxLoaded = url;
+                script.dataset.calxiformLoaded = url;
                 resolve();
             };
             script.onerror = () => reject(new Error('Not loaded: ' + url));
             document.head.append(script);
         });
     }
-})(window.wpcalxFrontend);
+})(window.calxiformFrontend);

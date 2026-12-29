@@ -38,20 +38,20 @@ export class HeadingComponent extends BaseComponent {
         const level = this.config.level || 'h2';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">Heading (${level.toUpperCase()})</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">Heading (${level.toUpperCase()})</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     <${level}>${DOMUtils.escapeHtml(text)}</${level}>
                 </div>
             </div>
@@ -96,14 +96,14 @@ export class HeadingComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             const level = newConfig.level || 'h2';
             title.textContent = `Heading (${level.toUpperCase()})`;
         }
 
         // Update heading element in preview
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             const level = newConfig.level || 'h2';
             const text = newConfig.text || 'Heading';
@@ -146,20 +146,20 @@ export class ParagraphComponent extends BaseComponent {
         const text = this.config.text || 'Paragraph text...';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">Paragraph</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">Paragraph</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     <p>${DOMUtils.escapeHtml(DOMUtils.getExcerpt(text))}</p>
                 </div>
             </div>
@@ -192,7 +192,7 @@ export class ParagraphComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update preview
-        const preview = element.querySelector('.wpcalx-component-preview p');
+        const preview = element.querySelector('.calxiform-component-preview p');
         if (preview) {
             preview.textContent = DOMUtils.getExcerpt(newConfig.text || 'Paragraph text...');
         }
@@ -316,20 +316,20 @@ export class DividerComponent extends BaseComponent {
 
     getCanvasComponent() {
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">Divider</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">Divider</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     <hr style="${DOMUtils.escapeHtml(this.getStyle())}">
                 </div>
             </div>
@@ -430,30 +430,30 @@ export class RowComponent extends BaseComponent {
             const colComponents = components.filter(c => c.column === i);
             const width = widths[i] || Math.floor(100 / columns);
             columnsHTML += `
-                <div class="wpcalx-row-column" data-column="${i}" style="width: ${width}%;">
-                    <div class="wpcalx-row-column-label">Column ${i + 1}</div>
-                    <div class="wpcalx-row-dropzone" data-slot="${i + 1}">
-                        ${colComponents.length === 0 ? '<div class="wpcalx-dropzone-placeholder">Drop components here</div>' : ''}
+                <div class="calxiform-row-column" data-column="${i}" style="width: ${width}%;">
+                    <div class="calxiform-row-column-label">Column ${i + 1}</div>
+                    <div class="calxiform-row-dropzone" data-slot="${i + 1}">
+                        ${colComponents.length === 0 ? '<div class="calxiform-dropzone-placeholder">Drop components here</div>' : ''}
                     </div>
                 </div>
             `;
         }
 
         return `
-            <div class="wpcalx-component wpcalx-row-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">Row (${preset ? preset.label : columns + ' columns'})</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component calxiform-row-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">Row (${preset ? preset.label : columns + ' columns'})</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-row-columns">
+                <div class="calxiform-row-columns">
                     ${columnsHTML}
                 </div>
             </div>
@@ -608,29 +608,29 @@ export class RowComponent extends BaseComponent {
             const colComponents = this.config[`column${i + 1}`] || [];
 
             columnsHTML += `
-                <div class="wpcalx-row-column" data-column="${i + 1}" style="width: ${width}">
-                    <div class="wpcalx-row-dropzone" data-slot="${i + 1}">
-                        ${colComponents.length === 0 ? '<div class="wpcalx-dropzone-placeholder">Drop components here</div>' : ''}
+                <div class="calxiform-row-column" data-column="${i + 1}" style="width: ${width}">
+                    <div class="calxiform-row-dropzone" data-slot="${i + 1}">
+                        ${colComponents.length === 0 ? '<div class="calxiform-dropzone-placeholder">Drop components here</div>' : ''}
                     </div>
                 </div>
             `;
         }
 
         return `
-            <div class="wpcalx-component wpcalx-row-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">Row (${columns} columns)</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component calxiform-row-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">Row (${columns} columns)</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-row-columns">
+                <div class="calxiform-row-columns">
                     ${columnsHTML}
                 </div>
             </div>
@@ -646,7 +646,7 @@ export class RowComponent extends BaseComponent {
         const newColumns = parseInt(newConfig.columns) || 2;
 
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = `Row (${newColumns} columns)`;
         }
@@ -683,7 +683,7 @@ export class RowComponent extends BaseComponent {
         }
 
         // Update column styles
-        const columns = element.querySelectorAll('.wpcalx-row-column');
+        const columns = element.querySelectorAll('.calxiform-row-column');
         columns.forEach((col, index) => {
             if (widths[index]) {
                 col.style.width = widths[index];
@@ -729,29 +729,29 @@ export class RowComponent extends BaseComponent {
             const colComponents = this.config[`column${i + 1}`] || [];
 
             columnsHTML += `
-                <div class="wpcalx-row-column" data-column="${i + 1}" style="width: ${width}">
-                    <div class="wpcalx-row-dropzone" data-slot="${i + 1}">
-                        ${colComponents.length === 0 ? '<div class="wpcalx-dropzone-placeholder">Drop components here</div>' : ''}
+                <div class="calxiform-row-column" data-column="${i + 1}" style="width: ${width}">
+                    <div class="calxiform-row-dropzone" data-slot="${i + 1}">
+                        ${colComponents.length === 0 ? '<div class="calxiform-dropzone-placeholder">Drop components here</div>' : ''}
                     </div>
                 </div>
             `;
         }
 
         return `
-            <div class="wpcalx-component wpcalx-row-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">Row (${columns} columns)</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component calxiform-row-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">Row (${columns} columns)</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-row-columns">
+                <div class="calxiform-row-columns">
                     ${columnsHTML}
                 </div>
             </div>
@@ -797,22 +797,22 @@ export class SectionComponent extends BaseComponent {
         const components = this.config.components || [];
 
         return `
-            <div class="wpcalx-component wpcalx-section-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(title)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component calxiform-section-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(title)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-section-content">
-                    <div class="wpcalx-section-dropzone">
-                        ${components.length === 0 ? '<div class="wpcalx-dropzone-placeholder">Drop components here</div>' : ''}
+                <div class="calxiform-section-content">
+                    <div class="calxiform-section-dropzone">
+                        ${components.length === 0 ? '<div class="calxiform-dropzone-placeholder">Drop components here</div>' : ''}
                     </div>
                 </div>
             </div>
@@ -855,7 +855,7 @@ export class SectionComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.title || 'Section';
         }
@@ -905,22 +905,22 @@ export class FieldsetComponent extends BaseComponent {
         const components = this.config.components || [];
 
         return `
-            <div class="wpcalx-component wpcalx-fieldset-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(legend)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component calxiform-fieldset-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(legend)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-fieldset-content">
-                    <div class="wpcalx-fieldset-dropzone">
-                        ${components.length === 0 ? '<div class="wpcalx-dropzone-placeholder">Drop components here</div>' : ''}
+                <div class="calxiform-fieldset-content">
+                    <div class="calxiform-fieldset-dropzone">
+                        ${components.length === 0 ? '<div class="calxiform-dropzone-placeholder">Drop components here</div>' : ''}
                     </div>
                 </div>
             </div>
@@ -952,7 +952,7 @@ export class FieldsetComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.legend || 'Fieldset';
         }

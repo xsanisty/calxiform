@@ -5,56 +5,56 @@ if (!defined('ABSPATH')) {
 ?>
 
 <div class="wrap">
-    <h1 class="wp-heading-inline">Build Calculator: <span id="wpcalx-calculator-title"><?php echo esc_html($calculator->name); ?></span></h1>
+    <h1 class="wp-heading-inline">Build Calculator: <span id="calxiform-calculator-title"><?php echo esc_html($calculator->name); ?></span></h1>
     <hr class="wp-header-end">
 
-    <div class="wpcalx-builder-layout">
+    <div class="calxiform-builder-layout">
         <!-- Main Canvas Area -->
-        <div class="wpcalx-builder-main">
-            <div class="wpcalx-builder-toolbar">
-                <div class="wpcalx-toolbar-section">
-                    <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="button">
+        <div class="calxiform-builder-main">
+            <div class="calxiform-builder-toolbar">
+                <div class="calxiform-toolbar-section">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=calxiform')); ?>" class="button">
                         <span class="dashicons dashicons-arrow-left-alt2"></span> Back to List
                     </a>
-                    <button type="button" class="button" id="wpcalx-preview-calc">
+                    <button type="button" class="button" id="calxiform-preview-calc">
                         <span class="dashicons dashicons-visibility"></span> Preview
                     </button>
-                    <button type="button" class="button" id="wpcalx-calculator-settings">
+                    <button type="button" class="button" id="calxiform-calculator-settings">
                         <span class="dashicons dashicons-admin-generic"></span> Calculator Settings
                     </button>
-                    <button type="button" class="button" id="wpcalx-formula-settings">
+                    <button type="button" class="button" id="calxiform-formula-settings">
                         <span class="dashicons dashicons-admin-settings"></span> Formula Settings
                     </button>
-                    <button type="button" class="button" id="wpcalx-view-json">
+                    <button type="button" class="button" id="calxiform-view-json">
                         <span class="dashicons dashicons-editor-code"></span> View JSON
                     </button>
-                    <button type="button" class="button button-primary" id="wpcalx-save-config">
+                    <button type="button" class="button button-primary" id="calxiform-save-config">
                         <span class="dashicons dashicons-saved"></span> Save Configuration
                     </button>
                 </div>
             </div>
 
             <!-- Preview Modal -->
-            <div id="wpcalx-preview-modal" class="wpcalx-modal" style="display: none;">
-                <div class="wpcalx-modal-content">
-                    <div class="wpcalx-modal-header">
+            <div id="calxiform-preview-modal" class="calxiform-modal" style="display: none;">
+                <div class="calxiform-modal-content">
+                    <div class="calxiform-modal-header">
                         <h2>Calculator Preview</h2>
-                        <span class="wpcalx-modal-close">&times;</span>
+                        <span class="calxiform-modal-close">&times;</span>
                     </div>
-                    <div class="wpcalx-modal-body">
-                        <div id="wpcalx-preview-content"></div>
+                    <div class="calxiform-modal-body">
+                        <div id="calxiform-preview-content"></div>
                     </div>
                 </div>
             </div>
             <!-- End Preview Modal -->
 
-            <div class="wpcalx-canvas">
-                <div class="wpcalx-canvas-header">
+            <div class="calxiform-canvas">
+                <div class="calxiform-canvas-header">
                     <h2>Calculator Canvas</h2>
                     <p class="description">Drag and drop components from the right panel to build your calculator</p>
                 </div>
-                <div class="wpcalx-canvas-body" id="wpcalx-canvas-drop-zone">
-                    <div class="wpcalx-canvas-empty">
+                <div class="calxiform-canvas-body" id="calxiform-canvas-drop-zone">
+                    <div class="calxiform-canvas-empty">
                         <span class="dashicons dashicons-plus-alt"></span>
                         <p>Drop components here to start building</p>
                     </div>
@@ -63,8 +63,8 @@ if (!defined('ABSPATH')) {
         </div>
 
         <!-- Right Drawer -->
-        <template id="wpcalx-documentation">
-            <div class="wpcalx-help">
+        <template id="calxiform-documentation">
+            <div class="calxiform-help">
                 <?php foreach ($this->documentation_sections() as $slug => $section) : ?>
                     <a href="<?php echo esc_url($this->documentation_url($slug)); ?>" target="_blank">
                         <strong><?php echo esc_html($section['title']); ?></strong>
@@ -73,17 +73,17 @@ if (!defined('ABSPATH')) {
                 <?php endforeach; ?>
             </div>
         </template>
-        <div class="wpcalx-builder-drawer" id="wpcalx-drawer">
+        <div class="calxiform-builder-drawer" id="calxiform-drawer">
             <!-- Drawer content will be generated by the modular builder -->
         </div>
     </div>
 
     <!-- The calculator, read by the builder -->
-    <input type="hidden" id="wpcalx-calculator-id" value="<?php echo esc_attr($calculator->id); ?>">
-    <input type="hidden" id="wpcalx-calculator-name" value="<?php echo esc_attr($calculator->name); ?>">
-    <input type="hidden" id="wpcalx-calculator-shortcode" value="<?php echo esc_attr($calculator->shortcode); ?>">
-    <textarea id="wpcalx-calculator-description" style="display: none;"><?php echo esc_textarea($calculator->description); ?></textarea>
-    <textarea id="wpcalx-calculator-config" style="display: none;"><?php echo esc_attr($calculator->config); ?></textarea>
+    <input type="hidden" id="calxiform-calculator-id" value="<?php echo esc_attr($calculator->id); ?>">
+    <input type="hidden" id="calxiform-calculator-name" value="<?php echo esc_attr($calculator->name); ?>">
+    <input type="hidden" id="calxiform-calculator-shortcode" value="<?php echo esc_attr($calculator->shortcode); ?>">
+    <textarea id="calxiform-calculator-description" style="display: none;"><?php echo esc_textarea($calculator->description); ?></textarea>
+    <textarea id="calxiform-calculator-config" style="display: none;"><?php echo esc_attr($calculator->config); ?></textarea>
 
     <div class="clear"></div>
 </div>

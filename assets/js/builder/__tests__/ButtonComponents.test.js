@@ -21,11 +21,11 @@ describe('Button components', () => {
         const html = registry.create('save', { label: '<b>Keep</b>', style: 'secondary' }).getCanvasComponent();
 
         expect(html).toContain('&lt;b&gt;Keep&lt;/b&gt;');
-        expect(html).toContain('wpcalx-button-preview-secondary');
+        expect(html).toContain('calxiform-button-preview-secondary');
     });
 
     test('has a standard text and style', () => {
-        expect(registry.create('reset').getCanvasComponent()).toContain('wpcalx-button-preview-secondary');
+        expect(registry.create('reset').getCanvasComponent()).toContain('calxiform-button-preview-secondary');
         expect(registry.create('print').getCanvasComponent()).toMatch(/preview-primary">\s*Print/);
     });
 

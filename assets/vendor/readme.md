@@ -8,4 +8,4 @@
 
 `assets/js/chart.js` is Chart.js 4.4.0 (MIT, https://github.com/chartjs/Chart.js/tree/v4.4.0), and `assets/js/calx.js` is Calx 3.1.2 (https://github.com/xsanisty/calx.js).
 
-To update a library, replace its files and change the version here and, for CodeMirror and DataTables, in `admin/class-wpcalx-admin.php`.
+To update a library, replace its files and change the version here and, for CodeMirror and DataTables, in `admin/class-calxiform-admin.php`.

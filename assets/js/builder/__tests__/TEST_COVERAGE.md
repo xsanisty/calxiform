@@ -1,4 +1,4 @@
-# WPCalx Builder Test Coverage
+# CalxiForm Builder Test Coverage
 
 ## Test Suite Overview
 
@@ -117,7 +117,7 @@ Uncaught ReferenceError: widthClass is not defined
 ```
 
 **Root Cause:** `widthClass` variable used but never defined
-**Fix:** Added `const widthClass = width === 'full' ? ' wpcalx-field-full' : '';` in [EditorModal.js](../editor/EditorModal.js#L267)
+**Fix:** Added `const widthClass = width === 'full' ? ' calxiform-field-full' : '';` in [EditorModal.js](../editor/EditorModal.js#L267)
 **Test Coverage:** EditorModal tests verify field width rendering (full/half)
 
 ## Running Tests

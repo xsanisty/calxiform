@@ -100,7 +100,7 @@ describe('BaseComponent', () => {
     describe('HTML Generation', () => {
         test('should generate drawer item HTML', () => {
             const html = component.getDrawerItem();
-            expect(html).toContain('wpcalx-component-item');
+            expect(html).toContain('calxiform-component-item');
             expect(html).toContain('draggable="true"');
             expect(html).toContain('data-type="test"');
             expect(html).toContain('Test Component');

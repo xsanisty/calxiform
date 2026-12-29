@@ -43,7 +43,7 @@ describe('ChartEditorModal', () => {
     describe('Initialization', () => {
         test('should create modal on initialization', () => {
             expect(editor.modal).not.toBeNull();
-            expect(editor.modal.classList.contains('wpcalx-chart-editor-modal')).toBe(true);
+            expect(editor.modal.classList.contains('calxiform-chart-editor-modal')).toBe(true);
         });
 
         test('should have modal hidden by default', () => {
@@ -57,7 +57,7 @@ describe('ChartEditorModal', () => {
         });
 
         test('should create form with all required fields', () => {
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             expect(form).not.toBeNull();
             expect(form.querySelector('[name="label"]')).not.toBeNull();
             expect(form.querySelector('[name="formula"]')).not.toBeNull();
@@ -89,7 +89,7 @@ describe('ChartEditorModal', () => {
             expect(editor.modal.style.display).toBe('block');
             expect(editor.seriesIndex).toBe(0);
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             expect(form.querySelector('[name="label"]').value).toBe('Test Series');
             expect(form.querySelector('[name="formula"]').value).toBe('=A1+B1');
             expect(form.querySelector('[name="color"]').value).toBe('#ff0000');
@@ -99,21 +99,21 @@ describe('ChartEditorModal', () => {
         test('should update title for new series', () => {
             editor.open(null, -1, () => {});
 
-            const title = editor.modal.querySelector('.wpcalx-chart-editor-header h3');
+            const title = editor.modal.querySelector('.calxiform-chart-editor-header h3');
             expect(title.textContent).toBe('Add Series');
         });
 
         test('should update title for existing series', () => {
             editor.open({ label: 'Test' }, 0, () => {});
 
-            const title = editor.modal.querySelector('.wpcalx-chart-editor-header h3');
+            const title = editor.modal.querySelector('.calxiform-chart-editor-header h3');
             expect(title.textContent).toBe('Edit Series');
         });
 
         test('should use default colors for new series', () => {
             editor.open(null, -1, () => {});
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             expect(form.querySelector('[name="color"]').value).toBe('#3498db');
             expect(form.querySelector('[name="borderColor"]').value).toBe('#2980b9');
         });
@@ -127,7 +127,7 @@ describe('ChartEditorModal', () => {
 
             editor.open(series, 0, () => {});
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             expect(form.querySelector('[name="formula"]').value).toBe('100');
         });
     });
@@ -146,7 +146,7 @@ describe('ChartEditorModal', () => {
         test('should close on close button click', () => {
             editor.open(null, -1, () => {});
 
-            const closeBtn = editor.modal.querySelector('.wpcalx-chart-editor-close');
+            const closeBtn = editor.modal.querySelector('.calxiform-chart-editor-close');
             closeBtn.click();
 
             expect(editor.modal.style.display).toBe('none');
@@ -176,7 +176,7 @@ describe('ChartEditorModal', () => {
             const callback = createMock();
             editor.open(null, -1, callback);
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             form.querySelector('[name="label"]').value = 'New Series';
             form.querySelector('[name="formula"]').value = '=A1*2';
             form.querySelector('[name="color"]').value = '#ff0000';
@@ -199,7 +199,7 @@ describe('ChartEditorModal', () => {
             const series = { label: 'Old', formula: '100' };
             editor.open(series, 0, callback);
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             form.querySelector('[name="label"]').value = 'Updated';
             form.querySelector('[name="formula"]').value = '200';
 
@@ -211,7 +211,7 @@ describe('ChartEditorModal', () => {
         test('should validate label is required', () => {
             editor.open(null, -1, () => {});
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             form.querySelector('[name="label"]').value = '';
             form.querySelector('[name="formula"]').value = '100';
 
@@ -223,7 +223,7 @@ describe('ChartEditorModal', () => {
         test('should validate formula is required', () => {
             editor.open(null, -1, () => {});
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             form.querySelector('[name="label"]').value = 'Test';
             form.querySelector('[name="formula"]').value = '';
 
@@ -236,7 +236,7 @@ describe('ChartEditorModal', () => {
             const callback = createMock();
             editor.open(null, -1, callback);
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             form.querySelector('[name="label"]').value = '  Trimmed  ';
             form.querySelector('[name="formula"]').value = '  100  ';
 
@@ -250,11 +250,11 @@ describe('ChartEditorModal', () => {
             const callback = createMock();
             editor.open(null, -1, callback);
 
-            const form = editor.modal.querySelector('.wpcalx-series-form');
+            const form = editor.modal.querySelector('.calxiform-series-form');
             form.querySelector('[name="label"]').value = 'Test';
             form.querySelector('[name="formula"]').value = '100';
 
-            const saveBtn = editor.modal.querySelector('.wpcalx-chart-editor-save');
+            const saveBtn = editor.modal.querySelector('.calxiform-chart-editor-save');
             saveBtn.click();
 
             expect(callback.toHaveBeenCalled()).toBe(true);
@@ -314,28 +314,28 @@ describe('ChartEditorModal', () => {
 
     describe('Modal Structure', () => {
         test('should have correct header structure', () => {
-            const header = editor.modal.querySelector('.wpcalx-chart-editor-header');
+            const header = editor.modal.querySelector('.calxiform-chart-editor-header');
             expect(header).not.toBeNull();
             expect(header.querySelector('h3')).not.toBeNull();
-            expect(header.querySelector('.wpcalx-chart-editor-close')).not.toBeNull();
+            expect(header.querySelector('.calxiform-chart-editor-close')).not.toBeNull();
         });
 
         test('should have correct body structure', () => {
-            const body = editor.modal.querySelector('.wpcalx-chart-editor-body');
+            const body = editor.modal.querySelector('.calxiform-chart-editor-body');
             expect(body).not.toBeNull();
-            expect(body.querySelector('.wpcalx-series-form')).not.toBeNull();
+            expect(body.querySelector('.calxiform-series-form')).not.toBeNull();
         });
 
         test('should have correct footer structure', () => {
-            const footer = editor.modal.querySelector('.wpcalx-chart-editor-footer');
+            const footer = editor.modal.querySelector('.calxiform-chart-editor-footer');
             expect(footer).not.toBeNull();
             expect(footer.querySelector('.button-secondary')).not.toBeNull();
             expect(footer.querySelector('.button-primary')).not.toBeNull();
         });
 
         test('should have help text for all fields', () => {
-            const form = editor.modal.querySelector('.wpcalx-series-form');
-            const helpTexts = form.querySelectorAll('.wpcalx-field-help');
+            const form = editor.modal.querySelector('.calxiform-series-form');
+            const helpTexts = form.querySelectorAll('.calxiform-field-help');
             expect(helpTexts.length).toBeGreaterThanOrEqual(4);
         });
     });

@@ -14,14 +14,14 @@ if (!defined('ABSPATH')) {
 <head>
     <meta charset="utf-8">
     <title>Preview</title>
-    <?php wp_print_styles('wpcalx-frontend'); ?>
+    <?php wp_print_styles('calxiform-frontend'); ?>
     <style>
         /* The theme sets the font on the site */
         body, input, select { font-family: sans-serif; }
     </style>
 </head>
 <body>
-    <?php echo $calculator; ?>
-    <?php wp_print_scripts(array('chartjs', 'wpcalx-frontend', 'wpcalx-buttons')); ?>
+    <?php echo $calculator; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer ?>
+    <?php wp_print_scripts(array('chartjs', 'calxiform-frontend', 'calxiform-buttons')); ?>
 </body>
 </html>

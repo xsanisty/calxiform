@@ -1,8 +1,8 @@
-# WPCalx Builder - Modular Architecture
+# CalxiForm Builder - Modular Architecture
 
 ## Overview
 
-The WPCalx builder has been refactored from a monolithic 3700+ line file into a clean, modular architecture using ES6 modules. This improves maintainability, testability, and extensibility.
+The CalxiForm builder has been refactored from a monolithic 3700+ line file into a clean, modular architecture using ES6 modules. This improves maintainability, testability, and extensibility.
 
 ## Architecture
 
@@ -48,8 +48,8 @@ Main orchestrator that coordinates all other systems.
 **Key Methods:**
 ```javascript
 const builder = new CalxBuilder({
-    canvasSelector: '#wpcalx-canvas',
-    drawerSelector: '#wpcalx-drawer'
+    canvasSelector: '#calxiform-canvas',
+    drawerSelector: '#calxiform-drawer'
 });
 
 builder.addComponent('text', { label: 'Name', name: 'name' });
@@ -219,7 +219,7 @@ class MyComponent extends BaseComponent {
 - `getCanvasComponent()` - Canvas HTML
 - `getEditorFields()` - Editor field groups
 
-The HTML of the site and the preview comes from `includes/class-wpcalx-form-renderer.php`: add a `render_<type>()` method there.
+The HTML of the site and the preview comes from `includes/class-calxiform-form-renderer.php`: add a `render_<type>()` method there.
 
 **Optional Methods:**
 - `isDroppable()` - Returns true for containers (Row, Section)
@@ -278,7 +278,7 @@ class CustomComponent extends BaseComponent {
     }
 
     getCanvasComponent() {
-        return `<div class="wpcalx-component" data-component-id="${this.id}">...</div>`;
+        return `<div class="calxiform-component" data-component-id="${this.id}">...</div>`;
     }
 
     getEditorFields() {
@@ -309,7 +309,7 @@ class RowComponent extends BaseComponent {
 
     onMount(element) {
         // Initialize dropzones for each column
-        const dropzones = element.querySelectorAll('.wpcalx-row-dropzone');
+        const dropzones = element.querySelectorAll('.calxiform-row-dropzone');
 
         dropzones.forEach(dropzone => {
             dropzone.addEventListener('dragover', (e) => {
@@ -366,7 +366,7 @@ ValidationUtils.validateFieldName(name);
 // Main initialization is automatic via builder-init.js
 // Access builder from global scope for debugging:
 
-const { builder, configManager } = window.WPCalxBuilder;
+const { builder, configManager } = window.CalxiFormBuilder;
 
 // Add components programmatically
 builder.addComponent('text', {
@@ -388,7 +388,7 @@ await configManager.save();
 await configManager.load(123);
 
 // Preview
-const { previewRenderer } = window.WPCalxBuilder;
+const { previewRenderer } = window.CalxiFormBuilder;
 previewRenderer.open(builder.buildConfiguration().components);
 ```
 
@@ -425,7 +425,7 @@ Access builder instance in console:
 
 ```javascript
 // Get builder instance
-const builder = window.WPCalxBuilder.builder;
+const builder = window.CalxiFormBuilder.builder;
 
 // Inspect components
 builder.getAllComponents();

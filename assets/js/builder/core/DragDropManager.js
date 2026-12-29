@@ -4,7 +4,7 @@
  * While dragging, a line shows where the component will be dropped.
  */
 
-const DROPZONES = '.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone';
+const DROPZONES = '.calxiform-row-dropzone, .calxiform-section-dropzone, .calxiform-fieldset-dropzone';
 
 export class DragDropManager {
     constructor(builder) {
@@ -12,7 +12,7 @@ export class DragDropManager {
         this.canvas = document.querySelector(builder.canvasSelector);
 
         this.line = document.createElement('div');
-        this.line.className = 'wpcalx-drop-line';
+        this.line.className = 'calxiform-drop-line';
 
         this.resetDragState();
         this.initDrawerDrag();
@@ -27,7 +27,7 @@ export class DragDropManager {
         if (!drawer) return;
 
         drawer.addEventListener('dragstart', (e) => {
-            const item = e.target.closest('.wpcalx-component-item');
+            const item = e.target.closest('.calxiform-component-item');
             if (item) {
                 this.startDrag(e, item, 'copy');
                 this.draggedType = item.dataset.type;
@@ -44,7 +44,7 @@ export class DragDropManager {
         if (!this.canvas) return;
 
         this.canvas.addEventListener('dragstart', (e) => {
-            const element = e.target.closest('.wpcalx-component');
+            const element = e.target.closest('.calxiform-component');
             if (element) {
                 this.startDrag(e, element, 'move');
                 this.draggedId = element.dataset.componentId;
@@ -125,7 +125,7 @@ export class DragDropManager {
      * Component elements directly inside a container
      */
     getComponents(container) {
-        return Array.from(container.children).filter(child => child.classList.contains('wpcalx-component'));
+        return Array.from(container.children).filter(child => child.classList.contains('calxiform-component'));
     }
 
     /**
@@ -133,14 +133,14 @@ export class DragDropManager {
      * @param {Object|null} position - Result of findPosition(), null to hide both
      */
     showPosition(position) {
-        this.canvas?.querySelectorAll('.wpcalx-drop-target').forEach(el => el.classList.remove('wpcalx-drop-target'));
-        this.canvas?.classList.remove('wpcalx-drop-target');
+        this.canvas?.querySelectorAll('.calxiform-drop-target').forEach(el => el.classList.remove('calxiform-drop-target'));
+        this.canvas?.classList.remove('calxiform-drop-target');
         this.line.remove();
 
         if (!position) return;
 
         const { container, before } = position;
-        container.classList.add('wpcalx-drop-target');
+        container.classList.add('calxiform-drop-target');
 
         const elements = this.getComponents(container);
         const index = before ? elements.indexOf(before) : elements.length;
@@ -201,7 +201,7 @@ export class DragDropManager {
      * Find the component an element is in, the root component for the canvas
      */
     findParentComponent(element) {
-        const parent = element.parentElement.closest('.wpcalx-component');
+        const parent = element.parentElement.closest('.calxiform-component');
         return parent ? this.builder.getComponent(parent.dataset.componentId) : this.builder.rootComponent;
     }
 

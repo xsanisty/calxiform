@@ -1,6 +1,6 @@
 # Builder Tests
 
-Comprehensive test suite for the WPCalx Builder modular JavaScript.
+Comprehensive test suite for the CalxiForm Builder modular JavaScript.
 
 ## Running Tests
 

@@ -5,27 +5,27 @@
 /**
  * Count an event of a calculator, 'used' or 'printed'. A preview has no ID and is not counted
  */
-window.wpcalxTrack = function(form, event) {
+window.calxiformTrack = function(form, event) {
     'use strict';
 
     if (form.dataset.calculator) {
         var data = new FormData();
-        data.append('action', 'wpcalx_track');
+        data.append('action', 'calxiform_track');
         data.append('calculator', form.dataset.calculator);
         data.append('event', event);
-        navigator.sendBeacon(wpcalxFrontend.ajaxUrl, data);
+        navigator.sendBeacon(calxiformFrontend.ajaxUrl, data);
     }
 };
 
 jQuery(function($) {
     'use strict';
 
-    $('.wpcalx-form').each(function() {
+    $('.calxiform-form').each(function() {
         var form = this;
         var settings = JSON.parse(form.dataset.settings || '{}');
 
         // Give radio buttons and checkboxes their first value before Calx reads it
-        form.querySelectorAll('.wpcalx-choices').forEach(function(group) {
+        form.querySelectorAll('.calxiform-choices').forEach(function(group) {
             var hidden = group.querySelector('input[type="hidden"]');
             var empty = hidden.value;
 
@@ -36,7 +36,7 @@ jQuery(function($) {
             });
         });
 
-        form.querySelectorAll('.wpcalx-slider-value').forEach(function(output) {
+        form.querySelectorAll('.calxiform-slider-value').forEach(function(output) {
             var slider = output.previousElementSibling;
             slider.addEventListener('input', function() {
                 output.textContent = slider.value;
@@ -85,7 +85,7 @@ jQuery(function($) {
             // Not when values are filled in by a script
             if (event.isTrusted) {
                 form.removeEventListener('input', count);
-                wpcalxTrack(form, 'used');
+                calxiformTrack(form, 'used');
             }
         }
 
@@ -97,7 +97,7 @@ jQuery(function($) {
      * @returns {Function} Makes them empty again
      */
     function createEmptyFields(form) {
-        var fields = Array.from(form.querySelectorAll('.wpcalx-input'));
+        var fields = Array.from(form.querySelectorAll('.calxiform-input'));
         var empty = new Set();
 
         function remember(field) {
@@ -195,7 +195,7 @@ jQuery(function($) {
                 functions[item.name] = new Function(params.join(','), body);
             } catch (error) {
                 // Formulas that use it show #NAME?
-                console.error('WP CalxJS: function ' + item.name, error);
+                console.error('CalxiForm: function ' + item.name, error);
             }
         });
 
@@ -238,7 +238,7 @@ jQuery(function($) {
 
                 cell.rules.forEach(function(other) {
                     cell.targets.forEach(function(target) {
-                        target.classList.toggle('wpcalx-format-' + other.preset, !!rule && rule.preset === other.preset);
+                        target.classList.toggle('calxiform-format-' + other.preset, !!rule && rule.preset === other.preset);
                     });
                 });
             });
@@ -250,11 +250,11 @@ jQuery(function($) {
      */
     function findTargets(element) {
         if (element.type === 'hidden') {
-            return [element.closest('.wpcalx-choices')];
+            return [element.closest('.calxiform-choices')];
         }
 
         var output = element.type === 'range' && element.nextElementSibling;
-        return output && output.matches('.wpcalx-slider-value') ? [element, output] : [element];
+        return output && output.matches('.calxiform-slider-value') ? [element, output] : [element];
     }
 
     function isMet(value, operator, expected) {
@@ -296,7 +296,7 @@ jQuery(function($) {
      * @returns {Function} Draws them again with the current values
      */
     function createCharts(form) {
-        var charts = Array.from(form.querySelectorAll('.wpcalx-chart'), function(element) {
+        var charts = Array.from(form.querySelectorAll('.calxiform-chart'), function(element) {
             var settings = JSON.parse(element.dataset.chart);
             var round = settings.type === 'pie' || settings.type === 'doughnut';
 

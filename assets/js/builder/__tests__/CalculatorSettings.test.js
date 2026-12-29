@@ -19,11 +19,11 @@ describe('Calculator settings', () => {
 
     beforeEach(() => {
         document.body.innerHTML = `
-            <span id="wpcalx-calculator-title"></span>
+            <span id="calxiform-calculator-title"></span>
             <div id="canvas"></div>
-            <input type="hidden" id="wpcalx-calculator-name">
-            <input type="hidden" id="wpcalx-calculator-shortcode">
-            <textarea id="wpcalx-calculator-description"></textarea>
+            <input type="hidden" id="calxiform-calculator-name">
+            <input type="hidden" id="calxiform-calculator-shortcode">
+            <textarea id="calxiform-calculator-description"></textarea>
         `;
         jest.spyOn(console, 'log').mockImplementation(() => {});
         DOMUtils.showNotification = jest.fn();
@@ -48,7 +48,7 @@ describe('Calculator settings', () => {
         modal.save();
 
         expect(configManager.readSettings().name).toBe('Car loan');
-        expect(document.getElementById('wpcalx-calculator-title').textContent).toBe('Car loan');
+        expect(document.getElementById('calxiform-calculator-title').textContent).toBe('Car loan');
         expect(configManager.getConfig().settings.labelPosition).toBe('floating');
         expect(configManager.hasDirtyChanges()).toBe(true);
     });
@@ -56,7 +56,7 @@ describe('Calculator settings', () => {
     test('stay as they were after Cancel', () => {
         modal.field('name').value = 'Car loan';
         modal.field('labelPosition').value = 'left';
-        modal.modal.querySelector('.wpcalx-settings-cancel').click();
+        modal.modal.querySelector('.calxiform-settings-cancel').click();
         expect(configManager.hasDirtyChanges()).toBe(false);
     });
 
@@ -95,10 +95,10 @@ describe('Cell address', () => {
     test('is shown on the canvas, also after a change', () => {
         builderWith([{ id: 'comp-1', type: 'number', name: 'price', address: 'a1' }]);
         const component = document.querySelector('[data-component-id="comp-1"]');
-        expect(component.querySelector('.wpcalx-field-name').textContent).toBe('Name: price, Cell: A1');
+        expect(component.querySelector('.calxiform-field-name').textContent).toBe('Name: price, Cell: A1');
 
         new NumberComponent({ id: 'comp-1' }).onUpdate(component, {}, { address: 'B2' });
-        expect(component.querySelector('.wpcalx-field-name').textContent).toBe('Cell: B2');
+        expect(component.querySelector('.calxiform-field-name').textContent).toBe('Cell: B2');
     });
 
     test('has to be valid, and can replace the name', () => {
@@ -131,7 +131,7 @@ test('all fields have conditional formatting', () => {
 test('a paragraph is shown on the canvas without its HTML', () => {
     const paragraph = new ParagraphComponent({ id: 'comp-1', text: '<p>Rent &amp; <strong>food</strong></p><p>5 &lt; 6</p>' });
     const element = DOMUtils.createElement(paragraph.getCanvasComponent());
-    const text = element.querySelector('.wpcalx-component-preview p');
+    const text = element.querySelector('.calxiform-component-preview p');
     expect(text.textContent).toBe('Rent & food 5 < 6');
 
     paragraph.onUpdate(element, {}, { text: '<p>' + 'a'.repeat(120) + '</p>' });

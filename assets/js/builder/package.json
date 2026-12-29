@@ -1,7 +1,7 @@
 {
-  "name": "wpcalx-builder-tests",
+  "name": "calxiform-builder-tests",
   "version": "1.0.0",
-  "description": "Tests for WPCalx Builder modular JavaScript",
+  "description": "Tests for CalxiForm Builder modular JavaScript",
   "type": "module",
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",

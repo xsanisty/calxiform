@@ -42,14 +42,14 @@ describe('TableEditorModal', () => {
         // Mock the cell editor elements
         const mockQuerySelector = (selector) => {
             const inputs = {
-                '.wpcalx-cell-text': { value: 'Test Value' },
-                '.wpcalx-cell-formula': { value: 'A1 + B1' },
-                '.wpcalx-cell-css-class': { value: 'custom-class' },
-                '.wpcalx-cell-bg-color': { value: '#ff0000' },
-                '.wpcalx-cell-text-color': { value: '#00ff00' },
-                '.wpcalx-cell-align': { value: 'center' },
-                '.wpcalx-cell-weight': { value: 'bold' },
-                '.wpcalx-cell-font-style': { value: 'italic' }
+                '.calxiform-cell-text': { value: 'Test Value' },
+                '.calxiform-cell-formula': { value: 'A1 + B1' },
+                '.calxiform-cell-css-class': { value: 'custom-class' },
+                '.calxiform-cell-bg-color': { value: '#ff0000' },
+                '.calxiform-cell-text-color': { value: '#00ff00' },
+                '.calxiform-cell-align': { value: 'center' },
+                '.calxiform-cell-weight': { value: 'bold' },
+                '.calxiform-cell-font-style': { value: 'italic' }
             };
             return inputs[selector] || { value: '' };
         };
@@ -91,13 +91,13 @@ describe('TableEditorModal', () => {
         // Mock the header editor elements
         const mockQuerySelector = (selector) => {
             const inputs = {
-                '.wpcalx-header-text': { value: 'Column Name' },
-                '.wpcalx-header-css-class': { value: 'header-class' },
-                '.wpcalx-header-bg-color': { value: '#0000ff' },
-                '.wpcalx-header-text-color': { value: '#ffffff' },
-                '.wpcalx-header-align': { value: 'right' },
-                '.wpcalx-header-weight': { value: '700' },
-                '.wpcalx-header-font-style': { value: 'italic' }
+                '.calxiform-header-text': { value: 'Column Name' },
+                '.calxiform-header-css-class': { value: 'header-class' },
+                '.calxiform-header-bg-color': { value: '#0000ff' },
+                '.calxiform-header-text-color': { value: '#ffffff' },
+                '.calxiform-header-align': { value: 'right' },
+                '.calxiform-header-weight': { value: '700' },
+                '.calxiform-header-font-style': { value: 'italic' }
             };
             return inputs[selector] || { value: '' };
         };

@@ -1,13 +1,13 @@
 <?php
 /**
- * Database handler for WPCalx
+ * Database handler for CalxiForm
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-class WPCalx_Database {
+class CalxiForm_Database {
     // Change it when the tables change
     const VERSION = 2;
 
@@ -23,7 +23,7 @@ class WPCalx_Database {
 
     private function __construct() {
         global $wpdb;
-        $this->table_name = $wpdb->prefix . 'wpcalx_calculators';
+        $this->table_name = $wpdb->prefix . 'calxiform_calculators';
     }
 
     /**
@@ -32,7 +32,7 @@ class WPCalx_Database {
     public static function create_tables() {
         global $wpdb;
 
-        $table_name = $wpdb->prefix . 'wpcalx_calculators';
+        $table_name = $wpdb->prefix . 'calxiform_calculators';
         $charset_collate = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE IF NOT EXISTS $table_name (
@@ -51,7 +51,7 @@ class WPCalx_Database {
         dbDelta($sql);
 
         // Values that users saved, the times are in GMT
-        dbDelta("CREATE TABLE {$wpdb->prefix}wpcalx_saves (
+        dbDelta("CREATE TABLE {$wpdb->prefix}calxiform_saves (
             id bigint(20) NOT NULL AUTO_INCREMENT,
             calculator_id bigint(20) NOT NULL,
             user_id bigint(20) NOT NULL,
@@ -66,7 +66,7 @@ class WPCalx_Database {
         ) $charset_collate;");
 
         // Totals by day
-        dbDelta("CREATE TABLE {$wpdb->prefix}wpcalx_usage (
+        dbDelta("CREATE TABLE {$wpdb->prefix}calxiform_usage (
             calculator_id bigint(20) NOT NULL,
             day date NOT NULL,
             event varchar(20) NOT NULL,
@@ -74,14 +74,14 @@ class WPCalx_Database {
             PRIMARY KEY  (calculator_id,day,event)
         ) $charset_collate;");
 
-        update_option('wpcalx_db_version', self::VERSION);
+        update_option('calxiform_db_version', self::VERSION);
     }
 
     /**
      * Add the new tables after an update, as WordPress only activates a plugin once
      */
     public static function maybe_upgrade() {
-        if ((int) get_option('wpcalx_db_version') !== self::VERSION) {
+        if ((int) get_option('calxiform_db_version') !== self::VERSION) {
             self::create_tables();
         }
     }
@@ -91,7 +91,7 @@ class WPCalx_Database {
      */
     public function get_all_calculators() {
         global $wpdb;
-        return $wpdb->get_results("SELECT * FROM {$this->table_name} ORDER BY created_at DESC");
+        return $wpdb->get_results($wpdb->prepare('SELECT * FROM %i ORDER BY created_at DESC', $this->table_name));
     }
 
     /**
@@ -100,7 +100,8 @@ class WPCalx_Database {
     public function get_calculator($id) {
         global $wpdb;
         return $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE id = %d",
+            'SELECT * FROM %i WHERE id = %d',
+            $this->table_name,
             $id
         ));
     }
@@ -111,7 +112,8 @@ class WPCalx_Database {
     public function get_calculator_by_shortcode($shortcode) {
         global $wpdb;
         return $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE shortcode = %s",
+            'SELECT * FROM %i WHERE shortcode = %s',
+            $this->table_name,
             $shortcode
         ));
     }
@@ -186,8 +188,8 @@ class WPCalx_Database {
     public function delete_calculator($id) {
         global $wpdb;
 
-        WPCalx_Saves::get_instance()->delete_for_calculator($id);
-        WPCalx_Usage::get_instance()->delete_for_calculator($id);
+        CalxiForm_Saves::get_instance()->delete_for_calculator($id);
+        CalxiForm_Usage::get_instance()->delete_for_calculator($id);
 
         return $wpdb->delete(
             $this->table_name,
