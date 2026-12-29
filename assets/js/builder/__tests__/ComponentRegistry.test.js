@@ -99,8 +99,8 @@ describe('ComponentRegistry', () => {
     describe('Drawer HTML Generation', () => {
         test('should generate drawer HTML', () => {
             const html = registry.generateDrawerHTML();
-            expect(html).toContain('wpcalx-drawer-header');
-            expect(html).toContain('wpcalx-drawer-body');
+            expect(html).toContain('calxiform-drawer-header');
+            expect(html).toContain('calxiform-drawer-body');
         });
 
         test('should include all category tabs', () => {
@@ -120,7 +120,7 @@ describe('ComponentRegistry', () => {
 
         test('should include drawer items with correct attributes', () => {
             const html = registry.generateDrawerHTML();
-            expect(html).toContain('wpcalx-component-item');
+            expect(html).toContain('calxiform-component-item');
             expect(html).toContain('draggable="true"');
             expect(html).toContain('data-type');
         });

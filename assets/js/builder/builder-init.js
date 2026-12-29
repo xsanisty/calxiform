@@ -1,5 +1,5 @@
 /**
- * WPCalx Builder - Main Entry Point
+ * CalxiForm Builder - Main Entry Point
  *
  * This is the new modular entry point that replaces the monolithic builder.js
  * Import and initialize all modules to create the complete builder application
@@ -15,7 +15,7 @@ import { PreviewRenderer } from './preview/PreviewRenderer.js';
 import { DOMUtils } from './utils/DOMUtils.js';
 
 /**
- * Initialize the WPCalx Builder application
+ * Initialize the CalxiForm Builder application
  */
 (function() {
     'use strict';
@@ -28,12 +28,12 @@ import { DOMUtils } from './utils/DOMUtils.js';
     }
 
     function init() {
-        console.log('Initializing WPCalx Builder (Modular)...');
+        console.log('Initializing CalxiForm Builder (Modular)...');
 
         // Create main builder instance
         const builder = new CalxBuilder({
-            canvasSelector: '#wpcalx-canvas-drop-zone',
-            drawerSelector: '#wpcalx-drawer'
+            canvasSelector: '#calxiform-canvas-drop-zone',
+            drawerSelector: '#calxiform-drawer'
         });
 
         // Create and attach managers
@@ -60,7 +60,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
         configManager.setupUnloadWarning();
 
         // Expose to global scope for debugging
-        window.WPCalxBuilder = {
+        window.CalxiFormBuilder = {
             builder,
             dragDropManager,
             editorModal,
@@ -68,15 +68,15 @@ import { DOMUtils } from './utils/DOMUtils.js';
             configManager
         };
 
-        console.log('WPCalx Builder initialized successfully');
+        console.log('CalxiForm Builder initialized successfully');
     }
 
     /**
      * Load existing configuration from page
      */
     function loadExistingConfig(builder, configManager) {
-        const calculatorIdInput = document.getElementById('wpcalx-calculator-id');
-        const configTextarea = document.getElementById('wpcalx-calculator-config');
+        const calculatorIdInput = document.getElementById('calxiform-calculator-id');
+        const configTextarea = document.getElementById('calxiform-calculator-config');
 
         console.log('Loading existing config...');
         console.log('Calculator ID input:', calculatorIdInput);
@@ -146,7 +146,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
      */
     function setupToolbar(builder, configManager, previewRenderer) {
         // Save button
-        const saveBtn = document.getElementById('wpcalx-save-config');
+        const saveBtn = document.getElementById('calxiform-save-config');
         if (saveBtn) {
             saveBtn.addEventListener('click', async () => {
                 const content = saveBtn.innerHTML;
@@ -165,7 +165,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
         }
 
         // Preview button
-        const previewBtn = document.getElementById('wpcalx-preview-calc');
+        const previewBtn = document.getElementById('calxiform-preview-calc');
         if (previewBtn) {
             previewBtn.addEventListener('click', () => {
                 if (configManager.getConfig().components.length === 0) {
@@ -179,13 +179,13 @@ import { DOMUtils } from './utils/DOMUtils.js';
 
         // Settings buttons
         const calculatorSettings = new CalculatorSettingsModal(configManager);
-        document.getElementById('wpcalx-calculator-settings')?.addEventListener('click', () => calculatorSettings.open());
+        document.getElementById('calxiform-calculator-settings')?.addEventListener('click', () => calculatorSettings.open());
 
         const settingsModal = new SettingsModal(builder);
-        document.getElementById('wpcalx-formula-settings')?.addEventListener('click', () => settingsModal.open());
+        document.getElementById('calxiform-formula-settings')?.addEventListener('click', () => settingsModal.open());
 
         // Clear button
-        const clearBtn = document.getElementById('wpcalx-clear-btn');
+        const clearBtn = document.getElementById('calxiform-clear-btn');
         if (clearBtn) {
             clearBtn.addEventListener('click', () => {
                 if (confirm('Are you sure you want to clear all components?')) {
@@ -196,7 +196,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
         }
 
         // View JSON button
-        const exportBtn = document.getElementById('wpcalx-view-json');
+        const exportBtn = document.getElementById('calxiform-view-json');
         if (exportBtn) {
             exportBtn.addEventListener('click', () => {
                 const json = configManager.exportJSON();
@@ -209,40 +209,40 @@ import { DOMUtils } from './utils/DOMUtils.js';
          */
         function showJSONModal(json) {
             // Create modal if not exists
-            let modal = document.getElementById('wpcalx-json-modal');
+            let modal = document.getElementById('calxiform-json-modal');
             if (!modal) {
                 const modalHTML = `
-                    <div id="wpcalx-json-modal" class="wpcalx-json-modal" style="display: none;">
-                        <div class="wpcalx-json-modal-content">
-                            <div class="wpcalx-json-modal-header">
+                    <div id="calxiform-json-modal" class="calxiform-json-modal" style="display: none;">
+                        <div class="calxiform-json-modal-content">
+                            <div class="calxiform-json-modal-header">
                                 <h3>Configuration JSON</h3>
-                                <button class="wpcalx-json-modal-close" aria-label="Close">×</button>
+                                <button class="calxiform-json-modal-close" aria-label="Close">×</button>
                             </div>
-                            <div class="wpcalx-json-modal-body">
-                                <div class="wpcalx-json-actions" style="margin-bottom: 15px; display: flex; gap: 10px;">
-                                    <button type="button" class="button" id="wpcalx-copy-json">
+                            <div class="calxiform-json-modal-body">
+                                <div class="calxiform-json-actions" style="margin-bottom: 15px; display: flex; gap: 10px;">
+                                    <button type="button" class="button" id="calxiform-copy-json">
                                         <span class="dashicons dashicons-clipboard"></span> Copy to Clipboard
                                     </button>
-                                    <button type="button" class="button" id="wpcalx-download-json">
+                                    <button type="button" class="button" id="calxiform-download-json">
                                         <span class="dashicons dashicons-download"></span> Download JSON
                                     </button>
                                 </div>
-                                <pre id="wpcalx-json-content" style="background: #f5f5f5; padding: 15px; border-radius: 4px; max-height: 500px; overflow: auto; font-size: 12px; line-height: 1.5;"></pre>
+                                <pre id="calxiform-json-content" style="background: #f5f5f5; padding: 15px; border-radius: 4px; max-height: 500px; overflow: auto; font-size: 12px; line-height: 1.5;"></pre>
                             </div>
-                            <div class="wpcalx-json-modal-footer">
-                                <button type="button" class="button button-secondary wpcalx-json-close-btn">Close</button>
+                            <div class="calxiform-json-modal-footer">
+                                <button type="button" class="button button-secondary calxiform-json-close-btn">Close</button>
                             </div>
                         </div>
                     </div>
                 `;
                 document.body.insertAdjacentHTML('beforeend', modalHTML);
-                modal = document.getElementById('wpcalx-json-modal');
+                modal = document.getElementById('calxiform-json-modal');
 
                 // Attach close handlers (header and footer)
-                modal.querySelectorAll('.wpcalx-json-modal-close, .wpcalx-json-close-btn').forEach(btn => {
+                modal.querySelectorAll('.calxiform-json-modal-close, .calxiform-json-close-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         modal.style.display = 'none';
-                        document.body.classList.remove('wpcalx-modal-open');
+                        document.body.classList.remove('calxiform-modal-open');
                     });
                 });
 
@@ -250,13 +250,13 @@ import { DOMUtils } from './utils/DOMUtils.js';
                 modal.addEventListener('click', (e) => {
                     if (e.target === modal) {
                         modal.style.display = 'none';
-                        document.body.classList.remove('wpcalx-modal-open');
+                        document.body.classList.remove('calxiform-modal-open');
                     }
                 });
 
                 // Copy button
-                document.getElementById('wpcalx-copy-json')?.addEventListener('click', () => {
-                    const jsonText = document.getElementById('wpcalx-json-content').textContent;
+                document.getElementById('calxiform-copy-json')?.addEventListener('click', () => {
+                    const jsonText = document.getElementById('calxiform-json-content').textContent;
                     navigator.clipboard.writeText(jsonText).then(() => {
                         DOMUtils.showNotification('JSON copied to clipboard', 'success');
                     }).catch(() => {
@@ -265,8 +265,8 @@ import { DOMUtils } from './utils/DOMUtils.js';
                 });
 
                 // Download button
-                document.getElementById('wpcalx-download-json')?.addEventListener('click', () => {
-                    const jsonText = document.getElementById('wpcalx-json-content').textContent;
+                document.getElementById('calxiform-download-json')?.addEventListener('click', () => {
+                    const jsonText = document.getElementById('calxiform-json-content').textContent;
                     const blob = new Blob([jsonText], { type: 'application/json' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
@@ -279,7 +279,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
             }
 
             // Format and display JSON
-            const jsonContent = modal.querySelector('#wpcalx-json-content');
+            const jsonContent = modal.querySelector('#calxiform-json-content');
             if (jsonContent) {
                 try {
                     const formatted = JSON.stringify(JSON.parse(json), null, 2);
@@ -291,20 +291,20 @@ import { DOMUtils } from './utils/DOMUtils.js';
 
             // Show modal
             modal.style.display = 'block';
-            document.body.classList.add('wpcalx-modal-open');
+            document.body.classList.add('calxiform-modal-open');
         }
 
         // Toggle drawer button (now inside drawer)
-        const drawer = document.getElementById('wpcalx-drawer');
+        const drawer = document.getElementById('calxiform-drawer');
         if (drawer) {
             // Add toggle button to drawer header via delegation
             drawer.addEventListener('click', (e) => {
-                const toggleBtn = e.target.closest('.wpcalx-drawer-toggle');
+                const toggleBtn = e.target.closest('.calxiform-drawer-toggle');
                 if (toggleBtn) {
-                    drawer.classList.toggle('wpcalx-drawer-collapsed');
+                    drawer.classList.toggle('calxiform-drawer-collapsed');
                     const icon = toggleBtn.querySelector('.dashicons');
                     if (icon) {
-                        if (drawer.classList.contains('wpcalx-drawer-collapsed')) {
+                        if (drawer.classList.contains('calxiform-drawer-collapsed')) {
                             icon.classList.remove('dashicons-arrow-right-alt2');
                             icon.classList.add('dashicons-arrow-left-alt2');
                             toggleBtn.setAttribute('title', 'Expand Components Panel');
@@ -319,7 +319,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
         }
 
         // Import JSON button
-        const importBtn = document.getElementById('wpcalx-import-json-btn');
+        const importBtn = document.getElementById('calxiform-import-json-btn');
         if (importBtn) {
             importBtn.addEventListener('click', () => {
                 const input = document.createElement('input');

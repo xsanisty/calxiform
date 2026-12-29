@@ -3,14 +3,14 @@
  * Calculations that visitors save with the Save button
  *
  * They belong to a user, so visitors have to log in. Users find theirs under
- * "My saved calculators" in the admin menu, or on a page with [wpcalx_saved].
+ * "My saved calculators" in the admin menu, or on a page with [calxiform_saved].
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-class WPCalx_Saves {
+class CalxiForm_Saves {
     const PER_PAGE = 20;
     const MAX_SIZE = 65536;
 
@@ -26,22 +26,22 @@ class WPCalx_Saves {
 
     private function __construct() {
         global $wpdb;
-        $this->table_name = $wpdb->prefix . 'wpcalx_saves';
+        $this->table_name = $wpdb->prefix . 'calxiform_saves';
 
-        add_action('wp_ajax_wpcalx_save_values', array($this, 'ajax_save'));
-        add_action('wp_ajax_wpcalx_get_values', array($this, 'ajax_get'));
-        add_action('admin_post_wpcalx_delete_values', array($this, 'handle_delete'));
+        add_action('wp_ajax_calxiform_save_values', array($this, 'ajax_save'));
+        add_action('wp_ajax_calxiform_get_values', array($this, 'ajax_get'));
+        add_action('admin_post_calxiform_delete_values', array($this, 'handle_delete'));
         add_action('admin_menu', array($this, 'add_menu'), 20);
         add_action('admin_bar_menu', array($this, 'add_toolbar_link'));
         add_action('deleted_user', array($this, 'delete_for_user'));
-        add_shortcode('wpcalx_saved', array($this, 'render_shortcode'));
+        add_shortcode('calxiform_saved', array($this, 'render_shortcode'));
     }
 
     /* ---------- Data ---------- */
 
     public function get($id) {
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->table_name} WHERE id = %d", $id));
+        return $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', $this->table_name, $id));
     }
 
     /**
@@ -54,12 +54,14 @@ class WPCalx_Saves {
      */
     private function get_page($column, $id, $page) {
         global $wpdb;
-        $where = $wpdb->prepare($column === 'user_id' ? 's.user_id = %d' : 's.calculator_id = %d', $id);
-        $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$this->table_name} s WHERE $where");
+        $total = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE %i = %d', $this->table_name, $column, $id));
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT s.*, c.name AS calculator FROM {$this->table_name} s
-            LEFT JOIN {$wpdb->prefix}wpcalx_calculators c ON c.id = s.calculator_id
-            WHERE $where ORDER BY s.updated_at DESC, s.id DESC LIMIT %d OFFSET %d",
+            'SELECT s.*, c.name AS calculator FROM %i s LEFT JOIN %i c ON c.id = s.calculator_id
+            WHERE s.%i = %d ORDER BY s.updated_at DESC, s.id DESC LIMIT %d OFFSET %d',
+            $this->table_name,
+            $wpdb->prefix . 'calxiform_calculators',
+            $column,
+            $id,
             self::PER_PAGE,
             ($page - 1) * self::PER_PAGE
         ));
@@ -72,7 +74,7 @@ class WPCalx_Saves {
      */
     public function get_counts() {
         global $wpdb;
-        $rows = $wpdb->get_results("SELECT calculator_id, COUNT(*) AS total FROM {$this->table_name} GROUP BY calculator_id");
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT calculator_id, COUNT(*) AS total FROM %i GROUP BY calculator_id', $this->table_name));
         return array_map('intval', wp_list_pluck($rows, 'total', 'calculator_id'));
     }
 
@@ -100,10 +102,10 @@ class WPCalx_Saves {
      */
     public function ajax_save() {
         global $wpdb;
-        check_ajax_referer('wpcalx_saves');
+        check_ajax_referer('calxiform_saves');
 
         $post = wp_unslash($_POST);
-        $calculator = WPCalx_Database::get_instance()->get_calculator(isset($post['calculator']) ? intval($post['calculator']) : 0);
+        $calculator = CalxiForm_Database::get_instance()->get_calculator(isset($post['calculator']) ? intval($post['calculator']) : 0);
         $data = isset($post['data']) && strlen($post['data']) <= self::MAX_SIZE ? json_decode($post['data'], true) : null;
 
         if (!$calculator || !is_array($data)) {
@@ -138,7 +140,7 @@ class WPCalx_Saves {
             wp_send_json_error('The calculator can\'t be saved', 500);
         }
 
-        WPCalx_Usage::get_instance()->count($calculator->id, 'saved');
+        CalxiForm_Usage::get_instance()->count($calculator->id, 'saved');
         wp_send_json_success(array('id' => $id, 'name' => $row['name']));
     }
 
@@ -173,7 +175,7 @@ class WPCalx_Saves {
      * Ajax: Get saved values to fill in the calculator
      */
     public function ajax_get() {
-        check_ajax_referer('wpcalx_saves');
+        check_ajax_referer('calxiform_saves');
         $save = $this->get(isset($_POST['id']) ? intval($_POST['id']) : 0);
 
         if (!$this->can_access($save)) {
@@ -193,7 +195,7 @@ class WPCalx_Saves {
     public function handle_delete() {
         global $wpdb;
         $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
-        check_admin_referer('wpcalx_delete_values_' . $id);
+        check_admin_referer('calxiform_delete_values_' . $id);
 
         if (!$this->can_access($this->get($id))) {
             wp_die('The saved calculator was not found', '', array('response' => 404));
@@ -207,23 +209,23 @@ class WPCalx_Saves {
     /* ---------- Lists ---------- */
 
     public function my_url() {
-        return admin_url('admin.php?page=wpcalx-saved');
+        return admin_url('admin.php?page=calxiform-saved');
     }
 
     /**
      * Administrators have it in the menu of the plugin, other users don't see that menu
      */
     public function add_menu() {
-        $page = array('My Saved Calculators', 'My Saved Calculators', 'read', 'wpcalx-saved', array($this, 'render_my_page'));
+        $page = array('My Saved Calculators', 'My Saved Calculators', 'read', 'calxiform-saved', array($this, 'render_my_page'));
 
         if (current_user_can('manage_options')) {
-            add_submenu_page('wpcalx', ...$page);
+            add_submenu_page('calxiform', ...$page);
         } else {
             add_menu_page(...array_merge($page, array('dashicons-calculator', 30)));
         }
 
         // Opened with the button in the list of calculators
-        add_submenu_page('', 'Saved Data', 'Saved Data', 'manage_options', 'wpcalx-saved-data', array($this, 'render_admin_page'));
+        add_submenu_page('', 'Saved Data', 'Saved Data', 'manage_options', 'calxiform-saved-data', array($this, 'render_admin_page'));
     }
 
     /**
@@ -233,7 +235,7 @@ class WPCalx_Saves {
         if (is_user_logged_in()) {
             $toolbar->add_node(array(
                 'parent' => 'user-actions',
-                'id' => 'wpcalx-saved',
+                'id' => 'calxiform-saved',
                 'title' => 'My saved calculators',
                 'href' => $this->my_url(),
             ));
@@ -242,31 +244,33 @@ class WPCalx_Saves {
 
     public function render_my_page() {
         echo '<div class="wrap"><h1>My Saved Calculators</h1>';
-        echo $this->render_list('user_id', get_current_user_id());
+        $this->render_list('user_id', get_current_user_id());
         echo '</div>';
     }
 
     public function render_admin_page() {
-        $calculator = WPCalx_Database::get_instance()->get_calculator(isset($_GET['id']) ? intval($_GET['id']) : 0);
+        $calculator = CalxiForm_Database::get_instance()->get_calculator(isset($_GET['id']) ? intval($_GET['id']) : 0);
         if (!$calculator) {
             wp_die('Calculator not found');
         }
 
         echo '<div class="wrap"><h1 class="wp-heading-inline">Saved Data: ' . esc_html($calculator->name) . '</h1>';
-        echo ' <a class="page-title-action" href="' . esc_url(admin_url('admin.php?page=wpcalx')) . '">Back to List</a><hr class="wp-header-end">';
-        echo $this->render_list('calculator_id', $calculator->id);
+        echo ' <a class="page-title-action" href="' . esc_url(admin_url('admin.php?page=calxiform')) . '">Back to List</a><hr class="wp-header-end">';
+        $this->render_list('calculator_id', $calculator->id);
         echo '</div>';
     }
 
     /**
-     * [wpcalx_saved], the list of the user on a page of the site
+     * [calxiform_saved], the list of the user on a page of the site
      */
     public function render_shortcode() {
         if (!is_user_logged_in()) {
-            return '<p class="wpcalx-saves-login"><a href="' . esc_url(wp_login_url(get_permalink() ?: home_url('/'))) . '">Log in</a> to see your saved calculators.</p>';
+            return '<p class="calxiform-saves-login"><a href="' . esc_url(wp_login_url(get_permalink() ?: home_url('/'))) . '">Log in</a> to see your saved calculators.</p>';
         }
 
-        return $this->render_list('user_id', get_current_user_id());
+        ob_start();
+        $this->render_list('user_id', get_current_user_id());
+        return ob_get_clean();
     }
 
     private function render_list($column, $id) {
@@ -274,8 +278,6 @@ class WPCalx_Saves {
         list($saves, $pages) = $this->get_page($column, $id, $page);
         $show_user = $column === 'calculator_id';
 
-        ob_start();
-        include WPCALX_PLUGIN_DIR . 'includes/views/saved-list.php';
-        return ob_get_clean();
+        include CALXIFORM_PLUGIN_DIR . 'includes/views/saved-list.php';
     }
 }

@@ -64,7 +64,7 @@ onDrop(element, source, target) {
     this.trackMovement(source, target);
 
     // Update position metadata
-    if (target.classList.contains('wpcalx-row-dropzone')) {
+    if (target.classList.contains('calxiform-row-dropzone')) {
         this.updateColumnPosition(target.dataset.column);
     }
 }
@@ -125,18 +125,18 @@ The `source` parameter tells you where the component came from:
 ```javascript
 onDrop(element, source, target) {
     // Check if dropped in main canvas
-    if (target.classList.contains('wpcalx-builder-canvas')) {
+    if (target.classList.contains('calxiform-builder-canvas')) {
         console.log('Dropped in main canvas');
     }
 
     // Check if dropped in row column
-    if (target.classList.contains('wpcalx-row-dropzone')) {
+    if (target.classList.contains('calxiform-row-dropzone')) {
         const column = target.dataset.column;
         console.log(`Dropped in row column ${column}`);
     }
 
     // Check if dropped in section
-    if (target.classList.contains('wpcalx-section-dropzone')) {
+    if (target.classList.contains('calxiform-section-dropzone')) {
         console.log('Dropped in section');
     }
 }
@@ -175,7 +175,7 @@ export class RowComponent extends BaseComponent {
 
     onFirstDrop(element, source) {
         // Find and configure dropzones
-        const dropzones = element.querySelectorAll('.wpcalx-row-dropzone');
+        const dropzones = element.querySelectorAll('.calxiform-row-dropzone');
 
         dropzones.forEach((zone, index) => {
             zone.dataset.column = index;
@@ -228,8 +228,8 @@ Adjust size based on container:
 export class ResponsiveComponent extends BaseComponent {
     onDrop(element, source, target) {
         // Adjust width based on container
-        if (target.classList.contains('wpcalx-row-dropzone')) {
-            const columnCount = target.parentElement.querySelectorAll('.wpcalx-row-dropzone').length;
+        if (target.classList.contains('calxiform-row-dropzone')) {
+            const columnCount = target.parentElement.querySelectorAll('.calxiform-row-dropzone').length;
             this.setWidth(element, `${100 / columnCount}%`);
         } else {
             this.setWidth(element, '100%');

@@ -34,20 +34,20 @@ export class SettingsModal extends SettingsDialog {
      * @param {CalxBuilder} builder - Holds the settings
      */
     constructor(builder) {
-        super('wpcalx-settings-modal', 'Formula Settings');
+        super('calxiform-settings-modal', 'Formula Settings');
         this.builder = builder;
     }
 
     open() {
         const { variables, ranges, functions, circular } = this.builder.settings;
-        const canEditFunctions = window.wpcalxAdmin?.canEditFunctions !== false;
+        const canEditFunctions = window.calxiformAdmin?.canEditFunctions !== false;
         const modes = Object.entries(CIRCULAR_MODES).map(([value, label]) =>
             `<option value="${value}" ${value === circular.mode ? 'selected' : ''}>${label}</option>`);
 
         const section = (title, help, content) => `
-            <section class="wpcalx-settings-section">
-                <h3 class="wpcalx-field-group-title">${title}</h3>
-                <p class="wpcalx-field-help">${help}</p>
+            <section class="calxiform-settings-section">
+                <h3 class="calxiform-field-group-title">${title}</h3>
+                <p class="calxiform-field-help">${help}</p>
                 ${content}
             </section>
         `;
@@ -64,13 +64,13 @@ export class SettingsModal extends SettingsDialog {
             section('Custom Functions', canEditFunctions
                 ? 'JavaScript for your own functions, such as <code>price * (1 - percent)</code>. Use <code>return</code> if it has more than one line. Cells of a range are given as an array.'
                 : 'Your account can use these functions, but not change them.',
-            `<fieldset class="wpcalx-list-functions" ${canEditFunctions ? '' : 'disabled'}>
+            `<fieldset class="calxiform-list-functions" ${canEditFunctions ? '' : 'disabled'}>
                 ${renderList('functions', FUNCTION_COLUMNS, functions, 'Add Function')}
             </fieldset>`),
 
             section('Circular References',
                 'What to do with formulas that depend on each other.',
-                `<div class="wpcalx-settings-circular">
+                `<div class="calxiform-settings-circular">
                     <label>Calculation <select name="mode">${modes.join('')}</select></label>
                     <label data-modes="settle until">Stop after rounds
                         <input type="number" name="maxIterations" min="1" value="${circular.maxIterations}"></label>

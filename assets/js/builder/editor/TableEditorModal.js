@@ -23,7 +23,7 @@ export class TableEditorModal {
         this.renderTable();
         this.attachEventListeners();
         this.modal.style.display = 'block';
-        document.body.classList.add('wpcalx-table-editor-open');
+        document.body.classList.add('calxiform-table-editor-open');
     }
 
     /**
@@ -40,7 +40,7 @@ export class TableEditorModal {
             this.modal = null;
         }
 
-        document.body.classList.remove('wpcalx-table-editor-open');
+        document.body.classList.remove('calxiform-table-editor-open');
     }
 
     /**
@@ -51,30 +51,30 @@ export class TableEditorModal {
         const cols = this.component.config.cols || 3;
 
         const modalHTML = `
-            <div id="wpcalx-table-editor-modal" class="wpcalx-table-editor-modal">
-                <div class="wpcalx-table-editor-content">
-                    <div class="wpcalx-table-editor-header">
+            <div id="calxiform-table-editor-modal" class="calxiform-table-editor-modal">
+                <div class="calxiform-table-editor-content">
+                    <div class="calxiform-table-editor-header">
                         <h3>Edit Table Content</h3>
-                        <button type="button" class="wpcalx-table-editor-close">&times;</button>
+                        <button type="button" class="calxiform-table-editor-close">&times;</button>
                     </div>
-                    <div class="wpcalx-table-editor-body">
-                        <div class="wpcalx-table-editor-info">
+                    <div class="calxiform-table-editor-body">
+                        <div class="calxiform-table-editor-info">
                             <p>Click on any header (th) or cell (td) to edit its content and style.</p>
                             <p>Table dimensions: ${rows} rows × ${cols} columns</p>
                         </div>
-                        <div class="wpcalx-table-editor-preview" id="wpcalx-table-editor-preview">
+                        <div class="calxiform-table-editor-preview" id="calxiform-table-editor-preview">
                             <!-- Table will be rendered here -->
                         </div>
                     </div>
-                    <div class="wpcalx-table-editor-footer">
-                        <button type="button" class="button wpcalx-table-editor-done">Done</button>
+                    <div class="calxiform-table-editor-footer">
+                        <button type="button" class="button calxiform-table-editor-done">Done</button>
                     </div>
                 </div>
             </div>
         `;
 
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        this.modal = document.getElementById('wpcalx-table-editor-modal');
+        this.modal = document.getElementById('calxiform-table-editor-modal');
     }
 
     /**
@@ -84,7 +84,7 @@ export class TableEditorModal {
         // A cell can be edited without this modal
         if (!this.modal) return;
 
-        const preview = this.modal.querySelector('#wpcalx-table-editor-preview');
+        const preview = this.modal.querySelector('#calxiform-table-editor-preview');
         if (!preview) return;
 
         const rows = this.component.config.rows || 3;
@@ -98,7 +98,7 @@ export class TableEditorModal {
         const startCol = CellUtils.columnToIndex(startAddress.replace(/[0-9]/g, ''));
         const startRow = parseInt(startAddress.replace(/[^0-9]/g, '')) - 1;
 
-        let tableHTML = '<table class="wpcalx-editable-table">';
+        let tableHTML = '<table class="calxiform-editable-table">';
 
         // Render headers
         tableHTML += '<thead><tr>';
@@ -110,7 +110,7 @@ export class TableEditorModal {
             const headerStyle = this.buildCellStyle(headerData.style);
             const headerClass = headerData.cssClass || '';
 
-            tableHTML += `<th class="wpcalx-editable-cell wpcalx-header-cell ${headerClass}"
+            tableHTML += `<th class="calxiform-editable-cell calxiform-header-cell ${headerClass}"
                              style="${headerStyle}"
                              data-cell-ref="${cellRef}"
                              data-col="${col}"
@@ -135,7 +135,7 @@ export class TableEditorModal {
 
                 const displayValue = cellFormula ? `=${cellFormula}` : cellText || cellAddress;
 
-                tableHTML += `<td class="wpcalx-editable-cell ${cellClass}"
+                tableHTML += `<td class="calxiform-editable-cell ${cellClass}"
                                  style="${cellStyle}"
                                  data-cell-ref="${cellRef}"
                                  data-row="${row}"
@@ -178,7 +178,7 @@ export class TableEditorModal {
      * Attach click handlers to cells
      */
     attachCellHandlers() {
-        const cells = this.modal.querySelectorAll('.wpcalx-editable-cell');
+        const cells = this.modal.querySelectorAll('.calxiform-editable-cell');
         cells.forEach(cell => {
             cell.addEventListener('click', (e) => {
                 const cellRef = cell.dataset.cellRef;
@@ -216,84 +216,84 @@ export class TableEditorModal {
         const displayRef = cellAddress || cellRef;
 
         const editorHTML = `
-            <div class="wpcalx-cell-editor-modal">
-                <div class="wpcalx-cell-editor-content">
-                    <div class="wpcalx-cell-editor-header">
+            <div class="calxiform-cell-editor-modal">
+                <div class="calxiform-cell-editor-content">
+                    <div class="calxiform-cell-editor-header">
                         <h4>Edit Cell ${DOMUtils.escapeHtml(displayRef)}</h4>
-                        <button type="button" class="wpcalx-cell-editor-close">&times;</button>
+                        <button type="button" class="calxiform-cell-editor-close">&times;</button>
                     </div>
-                    <div class="wpcalx-cell-editor-body">
-                        <div class="wpcalx-editor-tabs">
-                            <button type="button" class="wpcalx-tab-btn active" data-tab="content">Content</button>
-                            <button type="button" class="wpcalx-tab-btn" data-tab="style">Style</button>
-                            <button type="button" class="wpcalx-tab-btn" data-tab="conditions">Conditions</button>
+                    <div class="calxiform-cell-editor-body">
+                        <div class="calxiform-editor-tabs">
+                            <button type="button" class="calxiform-tab-btn active" data-tab="content">Content</button>
+                            <button type="button" class="calxiform-tab-btn" data-tab="style">Style</button>
+                            <button type="button" class="calxiform-tab-btn" data-tab="conditions">Conditions</button>
                         </div>
 
-                        <div class="wpcalx-tab-content" data-tab-content="conditions">
+                        <div class="calxiform-tab-content" data-tab-content="conditions">
                             ${renderList('conditions', CONDITION_COLUMNS, cellData.conditions, 'Add Condition')}
-                            <p class="wpcalx-field-help">The first condition that is met is used</p>
+                            <p class="calxiform-field-help">The first condition that is met is used</p>
                         </div>
 
-                        <div class="wpcalx-tab-content active" data-tab-content="content">
-                            <div class="wpcalx-field">
+                        <div class="calxiform-tab-content active" data-tab-content="content">
+                            <div class="calxiform-field">
                                 <label>Text Value</label>
                                 <input type="text"
-                                       class="wpcalx-cell-text"
+                                       class="calxiform-cell-text"
                                        value="${DOMUtils.escapeHtml(cellText)}"
                                        placeholder="Enter text value">
                             </div>
-                            <div class="wpcalx-field">
+                            <div class="calxiform-field">
                                 <label>Formula (optional)</label>
                                 <input type="text"
-                                       class="wpcalx-cell-formula"
+                                       class="calxiform-cell-formula"
                                        value="${DOMUtils.escapeHtml(cellFormula)}"
                                        placeholder="e.g., A1 + B1">
-                                <p class="wpcalx-field-help">If formula is set, it overrides text value</p>
+                                <p class="calxiform-field-help">If formula is set, it overrides text value</p>
                             </div>
                         </div>
 
-                        <div class="wpcalx-tab-content" data-tab-content="style">
-                            <div class="wpcalx-style-grid">
-                                <div class="wpcalx-field">
+                        <div class="calxiform-tab-content" data-tab-content="style">
+                            <div class="calxiform-style-grid">
+                                <div class="calxiform-field">
                                     <label>CSS Class</label>
                                     <input type="text"
-                                           class="wpcalx-cell-css-class"
+                                           class="calxiform-cell-css-class"
                                            value="${DOMUtils.escapeHtml(cellClass)}"
                                            placeholder="custom-class">
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Background Color</label>
                                     <input type="color"
-                                           class="wpcalx-cell-bg-color"
+                                           class="calxiform-cell-bg-color"
                                            value="${cellStyle.bgColor || '#ffffff'}">
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Text Color</label>
                                     <input type="color"
-                                           class="wpcalx-cell-text-color"
+                                           class="calxiform-cell-text-color"
                                            value="${cellStyle.textColor || '#000000'}">
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Text Align</label>
-                                    <select class="wpcalx-cell-align">
+                                    <select class="calxiform-cell-align">
                                         <option value="">Default</option>
                                         <option value="left" ${cellStyle.align === 'left' ? 'selected' : ''}>Left</option>
                                         <option value="center" ${cellStyle.align === 'center' ? 'selected' : ''}>Center</option>
                                         <option value="right" ${cellStyle.align === 'right' ? 'selected' : ''}>Right</option>
                                     </select>
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Font Weight</label>
-                                    <select class="wpcalx-cell-weight">
+                                    <select class="calxiform-cell-weight">
                                         <option value="">Normal</option>
                                         <option value="bold" ${cellStyle.weight === 'bold' ? 'selected' : ''}>Bold</option>
                                         <option value="700" ${cellStyle.weight === '700' ? 'selected' : ''}>Bold (700)</option>
                                         <option value="300" ${cellStyle.weight === '300' ? 'selected' : ''}>Light</option>
                                     </select>
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Font Style</label>
-                                    <select class="wpcalx-cell-font-style">
+                                    <select class="calxiform-cell-font-style">
                                         <option value="">Normal</option>
                                         <option value="italic" ${cellStyle.fontStyle === 'italic' ? 'selected' : ''}>Italic</option>
                                     </select>
@@ -301,22 +301,22 @@ export class TableEditorModal {
                             </div>
                         </div>
                     </div>
-                    <div class="wpcalx-cell-editor-footer">
-                        <button type="button" class="button wpcalx-cell-clear">Clear All</button>
-                        <button type="button" class="button button-primary wpcalx-cell-save">Save</button>
+                    <div class="calxiform-cell-editor-footer">
+                        <button type="button" class="button calxiform-cell-clear">Clear All</button>
+                        <button type="button" class="button button-primary calxiform-cell-save">Save</button>
                     </div>
                 </div>
             </div>
         `;
 
         document.body.insertAdjacentHTML('beforeend', editorHTML);
-        this.currentCellEditor = document.querySelector('.wpcalx-cell-editor-modal');
+        this.currentCellEditor = document.querySelector('.calxiform-cell-editor-modal');
         this.closeCellEditorOnEscape();
 
         this.attachCellEditorHandlers(cellRef);
 
         // Focus on text input
-        const textInput = this.currentCellEditor.querySelector('.wpcalx-cell-text');
+        const textInput = this.currentCellEditor.querySelector('.calxiform-cell-text');
         if (textInput) {
             setTimeout(() => textInput.focus(), 100);
         }
@@ -339,70 +339,70 @@ export class TableEditorModal {
         const headerClass = headerData.cssClass || '';
 
         const editorHTML = `
-            <div class="wpcalx-cell-editor-modal">
-                <div class="wpcalx-cell-editor-content">
-                    <div class="wpcalx-cell-editor-header">
+            <div class="calxiform-cell-editor-modal">
+                <div class="calxiform-cell-editor-content">
+                    <div class="calxiform-cell-editor-header">
                         <h4>Edit Header ${cellRef}</h4>
-                        <button type="button" class="wpcalx-cell-editor-close">&times;</button>
+                        <button type="button" class="calxiform-cell-editor-close">&times;</button>
                     </div>
-                    <div class="wpcalx-cell-editor-body">
-                        <div class="wpcalx-editor-tabs">
-                            <button type="button" class="wpcalx-tab-btn active" data-tab="content">Content</button>
-                            <button type="button" class="wpcalx-tab-btn" data-tab="style">Style</button>
+                    <div class="calxiform-cell-editor-body">
+                        <div class="calxiform-editor-tabs">
+                            <button type="button" class="calxiform-tab-btn active" data-tab="content">Content</button>
+                            <button type="button" class="calxiform-tab-btn" data-tab="style">Style</button>
                         </div>
 
-                        <div class="wpcalx-tab-content active" data-tab-content="content">
-                            <div class="wpcalx-field">
+                        <div class="calxiform-tab-content active" data-tab-content="content">
+                            <div class="calxiform-field">
                                 <label>Header Text</label>
                                 <input type="text"
-                                       class="wpcalx-header-text"
+                                       class="calxiform-header-text"
                                        value="${DOMUtils.escapeHtml(headerText)}"
                                        placeholder="Column ${colIndex + 1}">
                             </div>
                         </div>
 
-                        <div class="wpcalx-tab-content" data-tab-content="style">
-                            <div class="wpcalx-style-grid">
-                                <div class="wpcalx-field">
+                        <div class="calxiform-tab-content" data-tab-content="style">
+                            <div class="calxiform-style-grid">
+                                <div class="calxiform-field">
                                     <label>CSS Class</label>
                                     <input type="text"
-                                           class="wpcalx-header-css-class"
+                                           class="calxiform-header-css-class"
                                            value="${DOMUtils.escapeHtml(headerClass)}"
                                            placeholder="custom-class">
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Background Color</label>
                                     <input type="color"
-                                           class="wpcalx-header-bg-color"
+                                           class="calxiform-header-bg-color"
                                            value="${headerStyle.bgColor || '#f0f0f1'}">
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Text Color</label>
                                     <input type="color"
-                                           class="wpcalx-header-text-color"
+                                           class="calxiform-header-text-color"
                                            value="${headerStyle.textColor || '#000000'}">
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Text Align</label>
-                                    <select class="wpcalx-header-align">
+                                    <select class="calxiform-header-align">
                                         <option value="">Default</option>
                                         <option value="left" ${headerStyle.align === 'left' ? 'selected' : ''}>Left</option>
                                         <option value="center" ${headerStyle.align === 'center' ? 'selected' : ''}>Center</option>
                                         <option value="right" ${headerStyle.align === 'right' ? 'selected' : ''}>Right</option>
                                     </select>
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Font Weight</label>
-                                    <select class="wpcalx-header-weight">
+                                    <select class="calxiform-header-weight">
                                         <option value="">Normal</option>
                                         <option value="bold" ${headerStyle.weight === 'bold' ? 'selected' : ''}>Bold</option>
                                         <option value="700" ${headerStyle.weight === '700' ? 'selected' : ''}>Bold (700)</option>
                                         <option value="300" ${headerStyle.weight === '300' ? 'selected' : ''}>Light</option>
                                     </select>
                                 </div>
-                                <div class="wpcalx-field">
+                                <div class="calxiform-field">
                                     <label>Font Style</label>
-                                    <select class="wpcalx-header-font-style">
+                                    <select class="calxiform-header-font-style">
                                         <option value="">Normal</option>
                                         <option value="italic" ${headerStyle.fontStyle === 'italic' ? 'selected' : ''}>Italic</option>
                                     </select>
@@ -410,22 +410,22 @@ export class TableEditorModal {
                             </div>
                         </div>
                     </div>
-                    <div class="wpcalx-cell-editor-footer">
-                        <button type="button" class="button wpcalx-header-clear">Clear All</button>
-                        <button type="button" class="button button-primary wpcalx-header-save">Save</button>
+                    <div class="calxiform-cell-editor-footer">
+                        <button type="button" class="button calxiform-header-clear">Clear All</button>
+                        <button type="button" class="button button-primary calxiform-header-save">Save</button>
                     </div>
                 </div>
             </div>
         `;
 
         document.body.insertAdjacentHTML('beforeend', editorHTML);
-        this.currentCellEditor = document.querySelector('.wpcalx-cell-editor-modal');
+        this.currentCellEditor = document.querySelector('.calxiform-cell-editor-modal');
         this.closeCellEditorOnEscape();
 
         this.attachHeaderEditorHandlers(cellRef, colIndex);
 
         // Focus on text input
-        const textInput = this.currentCellEditor.querySelector('.wpcalx-header-text');
+        const textInput = this.currentCellEditor.querySelector('.calxiform-header-text');
         if (textInput) {
             setTimeout(() => textInput.focus(), 100);
         }
@@ -440,7 +440,7 @@ export class TableEditorModal {
         attachLists(this.currentCellEditor);
 
         // Tab switching
-        const tabBtns = this.currentCellEditor.querySelectorAll('.wpcalx-tab-btn');
+        const tabBtns = this.currentCellEditor.querySelectorAll('.calxiform-tab-btn');
         tabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const tabName = btn.dataset.tab;
@@ -450,7 +450,7 @@ export class TableEditorModal {
                 btn.classList.add('active');
 
                 // Update active tab content
-                const tabContents = this.currentCellEditor.querySelectorAll('.wpcalx-tab-content');
+                const tabContents = this.currentCellEditor.querySelectorAll('.calxiform-tab-content');
                 tabContents.forEach(content => {
                     if (content.dataset.tabContent === tabName) {
                         content.classList.add('active');
@@ -462,7 +462,7 @@ export class TableEditorModal {
         });
 
         // Save button
-        const saveBtn = this.currentCellEditor.querySelector('.wpcalx-cell-save');
+        const saveBtn = this.currentCellEditor.querySelector('.calxiform-cell-save');
         saveBtn?.addEventListener('click', () => {
             this.saveCellData(cellRef);
             this.closeCellEditor();
@@ -470,7 +470,7 @@ export class TableEditorModal {
         });
 
         // Clear button
-        const clearBtn = this.currentCellEditor.querySelector('.wpcalx-cell-clear');
+        const clearBtn = this.currentCellEditor.querySelector('.calxiform-cell-clear');
         clearBtn?.addEventListener('click', () => {
             this.clearCellData(cellRef);
             this.closeCellEditor();
@@ -478,7 +478,7 @@ export class TableEditorModal {
         });
 
         // Close button
-        const closeBtn = this.currentCellEditor.querySelector('.wpcalx-cell-editor-close');
+        const closeBtn = this.currentCellEditor.querySelector('.calxiform-cell-editor-close');
         closeBtn?.addEventListener('click', () => {
             this.closeCellEditor();
         });
@@ -498,7 +498,7 @@ export class TableEditorModal {
         if (!this.currentCellEditor) return;
 
         // Tab switching (same as cell editor)
-        const tabBtns = this.currentCellEditor.querySelectorAll('.wpcalx-tab-btn');
+        const tabBtns = this.currentCellEditor.querySelectorAll('.calxiform-tab-btn');
         tabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const tabName = btn.dataset.tab;
@@ -506,7 +506,7 @@ export class TableEditorModal {
                 tabBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
 
-                const tabContents = this.currentCellEditor.querySelectorAll('.wpcalx-tab-content');
+                const tabContents = this.currentCellEditor.querySelectorAll('.calxiform-tab-content');
                 tabContents.forEach(content => {
                     if (content.dataset.tabContent === tabName) {
                         content.classList.add('active');
@@ -518,7 +518,7 @@ export class TableEditorModal {
         });
 
         // Save button
-        const saveBtn = this.currentCellEditor.querySelector('.wpcalx-header-save');
+        const saveBtn = this.currentCellEditor.querySelector('.calxiform-header-save');
         saveBtn?.addEventListener('click', () => {
             this.saveHeaderData(colIndex);
             this.closeCellEditor();
@@ -526,7 +526,7 @@ export class TableEditorModal {
         });
 
         // Clear button
-        const clearBtn = this.currentCellEditor.querySelector('.wpcalx-header-clear');
+        const clearBtn = this.currentCellEditor.querySelector('.calxiform-header-clear');
         clearBtn?.addEventListener('click', () => {
             this.clearHeaderData(colIndex);
             this.closeCellEditor();
@@ -534,7 +534,7 @@ export class TableEditorModal {
         });
 
         // Close button
-        const closeBtn = this.currentCellEditor.querySelector('.wpcalx-cell-editor-close');
+        const closeBtn = this.currentCellEditor.querySelector('.calxiform-cell-editor-close');
         closeBtn?.addEventListener('click', () => {
             this.closeCellEditor();
         });
@@ -553,14 +553,14 @@ export class TableEditorModal {
     saveCellData(cellRef) {
         if (!this.currentCellEditor) return;
 
-        const text = this.currentCellEditor.querySelector('.wpcalx-cell-text')?.value || '';
-        const formula = this.currentCellEditor.querySelector('.wpcalx-cell-formula')?.value || '';
-        const cssClass = this.currentCellEditor.querySelector('.wpcalx-cell-css-class')?.value || '';
-        const bgColor = this.currentCellEditor.querySelector('.wpcalx-cell-bg-color')?.value || '';
-        const textColor = this.currentCellEditor.querySelector('.wpcalx-cell-text-color')?.value || '';
-        const align = this.currentCellEditor.querySelector('.wpcalx-cell-align')?.value || '';
-        const weight = this.currentCellEditor.querySelector('.wpcalx-cell-weight')?.value || '';
-        const fontStyle = this.currentCellEditor.querySelector('.wpcalx-cell-font-style')?.value || '';
+        const text = this.currentCellEditor.querySelector('.calxiform-cell-text')?.value || '';
+        const formula = this.currentCellEditor.querySelector('.calxiform-cell-formula')?.value || '';
+        const cssClass = this.currentCellEditor.querySelector('.calxiform-cell-css-class')?.value || '';
+        const bgColor = this.currentCellEditor.querySelector('.calxiform-cell-bg-color')?.value || '';
+        const textColor = this.currentCellEditor.querySelector('.calxiform-cell-text-color')?.value || '';
+        const align = this.currentCellEditor.querySelector('.calxiform-cell-align')?.value || '';
+        const weight = this.currentCellEditor.querySelector('.calxiform-cell-weight')?.value || '';
+        const fontStyle = this.currentCellEditor.querySelector('.calxiform-cell-font-style')?.value || '';
 
         // Initialize cells object if needed
         if (!this.component.config.cells) {
@@ -591,13 +591,13 @@ export class TableEditorModal {
     saveHeaderData(colIndex) {
         if (!this.currentCellEditor) return;
 
-        const text = this.currentCellEditor.querySelector('.wpcalx-header-text')?.value || '';
-        const cssClass = this.currentCellEditor.querySelector('.wpcalx-header-css-class')?.value || '';
-        const bgColor = this.currentCellEditor.querySelector('.wpcalx-header-bg-color')?.value || '';
-        const textColor = this.currentCellEditor.querySelector('.wpcalx-header-text-color')?.value || '';
-        const align = this.currentCellEditor.querySelector('.wpcalx-header-align')?.value || '';
-        const weight = this.currentCellEditor.querySelector('.wpcalx-header-weight')?.value || '';
-        const fontStyle = this.currentCellEditor.querySelector('.wpcalx-header-font-style')?.value || '';
+        const text = this.currentCellEditor.querySelector('.calxiform-header-text')?.value || '';
+        const cssClass = this.currentCellEditor.querySelector('.calxiform-header-css-class')?.value || '';
+        const bgColor = this.currentCellEditor.querySelector('.calxiform-header-bg-color')?.value || '';
+        const textColor = this.currentCellEditor.querySelector('.calxiform-header-text-color')?.value || '';
+        const align = this.currentCellEditor.querySelector('.calxiform-header-align')?.value || '';
+        const weight = this.currentCellEditor.querySelector('.calxiform-header-weight')?.value || '';
+        const fontStyle = this.currentCellEditor.querySelector('.calxiform-header-font-style')?.value || '';
 
         // Initialize headers array if needed
         if (!this.component.config.headers) {
@@ -665,11 +665,11 @@ export class TableEditorModal {
         if (!this.modal) return;
 
         // Close button
-        const closeBtn = this.modal.querySelector('.wpcalx-table-editor-close');
+        const closeBtn = this.modal.querySelector('.calxiform-table-editor-close');
         closeBtn?.addEventListener('click', () => this.close());
 
         // Done button
-        const doneBtn = this.modal.querySelector('.wpcalx-table-editor-done');
+        const doneBtn = this.modal.querySelector('.calxiform-table-editor-done');
         doneBtn?.addEventListener('click', () => this.close());
 
         // Click outside to close

@@ -38,25 +38,25 @@ export class SelectComponent extends BaseComponent {
         const options = this.config.options || [];
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <select disabled class="wpcalx-preview-input">
+                <div class="calxiform-component-preview">
+                    <select disabled class="calxiform-preview-input">
                         ${options.map(opt => `<option>${DOMUtils.escapeHtml(opt.label || opt.value)}</option>`).join('')}
                     </select>
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
-                    <div class="wpcalx-field-info">${options.length} options</div>
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    <div class="calxiform-field-info">${options.length} options</div>
                 </div>
             </div>
         `;
@@ -89,15 +89,15 @@ export class SelectComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Select Dropdown';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             // Update select options
-            const select = preview.querySelector('.wpcalx-preview-input');
+            const select = preview.querySelector('.calxiform-preview-input');
             if (select) {
                 const options = newConfig.options || [];
                 select.innerHTML = options.map(opt =>
@@ -108,7 +108,7 @@ export class SelectComponent extends BaseComponent {
             this.updateReference(element, newConfig);
 
             // Update options count
-            const infoDiv = preview.querySelector('.wpcalx-field-info');
+            const infoDiv = preview.querySelector('.calxiform-field-info');
             if (infoDiv) {
                 const options = newConfig.options || [];
                 infoDiv.textContent = `${options.length} options`;
@@ -152,21 +152,21 @@ export class RadioComponent extends BaseComponent {
         const options = this.config.options || [];
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <div class="wpcalx-radio-group">
+                <div class="calxiform-component-preview">
+                    <div class="calxiform-radio-group">
                         ${options.slice(0, 3).map(opt => `
                             <label>
                                 <input type="radio" disabled>
@@ -174,8 +174,8 @@ export class RadioComponent extends BaseComponent {
                             </label>
                         `).join('')}
                     </div>
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
-                    <div class="wpcalx-field-info">${options.length} options</div>
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    <div class="calxiform-field-info">${options.length} options</div>
                 </div>
             </div>
         `;
@@ -218,15 +218,15 @@ export class RadioComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Radio Buttons';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             // Update radio group
-            const radioGroup = preview.querySelector('.wpcalx-radio-group');
+            const radioGroup = preview.querySelector('.calxiform-radio-group');
             if (radioGroup) {
                 const options = newConfig.options || [];
                 radioGroup.innerHTML = options.slice(0, 3).map(opt => `
@@ -240,7 +240,7 @@ export class RadioComponent extends BaseComponent {
             this.updateReference(element, newConfig);
 
             // Update options count
-            const infoDiv = preview.querySelector('.wpcalx-field-info');
+            const infoDiv = preview.querySelector('.calxiform-field-info');
             if (infoDiv) {
                 const options = newConfig.options || [];
                 infoDiv.textContent = `${options.length} options`;
@@ -285,27 +285,27 @@ export class CheckboxComponent extends BaseComponent {
         const isSingle = !options || options.length === 0;
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     ${isSingle ? `
                         <label>
                             <input type="checkbox" disabled>
                             ${DOMUtils.escapeHtml(label)}
                         </label>
                     ` : `
-                        <div class="wpcalx-checkbox-group">
+                        <div class="calxiform-checkbox-group">
                             ${options.slice(0, 3).map(opt => `
                                 <label>
                                     <input type="checkbox" disabled>
@@ -314,8 +314,8 @@ export class CheckboxComponent extends BaseComponent {
                             `).join('')}
                         </div>
                     `}
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
-                    ${!isSingle ? `<div class="wpcalx-field-info">${options.length} options</div>` : ''}
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    ${!isSingle ? `<div class="calxiform-field-info">${options.length} options</div>` : ''}
                 </div>
             </div>
         `;
@@ -373,12 +373,12 @@ export class CheckboxComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Checkbox';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             const options = newConfig.options || [];
             const isSingle = !options || options.length === 0;
@@ -386,7 +386,7 @@ export class CheckboxComponent extends BaseComponent {
             // Rebuild preview content based on type
             if (isSingle) {
                 // Single checkbox
-                const existingLabel = preview.querySelector('label:not(.wpcalx-checkbox-group label)');
+                const existingLabel = preview.querySelector('label:not(.calxiform-checkbox-group label)');
                 if (existingLabel) {
                     const labelText = existingLabel.querySelector('input + span, input');
                     if (labelText && labelText.tagName === 'SPAN') {
@@ -405,13 +405,13 @@ export class CheckboxComponent extends BaseComponent {
                 }
             } else {
                 // Checkbox group
-                let checkboxGroup = preview.querySelector('.wpcalx-checkbox-group');
+                let checkboxGroup = preview.querySelector('.calxiform-checkbox-group');
                 if (!checkboxGroup) {
                     checkboxGroup = document.createElement('div');
-                    checkboxGroup.className = 'wpcalx-checkbox-group';
+                    checkboxGroup.className = 'calxiform-checkbox-group';
                     preview.insertBefore(checkboxGroup, preview.firstChild);
                     // Remove single checkbox label if exists
-                    const singleLabel = preview.querySelector('label:not(.wpcalx-checkbox-group label)');
+                    const singleLabel = preview.querySelector('label:not(.calxiform-checkbox-group label)');
                     if (singleLabel) singleLabel.remove();
                 }
                 checkboxGroup.innerHTML = options.slice(0, 3).map(opt => `
@@ -425,13 +425,13 @@ export class CheckboxComponent extends BaseComponent {
             this.updateReference(element, newConfig);
 
             // Update options count for groups
-            let infoDiv = preview.querySelector('.wpcalx-field-info');
+            let infoDiv = preview.querySelector('.calxiform-field-info');
             if (!isSingle) {
                 if (infoDiv) {
                     infoDiv.textContent = `${options.length} options`;
                 } else {
                     infoDiv = document.createElement('div');
-                    infoDiv.className = 'wpcalx-field-info';
+                    infoDiv.className = 'calxiform-field-info';
                     infoDiv.textContent = `${options.length} options`;
                     preview.appendChild(infoDiv);
                 }

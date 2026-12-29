@@ -1,6 +1,6 @@
 <?php
 /**
- * List of saved calculations, in the admin area and for [wpcalx_saved]
+ * List of saved calculations, in the admin area and for [calxiform_saved]
  *
  * @var array $saves
  * @var int   $page
@@ -18,10 +18,10 @@ if (!$saves) {
 }
 
 // The site has no styles for the buttons of the admin area
-$button = is_admin() ? 'button button-small' : 'wpcalx-button wpcalx-button-secondary';
+$button = is_admin() ? 'button button-small' : 'calxiform-button calxiform-button-secondary';
 $date_format = get_option('date_format') . ' ' . get_option('time_format');
 ?>
-<div class="wpcalx-saves">
+<div class="calxiform-saves">
     <table class="wp-list-table widefat striped">
         <thead>
             <tr>
@@ -57,13 +57,13 @@ $date_format = get_option('date_format') . ' ' . get_option('time_format');
                         <?php endif; ?>
                     </td>
                     <td><?php echo esc_html(get_date_from_gmt($save->updated_at, $date_format)); ?></td>
-                    <td><div class="wpcalx-buttons">
-                        <a class="<?php echo $button; ?>" href="<?php echo esc_url(add_query_arg('wpcalx_saved', $save->id, $save->url)); ?>">Open</a>
+                    <td><div class="calxiform-buttons">
+                        <a class="<?php echo esc_attr($button); ?>" href="<?php echo esc_url(add_query_arg('calxiform_saved', $save->id, $save->url)); ?>">Open</a>
                         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('Delete this saved calculator?')">
-                            <input type="hidden" name="action" value="wpcalx_delete_values">
+                            <input type="hidden" name="action" value="calxiform_delete_values">
                             <input type="hidden" name="id" value="<?php echo esc_attr($save->id); ?>">
-                            <?php wp_nonce_field('wpcalx_delete_values_' . $save->id, '_wpnonce', true); ?>
-                            <button type="submit" class="<?php echo $button; ?> button-link-delete">Delete</button>
+                            <?php wp_nonce_field('calxiform_delete_values_' . $save->id, '_wpnonce', true); ?>
+                            <button type="submit" class="<?php echo esc_attr($button); ?> button-link-delete">Delete</button>
                         </form>
                     </div></td>
                 </tr>
@@ -71,8 +71,8 @@ $date_format = get_option('date_format') . ' ' . get_option('time_format');
         </tbody>
     </table>
     <?php if ($pages > 1) : ?>
-        <p class="wpcalx-saves-pages">
-            <?php echo paginate_links(array('base' => add_query_arg('saved_page', '%#%'), 'format' => '', 'current' => $page, 'total' => $pages)); ?>
+        <p class="calxiform-saves-pages">
+            <?php echo wp_kses_post(paginate_links(array('base' => add_query_arg('saved_page', '%#%'), 'format' => '', 'current' => $page, 'total' => $pages))); ?>
         </p>
     <?php endif; ?>
 </div>

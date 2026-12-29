@@ -6,9 +6,9 @@ import { DOMUtils } from '../utils/DOMUtils.js';
 
 // Hidden fields with the calculator settings, see admin/views/calculator-builder.php
 const SETTINGS = {
-    name: '#wpcalx-calculator-name',
-    shortcode: '#wpcalx-calculator-shortcode',
-    description: '#wpcalx-calculator-description'
+    name: '#calxiform-calculator-name',
+    shortcode: '#calxiform-calculator-shortcode',
+    description: '#calxiform-calculator-description'
 };
 
 export class ConfigurationManager {
@@ -41,7 +41,7 @@ export class ConfigurationManager {
             document.querySelector(selector).value = settings[key];
         });
 
-        const title = document.getElementById('wpcalx-calculator-title');
+        const title = document.getElementById('calxiform-calculator-title');
         if (title) title.textContent = settings.name;
     }
 
@@ -98,7 +98,7 @@ export class ConfigurationManager {
 
             const content = this.getContent();
 
-            const result = await this.request('wpcalx_save_calculator', {
+            const result = await this.request('calxiform_save_calculator', {
                 id: this.calculatorId,
                 ...settings,
                 config: JSON.stringify(this.getConfig())
@@ -123,7 +123,7 @@ export class ConfigurationManager {
      */
     async load(calculatorId) {
         try {
-            const calculator = await this.request('wpcalx_get_calculator', { id: calculatorId });
+            const calculator = await this.request('calxiform_get_calculator', { id: calculatorId });
             const parsed = JSON.parse(calculator.config || '{}');
             const config = {
                 name: calculator.name,
@@ -202,8 +202,8 @@ export class ConfigurationManager {
      * @returns {Promise<Object>} Data of the response
      */
     async request(action, data) {
-        // Defined in admin/class-wpcalx-admin.php
-        const { ajaxUrl, nonce } = window.wpcalxAdmin;
+        // Defined in admin/class-calxiform-admin.php
+        const { ajaxUrl, nonce } = window.calxiformAdmin;
 
         const response = await new Promise((resolve, reject) => {
             jQuery.ajax({

@@ -22,13 +22,13 @@ describe('PreviewRenderer', () => {
         preview = new PreviewRenderer(configManager);
 
         expect(preview.isOpen()).toBe(false);
-        expect(document.querySelectorAll('#wpcalx-preview-modal').length).toBe(1);
+        expect(document.querySelectorAll('#calxiform-preview-modal').length).toBe(1);
     });
 
     test('shows the page made by WordPress', async () => {
         await preview.open();
 
-        expect(configManager.request).toHaveBeenCalledWith('wpcalx_preview_calculator', {
+        expect(configManager.request).toHaveBeenCalledWith('calxiform_preview_calculator', {
             id: 5,
             config: JSON.stringify(config)
         });
@@ -46,8 +46,8 @@ describe('PreviewRenderer', () => {
     });
 
     test.each([
-        ['the header button', p => p.modal.querySelector('.wpcalx-preview-modal-close').click()],
-        ['the footer button', p => p.modal.querySelector('.wpcalx-preview-close-btn').click()],
+        ['the header button', p => p.modal.querySelector('.calxiform-preview-modal-close').click()],
+        ['the footer button', p => p.modal.querySelector('.calxiform-preview-close-btn').click()],
         ['the backdrop', p => p.modal.click()],
         ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))]
     ])('closes with %s', async (name, close) => {

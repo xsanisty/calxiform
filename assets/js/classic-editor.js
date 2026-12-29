@@ -4,15 +4,15 @@
 (function(tinymce) {
     'use strict';
 
-    tinymce.PluginManager.add('wpcalx', function(editor) {
-        editor.addButton('wpcalx', {
-            icon: 'wpcalx',
-            tooltip: 'Calxiform',
+    tinymce.PluginManager.add('calxiform', function(editor) {
+        editor.addButton('calxiform', {
+            icon: 'calxiform',
+            tooltip: 'CalxiForm',
             onclick: function() {
-                window.wpcalxOpenDialog(function(id) {
+                window.calxiformOpenDialog(function(id) {
                     // A paragraph of its own, also when the cursor is in a text
                     editor.focus();
-                    editor.insertContent('<p>[wpcalx id="' + id + '"]</p>');
+                    editor.insertContent('<p>[calxiform id="' + id + '"]</p>');
                 });
             }
         });

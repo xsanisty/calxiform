@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class WPCalx_Usage {
+class CalxiForm_Usage {
     const EVENTS = array('used', 'saved', 'printed');
 
     private static $instance = null;
@@ -24,21 +24,23 @@ class WPCalx_Usage {
 
     private function __construct() {
         global $wpdb;
-        $this->table_name = $wpdb->prefix . 'wpcalx_usage';
+        $this->table_name = $wpdb->prefix . 'calxiform_usage';
 
-        add_action('wp_ajax_wpcalx_track', array($this, 'ajax_track'));
-        add_action('wp_ajax_nopriv_wpcalx_track', array($this, 'ajax_track'));
+        add_action('wp_ajax_calxiform_track', array($this, 'ajax_track'));
+        add_action('wp_ajax_nopriv_calxiform_track', array($this, 'ajax_track'));
     }
 
     /**
      * Called by the calculators on the site. Without a nonce, as a cached page would have an old one
      */
     public function ajax_track() {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Open to visitors, it only adds one to a number
         $event = isset($_POST['event']) ? sanitize_key($_POST['event']) : '';
         $id = isset($_POST['calculator']) ? intval($_POST['calculator']) : 0;
+        // phpcs:enable
 
-        // Saving is counted when it is done, see WPCalx_Saves
-        if (!in_array($event, array('used', 'printed'), true) || !WPCalx_Database::get_instance()->get_calculator($id)) {
+        // Saving is counted when it is done, see CalxiForm_Saves
+        if (!in_array($event, array('used', 'printed'), true) || !CalxiForm_Database::get_instance()->get_calculator($id)) {
             wp_send_json_error('Unknown event', 400);
         }
 
@@ -49,8 +51,9 @@ class WPCalx_Usage {
     public function count($calculator_id, $event) {
         global $wpdb;
         $wpdb->query($wpdb->prepare(
-            "INSERT INTO {$this->table_name} (calculator_id, day, event, total) VALUES (%d, %s, %s, 1)
-            ON DUPLICATE KEY UPDATE total = total + 1",
+            'INSERT INTO %i (calculator_id, day, event, total) VALUES (%d, %s, %s, 1)
+            ON DUPLICATE KEY UPDATE total = total + 1',
+            $this->table_name,
             $calculator_id,
             current_time('Y-m-d'),
             $event
@@ -65,8 +68,9 @@ class WPCalx_Usage {
     public function get_totals($since = '') {
         global $wpdb;
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT calculator_id, event, SUM(total) AS total FROM {$this->table_name}
-            WHERE day >= %s GROUP BY calculator_id, event",
+            'SELECT calculator_id, event, SUM(total) AS total FROM %i
+            WHERE day >= %s GROUP BY calculator_id, event',
+            $this->table_name,
             $since ?: '1970-01-01'
         ));
 
@@ -92,7 +96,8 @@ class WPCalx_Usage {
         }
 
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT day, event, SUM(total) AS total FROM {$this->table_name} WHERE day >= %s GROUP BY day, event",
+            'SELECT day, event, SUM(total) AS total FROM %i WHERE day >= %s GROUP BY day, event',
+            $this->table_name,
             key($days)
         ));
         foreach ($rows as $row) {

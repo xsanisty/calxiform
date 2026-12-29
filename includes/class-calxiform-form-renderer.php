@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class WPCalx_Form_Renderer {
+class CalxiForm_Form_Renderer {
     // Rows between two tables, so each table has its own cells
     const TABLE_ROWS = 10000;
 
@@ -56,12 +56,12 @@ class WPCalx_Form_Renderer {
         $this->name = $name;
         $this->calculator_id = (int) $calculator_id;
         $this->components = !empty($config['components']) ? $config['components'] : array();
-        $this->prefix = wp_unique_id('wpcalx-');
+        $this->prefix = wp_unique_id('calxiform-');
         $this->settings = !empty($config['settings']) ? $config['settings'] : array();
 
         // Calx has one list of functions for the page, the number keeps those of other calculators apart
         foreach ($this->get($this->settings, 'functions', array()) as $function) {
-            $this->functions[strtolower($function['name'])] = strtoupper($function['name']) . '_' . str_replace('wpcalx-', 'W', $this->prefix);
+            $this->functions[strtolower($function['name'])] = strtoupper($function['name']) . '_' . str_replace('calxiform-', 'W', $this->prefix);
         }
 
         foreach ($this->get($this->settings, 'variables', array()) as $variable) {
@@ -82,11 +82,11 @@ class WPCalx_Form_Renderer {
      * HTML of the calculator, started by assets/js/frontend.js
      */
     public function render_calculator() {
-        return '<div class="wpcalx-calculator-wrapper">'
+        return '<div class="calxiform-calculator-wrapper">'
             . $this->tag(
                 'form',
                 array(
-                    'class' => 'wpcalx-form',
+                    'class' => 'calxiform-form',
                     'novalidate' => true,
                     'data-calculator' => $this->calculator_id ?: null,
                     'data-name' => $this->name,
@@ -363,7 +363,7 @@ class WPCalx_Form_Renderer {
         return $attributes + array(
             'id' => $this->element_id($c),
             'name' => $this->get($c, 'name', $c['id']),
-            'class' => 'wpcalx-input',
+            'class' => 'calxiform-input',
             'required' => !empty($c['required']),
             'data-id' => $c['id'],
             'data-cell' => $this->addresses[$c['id']],
@@ -376,22 +376,22 @@ class WPCalx_Form_Renderer {
      */
     private function field($c, $input, $label_for = true) {
         $position = $this->label_position($c);
-        $class = 'wpcalx-field wpcalx-field-' . $c['type'];
+        $class = 'calxiform-field calxiform-field-' . $c['type'];
 
         // Tables and charts can be aligned, 'full' needs no class
         if (in_array($this->get($c, 'align'), array('left', 'center', 'right'), true)) {
-            $class .= ' wpcalx-align-' . $c['align'];
+            $class .= ' calxiform-align-' . $c['align'];
         }
 
         if ($position !== 'top') {
-            $class .= ' wpcalx-label-' . $position;
+            $class .= ' calxiform-label-' . $position;
         }
 
         $label = $position === 'floating' ? '' : $this->label($c, $label_for);
         $control = $input . $this->help($c);
 
         if ($position === 'left' || $position === 'right') {
-            $control = $this->tag('div', array('class' => 'wpcalx-control'), $control);
+            $control = $this->tag('div', array('class' => 'calxiform-control'), $control);
         }
 
         return $this->tag('div', array('class' => $class), $label . $control);
@@ -402,11 +402,11 @@ class WPCalx_Form_Renderer {
             return '';
         }
 
-        $required = !empty($c['required']) ? ' <span class="wpcalx-required">*</span>' : '';
+        $required = !empty($c['required']) ? ' <span class="calxiform-required">*</span>' : '';
 
         return $this->tag(
             $label_for ? 'label' : 'div',
-            array('class' => 'wpcalx-label', 'for' => $label_for ? $this->element_id($c) : null),
+            array('class' => 'calxiform-label', 'for' => $label_for ? $this->element_id($c) : null),
             esc_html($c['label']) . $required
         );
     }
@@ -437,7 +437,7 @@ class WPCalx_Form_Renderer {
      */
     private function with_floating_label($c, $input, $label_for = true) {
         return $this->label_position($c) === 'floating'
-            ? $this->tag('div', array('class' => 'wpcalx-float'), $input . $this->label($c, $label_for))
+            ? $this->tag('div', array('class' => 'calxiform-float'), $input . $this->label($c, $label_for))
             : $input;
     }
 
@@ -450,7 +450,7 @@ class WPCalx_Form_Renderer {
 
     private function help($c) {
         $text = $this->get($c, 'helpText');
-        return $text === '' ? '' : $this->tag('div', array('class' => 'wpcalx-help'), esc_html($text));
+        return $text === '' ? '' : $this->tag('div', array('class' => 'calxiform-help'), esc_html($text));
     }
 
     private function render_components($components) {
@@ -492,11 +492,11 @@ class WPCalx_Form_Renderer {
     }
 
     private function render_currency($c) {
-        $symbol = $this->tag('span', array('class' => 'wpcalx-currency-symbol'), esc_html($this->get($c, 'currency', '$')));
+        $symbol = $this->tag('span', array('class' => 'calxiform-currency-symbol'), esc_html($this->get($c, 'currency', '$')));
         $input = $this->number_input($c, 0.01);
         $after = $this->get($c, 'position') === 'after';
 
-        return $this->field($c, $this->tag('div', array('class' => 'wpcalx-currency'), $after ? $input . $symbol : $symbol . $input));
+        return $this->field($c, $this->tag('div', array('class' => 'calxiform-currency'), $after ? $input . $symbol : $symbol . $input));
     }
 
     /**
@@ -519,7 +519,7 @@ class WPCalx_Form_Renderer {
 
         $html = $this->tag('input', $this->input_attributes($c, array(
             'type' => 'range',
-            'class' => 'wpcalx-slider',
+            'class' => 'calxiform-slider',
             'min' => $min,
             'max' => $this->get($c, 'max', 100),
             'step' => $this->get($c, 'step', 1),
@@ -527,7 +527,7 @@ class WPCalx_Form_Renderer {
         )));
 
         if ($this->get($c, 'showValue', true)) {
-            $html .= $this->tag('output', array('class' => 'wpcalx-slider-value', 'for' => $this->element_id($c)), esc_html($value));
+            $html .= $this->tag('output', array('class' => 'calxiform-slider-value', 'for' => $this->element_id($c)), esc_html($value));
         }
 
         return $this->field($c, $html);
@@ -555,12 +555,12 @@ class WPCalx_Form_Renderer {
     }
 
     private function render_radio($c) {
-        return $this->field($c, $this->choices($c, 'radio', 'wpcalx-choices-' . $this->get($c, 'layout', 'vertical')), false);
+        return $this->field($c, $this->choices($c, 'radio', 'calxiform-choices-' . $this->get($c, 'layout', 'vertical')), false);
     }
 
     private function render_checkbox($c) {
         if ($this->get($c, 'checkboxType', 'single') === 'group') {
-            return $this->field($c, $this->choices($c, 'checkbox', 'wpcalx-choices-vertical'), false);
+            return $this->field($c, $this->choices($c, 'checkbox', 'calxiform-choices-vertical'), false);
         }
 
         $checkbox = $this->tag('input', array(
@@ -572,7 +572,7 @@ class WPCalx_Form_Renderer {
 
         $html = $this->choice_group(
             $c,
-            $this->tag('label', array('class' => 'wpcalx-choice'), $checkbox . ' ' . esc_html($this->get($c, 'label'))),
+            $this->tag('label', array('class' => 'calxiform-choice'), $checkbox . ' ' . esc_html($this->get($c, 'label'))),
             '',
             $this->get($c, 'uncheckedValue', '0')
         );
@@ -593,7 +593,7 @@ class WPCalx_Form_Renderer {
                 'checked' => (string) $option['value'] === (string) $this->get($c, 'defaultValue'),
                 'value' => $option['value'],
             ));
-            $html .= $this->tag('label', array('class' => 'wpcalx-choice'), $input . ' ' . esc_html($option['label']));
+            $html .= $this->tag('label', array('class' => 'calxiform-choice'), $input . ' ' . esc_html($option['label']));
         }
 
         return $this->choice_group($c, $html, $class, $type === 'radio' ? '' : '0');
@@ -612,17 +612,17 @@ class WPCalx_Form_Renderer {
             'data-conditions' => $this->conditions($c),
         ));
 
-        return $this->tag('div', array('class' => trim('wpcalx-choices ' . $class)), $html . $hidden);
+        return $this->tag('div', array('class' => trim('calxiform-choices ' . $class)), $html . $hidden);
     }
 
     /* ---------- Results ---------- */
 
     private function render_result($c) {
-        return $this->field($c, $this->with_floating_label($c, $this->tag('div', $this->result_attributes($c, 'wpcalx-result'), ''), false), false);
+        return $this->field($c, $this->with_floating_label($c, $this->tag('div', $this->result_attributes($c, 'calxiform-result'), ''), false), false);
     }
 
     private function render_display($c) {
-        return $this->tag('span', $this->result_attributes($c, $this->classes('wpcalx-display', $c)), '');
+        return $this->tag('span', $this->result_attributes($c, $this->classes('calxiform-display', $c)), '');
     }
 
     private function result_attributes($c, $class) {
@@ -679,9 +679,9 @@ class WPCalx_Form_Renderer {
             $body .= '</tr>';
         }
 
-        $html = '<table class="wpcalx-table"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
+        $html = '<table class="calxiform-table"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
 
-        return $this->field($c, $this->tag('div', array('class' => 'wpcalx-table-wrapper'), $html), false);
+        return $this->field($c, $this->tag('div', array('class' => 'calxiform-table-wrapper'), $html), false);
     }
 
     /**
@@ -733,7 +733,7 @@ class WPCalx_Form_Renderer {
             $size .= '; height: ' . (int) $this->get($c, 'height', 300) . 'px';
         }
 
-        $html = $this->tag('div', array('class' => 'wpcalx-chart', 'style' => $size, 'data-chart' => $this->json($chart)),
+        $html = $this->tag('div', array('class' => 'calxiform-chart', 'style' => $size, 'data-chart' => $this->json($chart)),
             '<canvas></canvas><div hidden>' . $values . '</div>');
 
         return $this->field($c, $html, false);
@@ -746,7 +746,7 @@ class WPCalx_Form_Renderer {
      */
     private function render_buttons($buttons) {
         $align = $this->get($buttons[0], 'align', 'left');
-        $class = 'wpcalx-buttons' . (in_array($align, array('center', 'right'), true) ? ' wpcalx-buttons-' . $align : '');
+        $class = 'calxiform-buttons' . (in_array($align, array('center', 'right'), true) ? ' calxiform-buttons-' . $align : '');
 
         $html = '';
         foreach ($buttons as $c) {
@@ -755,7 +755,7 @@ class WPCalx_Form_Renderer {
 
             $html .= $this->tag('button', array(
                 'type' => 'button',
-                'class' => $this->classes('wpcalx-button wpcalx-button-' . ($style === 'secondary' ? 'secondary' : 'primary'), $c),
+                'class' => $this->classes('calxiform-button calxiform-button-' . ($style === 'secondary' ? 'secondary' : 'primary'), $c),
                 'data-action' => $c['type'],
                 'data-title' => $print ? $this->get($c, 'title', $this->name) : null,
                 'data-paper' => $print ? $this->get($c, 'paper', 'a4') : null,
@@ -772,12 +772,12 @@ class WPCalx_Form_Renderer {
         $level = $this->get($c, 'level', 'h2');
         $level = preg_match('/^h[1-6]$/', $level) ? $level : 'h2';
 
-        return $this->tag($level, array('class' => $this->classes('wpcalx-heading', $c)), esc_html($this->get($c, 'text', 'Heading')));
+        return $this->tag($level, array('class' => $this->classes('calxiform-heading', $c)), esc_html($this->get($c, 'text', 'Heading')));
     }
 
     private function render_paragraph($c) {
         // The visual editor saves paragraphs as blank lines, as in posts
-        return $this->tag('div', array('class' => $this->classes('wpcalx-paragraph', $c)), wpautop(wp_kses_post($this->get($c, 'text'))));
+        return $this->tag('div', array('class' => $this->classes('calxiform-paragraph', $c)), wpautop(wp_kses_post($this->get($c, 'text'))));
     }
 
     private function render_divider($c) {
@@ -802,7 +802,7 @@ class WPCalx_Form_Renderer {
             $css .= $property . ': ' . $value . ';';
         }
 
-        return $this->tag('hr', array('class' => $this->classes('wpcalx-divider', $c), 'style' => $css));
+        return $this->tag('hr', array('class' => $this->classes('calxiform-divider', $c), 'style' => $css));
     }
 
     private function render_row($c) {
@@ -824,24 +824,24 @@ class WPCalx_Form_Renderer {
         foreach ($columns as $i => $children) {
             // The widths are shares of the space, 1 for all if they are equal
             $width = count($widths) >= $count ? (float) $widths[$i] : 1;
-            $html .= $this->tag('div', array('class' => 'wpcalx-column', 'style' => 'flex-grow: ' . $width), $this->render_components($children));
+            $html .= $this->tag('div', array('class' => 'calxiform-column', 'style' => 'flex-grow: ' . $width), $this->render_components($children));
         }
 
-        return $this->tag('div', array('class' => $this->classes('wpcalx-row', $c)), $html);
+        return $this->tag('div', array('class' => $this->classes('calxiform-row', $c)), $html);
     }
 
     private function render_section($c) {
         $title = $this->get($c, 'title');
-        $class = $this->classes('wpcalx-section', $c);
+        $class = $this->classes('calxiform-section', $c);
         $html = $this->render_components($this->get($c, 'components', array()));
 
         if (!empty($c['collapsible'])) {
-            $summary = $this->tag('summary', array('class' => 'wpcalx-section-title'), esc_html($title === '' ? 'Details' : $title));
+            $summary = $this->tag('summary', array('class' => 'calxiform-section-title'), esc_html($title === '' ? 'Details' : $title));
             return $this->tag('details', array('class' => $class, 'open' => empty($c['defaultCollapsed'])), $summary . $html);
         }
 
         if ($title !== '') {
-            $html = $this->tag('h3', array('class' => 'wpcalx-section-title'), esc_html($title)) . $html;
+            $html = $this->tag('h3', array('class' => 'calxiform-section-title'), esc_html($title)) . $html;
         }
 
         return $this->tag('section', array('class' => $class), $html);
@@ -851,7 +851,7 @@ class WPCalx_Form_Renderer {
         $legend = $this->get($c, 'legend');
         $html = $legend === '' ? '' : $this->tag('legend', array(), esc_html($legend));
 
-        return $this->tag('fieldset', array('class' => $this->classes('wpcalx-fieldset', $c)),
+        return $this->tag('fieldset', array('class' => $this->classes('calxiform-fieldset', $c)),
             $html . $this->render_components($this->get($c, 'components', array())));
     }
 }

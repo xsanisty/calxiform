@@ -29,34 +29,34 @@ export class EditorModal {
      */
     createModal() {
         const modalHTML = `
-            <div id="wpcalx-edit-modal" class="wpcalx-edit-modal" style="display: none;">
-                <div class="wpcalx-edit-modal-content">
-                    <div class="wpcalx-edit-modal-header">
+            <div id="calxiform-edit-modal" class="calxiform-edit-modal" style="display: none;">
+                <div class="calxiform-edit-modal-content">
+                    <div class="calxiform-edit-modal-header">
                         <h3>Edit Component</h3>
-                        <button class="wpcalx-edit-modal-close" aria-label="Close">
+                        <button class="calxiform-edit-modal-close" aria-label="Close">
                             <span class="dashicons dashicons-no-alt"></span>
                         </button>
                     </div>
-                    <div class="wpcalx-edit-modal-body">
+                    <div class="calxiform-edit-modal-body">
                         <!-- Fields will be generated here -->
                     </div>
-                    <div class="wpcalx-edit-modal-footer">
-                        <button class="button button-secondary wpcalx-modal-cancel">Cancel</button>
-                        <button class="button button-primary wpcalx-modal-save">Save Changes</button>
+                    <div class="calxiform-edit-modal-footer">
+                        <button class="button button-secondary calxiform-modal-cancel">Cancel</button>
+                        <button class="button button-primary calxiform-modal-save">Save Changes</button>
                     </div>
                 </div>
             </div>
         `;
 
         // Remove existing modal if any
-        const existing = document.getElementById('wpcalx-edit-modal');
+        const existing = document.getElementById('calxiform-edit-modal');
         if (existing) {
             existing.remove();
         }
 
         // Append to body
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        this.modal = document.getElementById('wpcalx-edit-modal');
+        this.modal = document.getElementById('calxiform-edit-modal');
     }
 
     /**
@@ -66,15 +66,15 @@ export class EditorModal {
         if (!this.modal) return;
 
         // Close button
-        const closeBtn = this.modal.querySelector('.wpcalx-edit-modal-close');
+        const closeBtn = this.modal.querySelector('.calxiform-edit-modal-close');
         closeBtn?.addEventListener('click', () => this.close());
 
         // Cancel button
-        const cancelBtn = this.modal.querySelector('.wpcalx-modal-cancel');
+        const cancelBtn = this.modal.querySelector('.calxiform-modal-cancel');
         cancelBtn?.addEventListener('click', () => this.close());
 
         // Save button
-        const saveBtn = this.modal.querySelector('.wpcalx-modal-save');
+        const saveBtn = this.modal.querySelector('.calxiform-modal-save');
         saveBtn?.addEventListener('click', () => this.save());
 
         // Click outside to close
@@ -107,14 +107,14 @@ export class EditorModal {
         this.saveCallback = onSave;
 
         // Update title
-        const title = this.modal.querySelector('.wpcalx-edit-modal-header h3');
+        const title = this.modal.querySelector('.calxiform-edit-modal-header h3');
         if (title) {
             title.textContent = `Edit ${component.getDisplayName()}`;
         }
 
         // Show the modal first, as CodeMirror stays blank when it is created while hidden
         this.modal.style.display = 'block';
-        document.body.classList.add('wpcalx-modal-open');
+        document.body.classList.add('calxiform-modal-open');
 
         // Generate and render fields
         this.renderFields();
@@ -125,10 +125,10 @@ export class EditorModal {
      */
     close() {
         // Lets the component remove its visual editor
-        this.currentComponent?.onEditorClose?.(this.modal, this.modal.querySelector('.wpcalx-edit-modal-body'));
+        this.currentComponent?.onEditorClose?.(this.modal, this.modal.querySelector('.calxiform-edit-modal-body'));
 
         this.modal.style.display = 'none';
-        document.body.classList.remove('wpcalx-modal-open');
+        document.body.classList.remove('calxiform-modal-open');
 
         this.currentComponent = null;
         this.saveCallback = null;
@@ -147,7 +147,7 @@ export class EditorModal {
      * @returns {boolean} True if open
      */
     hasOpenSubModal() {
-        return Array.from(document.querySelectorAll('.wpcalx-cell-editor-modal, .wpcalx-chart-editor-modal'))
+        return Array.from(document.querySelectorAll('.calxiform-cell-editor-modal, .calxiform-chart-editor-modal'))
             .some(modal => modal.style.display !== 'none');
     }
 
@@ -156,22 +156,22 @@ export class EditorModal {
      * @param {BaseComponent} component - Component to render fields for
      */
     renderFields() {
-        const body = this.modal.querySelector('.wpcalx-edit-modal-body');
+        const body = this.modal.querySelector('.calxiform-edit-modal-body');
         if (!body || !this.currentComponent) return;
 
         const fieldGroups = this.currentComponent.getEditorFields();
 
-        let html = '<form class="wpcalx-edit-form">';
+        let html = '<form class="calxiform-edit-form">';
 
         fieldGroups.forEach(group => {
-            html += `<div class="wpcalx-field-group">`;
+            html += `<div class="calxiform-field-group">`;
 
             if (group.title) {
-                html += `<h3 class="wpcalx-field-group-title">${DOMUtils.escapeHtml(group.title)}</h3>`;
+                html += `<h3 class="calxiform-field-group-title">${DOMUtils.escapeHtml(group.title)}</h3>`;
             }
 
             // Start grid container
-            html += '<div class="wpcalx-fields-grid">';
+            html += '<div class="calxiform-fields-grid">';
 
             group.fields.forEach(field => {
                 html += this.renderField(field);
@@ -203,7 +203,7 @@ export class EditorModal {
      * Attach field event handlers
      */
     attachFieldHandlers() {
-        const body = this.modal.querySelector('.wpcalx-edit-modal-body');
+        const body = this.modal.querySelector('.calxiform-edit-modal-body');
         if (!body) return;
 
         attachLists(body);
@@ -249,13 +249,13 @@ export class EditorModal {
         }
 
         // Handle formula button clicks
-        body.querySelectorAll('.wpcalx-formula-btn').forEach(btn => {
+        body.querySelectorAll('.calxiform-formula-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const textToInsert = btn.dataset.insert;
-                const wrapper = btn.closest('.wpcalx-formula-editor-wrapper');
+                const wrapper = btn.closest('.calxiform-formula-editor-wrapper');
                 if (wrapper) {
-                    const textarea = wrapper.querySelector('.wpcalx-formula-textarea');
+                    const textarea = wrapper.querySelector('.calxiform-formula-textarea');
                     const cmInstance = textarea.nextSibling?.CodeMirror;
 
                     if (cmInstance) {
@@ -278,7 +278,7 @@ export class EditorModal {
         });
 
         // Handle custom button field clicks (e.g., editTable)
-        body.querySelectorAll('.wpcalx-field-button').forEach(btn => {
+        body.querySelectorAll('.calxiform-field-button').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const actionName = btn.dataset.action;
@@ -345,7 +345,7 @@ export class EditorModal {
      * Initialize CodeMirror for formula fields
      */
     initializeCodeMirror() {
-        this.modal.querySelectorAll('.wpcalx-edit-modal-body .wpcalx-formula-textarea')
+        this.modal.querySelectorAll('.calxiform-edit-modal-body .calxiform-formula-textarea')
             .forEach(textarea => createCodeEditor(textarea));
     }
 
@@ -361,7 +361,7 @@ export class EditorModal {
         let inputHTML = '';
 
         // Compute width class for CSS Grid layout
-        const widthClass = width === 'full' ? ' wpcalx-field-full' : '';
+        const widthClass = width === 'full' ? ' calxiform-field-full' : '';
 
         // Handle conditional visibility
         let conditionalAttr = '';
@@ -387,71 +387,71 @@ export class EditorModal {
                 inputHTML = `<input type="text"
                                    name="${name}"
                                    value="${DOMUtils.escapeHtml(value || '')}"
-                                   class="wpcalx-field-input">`;
+                                   class="calxiform-field-input">`;
                 break;
 
             case 'number':
                 inputHTML = `<input type="number"
                                    name="${name}"
                                    value="${value !== undefined ? value : ''}"
-                                   class="wpcalx-field-input">`;
+                                   class="calxiform-field-input">`;
                 break;
 
             case 'color':
                 inputHTML = `<input type="color"
                                    name="${name}"
                                    value="${DOMUtils.escapeHtml(value || '')}"
-                                   class="wpcalx-field-color">`;
+                                   class="calxiform-field-color">`;
                 break;
 
             case 'date':
                 inputHTML = `<input type="date"
                                    name="${name}"
                                    value="${DOMUtils.escapeHtml(value || '')}"
-                                   class="wpcalx-field-input">`;
+                                   class="calxiform-field-input">`;
                 break;
 
             case 'textarea':
                 inputHTML = `<textarea name="${name}"
                                       rows="${rows || 3}"
-                                      class="wpcalx-field-input">${DOMUtils.escapeHtml(value || '')}</textarea>`;
+                                      class="calxiform-field-input">${DOMUtils.escapeHtml(value || '')}</textarea>`;
                 break;
 
             case 'wysiwyg':
                 // Generate unique ID for the textarea (required by wp.editor)
-                const textareaId = `wpcalx-wysiwyg-${name}-${Date.now()}`;
+                const textareaId = `calxiform-wysiwyg-${name}-${Date.now()}`;
                 inputHTML = `<textarea id="${textareaId}"
                                       name="${name}"
                                       rows="${rows || 10}"
-                                      class="wpcalx-field-input wpcalx-wysiwyg-textarea">${DOMUtils.escapeHtml(value || '')}</textarea>`;
+                                      class="calxiform-field-input calxiform-wysiwyg-textarea">${DOMUtils.escapeHtml(value || '')}</textarea>`;
                 break;
 
             case 'formula':
                 // Formula field with CodeMirror support
-                inputHTML = `<div class="wpcalx-formula-editor-wrapper">
+                inputHTML = `<div class="calxiform-formula-editor-wrapper">
                                 <textarea name="${name}"
                                           rows="${rows || 4}"
-                                          class="wpcalx-field-input wpcalx-formula-textarea">${DOMUtils.escapeHtml(value || '')}</textarea>
-                                <div class="wpcalx-formula-buttons">
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="+">+</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="-">-</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="*">×</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="/">÷</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="(">(</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert=")">)</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="SUM()">SUM</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="AVERAGE()">AVERAGE</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="MIN()">MIN</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="MAX()">MAX</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="IF()">IF</button>
-                                    <button type="button" class="button wpcalx-formula-btn" data-insert="ROUND()">ROUND</button>
+                                          class="calxiform-field-input calxiform-formula-textarea">${DOMUtils.escapeHtml(value || '')}</textarea>
+                                <div class="calxiform-formula-buttons">
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="+">+</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="-">-</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="*">×</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="/">÷</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="(">(</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert=")">)</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="SUM()">SUM</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="AVERAGE()">AVERAGE</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="MIN()">MIN</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="MAX()">MAX</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="IF()">IF</button>
+                                    <button type="button" class="button calxiform-formula-btn" data-insert="ROUND()">ROUND</button>
                                 </div>
                             </div>`;
                 break;
 
             case 'select':
                 const opts = options || [];
-                inputHTML = `<select name="${name}" class="wpcalx-field-input">`;
+                inputHTML = `<select name="${name}" class="calxiform-field-input">`;
                 opts.forEach(opt => {
                     const selected = opt.value == value ? 'selected' : '';
                     inputHTML += `<option value="${DOMUtils.escapeHtml(opt.value)}" ${selected}>${DOMUtils.escapeHtml(opt.label)}</option>`;
@@ -461,18 +461,18 @@ export class EditorModal {
 
             case 'checkbox':
                 const checked = value ? 'checked' : '';
-                inputHTML = `<label class="wpcalx-checkbox-label">
+                inputHTML = `<label class="calxiform-checkbox-label">
                                 <input type="checkbox"
                                        name="${name}"
                                        ${checked}
-                                       class="wpcalx-field-checkbox">
+                                       class="calxiform-field-checkbox">
                                 <span>${DOMUtils.escapeHtml(label)}</span>
                              </label>`;
                 break;
 
             case 'button':
                 inputHTML = `<button type="button"
-                                    class="button button-secondary wpcalx-field-button"
+                                    class="button button-secondary calxiform-field-button"
                                     data-action="${name}">
                                 ${DOMUtils.escapeHtml(field.buttonText || 'Click')}
                              </button>`;
@@ -488,7 +488,7 @@ export class EditorModal {
 
             default:
                 // Fallback for unknown types: create container for component to populate via onEditorOpen
-                inputHTML = `<div class="wpcalx-custom-field-container" data-field-name="${name}" data-field-type="${type}">
+                inputHTML = `<div class="calxiform-custom-field-container" data-field-name="${name}" data-field-type="${type}">
                                 <!-- Custom field content will be rendered here by component -->
                              </div>`;
         }
@@ -496,17 +496,17 @@ export class EditorModal {
 
         if (type === 'checkbox') {
             fieldHTML = `
-                <div class="wpcalx-field${widthClass}"${conditionalAttr}${conditionalStyle}>
+                <div class="calxiform-field${widthClass}"${conditionalAttr}${conditionalStyle}>
                     ${inputHTML}
-                    ${helpText ? `<p class="wpcalx-field-help">${DOMUtils.escapeHtml(helpText)}</p>` : ''}
+                    ${helpText ? `<p class="calxiform-field-help">${DOMUtils.escapeHtml(helpText)}</p>` : ''}
                 </div>
             `;
         } else {
             fieldHTML = `
-                <div class="wpcalx-field${widthClass}"${conditionalAttr}${conditionalStyle}>
-                    ${label && type !== 'button' ? `<label class="wpcalx-field-label">${DOMUtils.escapeHtml(label)}</label>` : ''}
+                <div class="calxiform-field${widthClass}"${conditionalAttr}${conditionalStyle}>
+                    ${label && type !== 'button' ? `<label class="calxiform-field-label">${DOMUtils.escapeHtml(label)}</label>` : ''}
                     ${inputHTML}
-                    ${helpText ? `<p class="wpcalx-field-help">${DOMUtils.escapeHtml(helpText)}</p>` : ''}
+                    ${helpText ? `<p class="calxiform-field-help">${DOMUtils.escapeHtml(helpText)}</p>` : ''}
                 </div>
             `;
         }
@@ -526,10 +526,10 @@ export class EditorModal {
         const formData = this.getFormData();
 
         // Clear previous validation errors
-        document.querySelectorAll('.wpcalx-field-error').forEach(el => {
-            el.classList.remove('wpcalx-field-error');
+        document.querySelectorAll('.calxiform-field-error').forEach(el => {
+            el.classList.remove('calxiform-field-error');
         });
-        document.querySelectorAll('.wpcalx-error-message').forEach(el => {
+        document.querySelectorAll('.calxiform-error-message').forEach(el => {
             el.remove();
         });
 
@@ -561,9 +561,9 @@ export class EditorModal {
                 if (fieldName) {
                     const field = document.querySelector(`[name="${fieldName}"]`);
                     if (field) {
-                        field.classList.add('wpcalx-field-error');
+                        field.classList.add('calxiform-field-error');
                         const errorMsg = document.createElement('div');
-                        errorMsg.className = 'wpcalx-error-message';
+                        errorMsg.className = 'calxiform-error-message';
                         errorMsg.textContent = error;
                         field.parentElement.appendChild(errorMsg);
                     }
@@ -587,7 +587,7 @@ export class EditorModal {
      * @returns {Object} Form data
      */
     getFormData() {
-        const form = this.modal.querySelector('.wpcalx-edit-form');
+        const form = this.modal.querySelector('.calxiform-edit-form');
         if (!form) return {};
 
         const data = {};

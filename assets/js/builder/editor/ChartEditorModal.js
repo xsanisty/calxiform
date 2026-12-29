@@ -17,78 +17,78 @@ export class ChartEditorModal {
      */
     createModal() {
         const modalHTML = `
-            <div class="wpcalx-chart-editor-modal" style="display: none;">
-                <div class="wpcalx-chart-editor-content">
-                    <div class="wpcalx-chart-editor-header">
+            <div class="calxiform-chart-editor-modal" style="display: none;">
+                <div class="calxiform-chart-editor-content">
+                    <div class="calxiform-chart-editor-header">
                         <h3>Edit Series</h3>
-                        <button class="wpcalx-chart-editor-close" aria-label="Close">×</button>
+                        <button class="calxiform-chart-editor-close" aria-label="Close">×</button>
                     </div>
-                    <div class="wpcalx-chart-editor-body">
-                        <form class="wpcalx-series-form">
-                            <div class="wpcalx-field">
-                                <label class="wpcalx-field-label">Series Label</label>
+                    <div class="calxiform-chart-editor-body">
+                        <form class="calxiform-series-form">
+                            <div class="calxiform-field">
+                                <label class="calxiform-field-label">Series Label</label>
                                 <input type="text"
                                        name="label"
-                                       class="wpcalx-field-input"
+                                       class="calxiform-field-input"
                                        placeholder="e.g., Sales 2024"
                                        required>
-                                <p class="wpcalx-field-help">Descriptive name for this data series</p>
+                                <p class="calxiform-field-help">Descriptive name for this data series</p>
                             </div>
 
-                            <div class="wpcalx-field">
-                                <label class="wpcalx-field-label">Value/Formula</label>
+                            <div class="calxiform-field">
+                                <label class="calxiform-field-label">Value/Formula</label>
                                 <input type="text"
                                        name="formula"
-                                       class="wpcalx-field-input"
+                                       class="calxiform-field-input"
                                        placeholder="e.g., 100 or =A1+B2"
                                        required>
-                                <p class="wpcalx-field-help">Static value or formula (supports cell references)</p>
+                                <p class="calxiform-field-help">Static value or formula (supports cell references)</p>
                             </div>
 
-                            <div class="wpcalx-field">
-                                <label class="wpcalx-field-label">Color</label>
-                                <div class="wpcalx-color-picker-wrapper">
+                            <div class="calxiform-field">
+                                <label class="calxiform-field-label">Color</label>
+                                <div class="calxiform-color-picker-wrapper">
                                     <input type="color"
                                            name="color"
-                                           class="wpcalx-color-input"
+                                           class="calxiform-color-input"
                                            value="#3498db">
                                     <input type="text"
                                            name="colorText"
-                                           class="wpcalx-color-text"
+                                           class="calxiform-color-text"
                                            placeholder="#3498db">
                                 </div>
-                                <p class="wpcalx-field-help">Display color for this series</p>
+                                <p class="calxiform-field-help">Display color for this series</p>
                             </div>
 
-                            <div class="wpcalx-field">
-                                <label class="wpcalx-field-label">Border Color (Optional)</label>
-                                <div class="wpcalx-color-picker-wrapper">
+                            <div class="calxiform-field">
+                                <label class="calxiform-field-label">Border Color (Optional)</label>
+                                <div class="calxiform-color-picker-wrapper">
                                     <input type="color"
                                            name="borderColor"
-                                           class="wpcalx-color-input"
+                                           class="calxiform-color-input"
                                            value="#2980b9">
                                     <input type="text"
                                            name="borderColorText"
-                                           class="wpcalx-color-text"
+                                           class="calxiform-color-text"
                                            placeholder="#2980b9">
                                 </div>
-                                <p class="wpcalx-field-help">Border/line color (defaults to main color)</p>
+                                <p class="calxiform-field-help">Border/line color (defaults to main color)</p>
                             </div>
                         </form>
                     </div>
-                    <div class="wpcalx-chart-editor-footer">
-                        <button type="button" class="button button-secondary wpcalx-chart-editor-cancel">Cancel</button>
-                        <button type="button" class="button button-primary wpcalx-chart-editor-save">Save Series</button>
+                    <div class="calxiform-chart-editor-footer">
+                        <button type="button" class="button button-secondary calxiform-chart-editor-cancel">Cancel</button>
+                        <button type="button" class="button button-primary calxiform-chart-editor-save">Save Series</button>
                     </div>
                 </div>
             </div>
         `;
 
         // Remove the one of the series edited before
-        document.querySelector('.wpcalx-chart-editor-modal')?.remove();
+        document.querySelector('.calxiform-chart-editor-modal')?.remove();
 
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        this.modal = document.querySelector('.wpcalx-chart-editor-modal');
+        this.modal = document.querySelector('.calxiform-chart-editor-modal');
         this.attachEventListeners();
     }
 
@@ -97,7 +97,7 @@ export class ChartEditorModal {
      */
     attachEventListeners() {
         // Close buttons
-        this.modal.querySelectorAll('.wpcalx-chart-editor-close, .wpcalx-chart-editor-cancel').forEach(btn => {
+        this.modal.querySelectorAll('.calxiform-chart-editor-close, .calxiform-chart-editor-cancel').forEach(btn => {
             btn.addEventListener('click', () => this.close());
         });
 
@@ -116,7 +116,7 @@ export class ChartEditorModal {
         });
 
         // Save button
-        const saveBtn = this.modal.querySelector('.wpcalx-chart-editor-save');
+        const saveBtn = this.modal.querySelector('.calxiform-chart-editor-save');
         saveBtn.addEventListener('click', () => this.save());
 
         // Color picker sync
@@ -169,11 +169,11 @@ export class ChartEditorModal {
         this.saveCallback = saveCallback;
 
         // Update title
-        const title = this.modal.querySelector('.wpcalx-chart-editor-header h3');
+        const title = this.modal.querySelector('.calxiform-chart-editor-header h3');
         title.textContent = index === -1 ? 'Add Series' : 'Edit Series';
 
         // Populate form
-        const form = this.modal.querySelector('.wpcalx-series-form');
+        const form = this.modal.querySelector('.calxiform-series-form');
         if (series) {
             form.querySelector('[name="label"]').value = series.label || '';
             form.querySelector('[name="formula"]').value = series.formula || series.value || '';
@@ -191,7 +191,7 @@ export class ChartEditorModal {
 
         // Show modal
         this.modal.style.display = 'block';
-        document.body.classList.add('wpcalx-modal-open');
+        document.body.classList.add('calxiform-modal-open');
 
         // Focus first field
         setTimeout(() => {
@@ -204,7 +204,7 @@ export class ChartEditorModal {
      */
     close() {
         this.modal.style.display = 'none';
-        document.body.classList.remove('wpcalx-modal-open');
+        document.body.classList.remove('calxiform-modal-open');
         this.series = null;
         this.seriesIndex = -1;
         this.saveCallback = null;
@@ -214,7 +214,7 @@ export class ChartEditorModal {
      * Save series
      */
     save() {
-        const form = this.modal.querySelector('.wpcalx-series-form');
+        const form = this.modal.querySelector('.calxiform-series-form');
 
         // Get values
         const label = form.querySelector('[name="label"]').value.trim();

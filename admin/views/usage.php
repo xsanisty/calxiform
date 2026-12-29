@@ -17,24 +17,24 @@ if (!defined('ABSPATH')) {
     <p>
         <?php foreach (array(7, 30, 90, 365) as $count) : ?>
             <a class="button <?php echo $count === $period ? 'button-primary' : ''; ?>"
-               href="<?php echo esc_url(admin_url('admin.php?page=wpcalx-usage&days=' . $count)); ?>">Last <?php echo $count; ?> days</a>
+               href="<?php echo esc_url(admin_url('admin.php?page=calxiform-usage&days=' . $count)); ?>">Last <?php echo (int) $count; ?> days</a>
         <?php endforeach; ?>
     </p>
 
-    <div class="wpcalx-usage-chart">
-        <canvas id="wpcalx-usage-chart" data-days="<?php echo esc_attr(wp_json_encode($days)); ?>"></canvas>
+    <div class="calxiform-usage-chart">
+        <canvas id="calxiform-usage-chart" data-days="<?php echo esc_attr(wp_json_encode($days)); ?>"></canvas>
     </div>
 
-    <table class="wp-list-table widefat striped wpcalx-usage-table">
+    <table class="wp-list-table widefat striped calxiform-usage-table">
         <thead>
             <tr><th>Calculator</th><th>Used</th><th>Saved</th><th>Printed</th></tr>
         </thead>
         <tbody>
             <?php foreach ($calculators as $calculator) : ?>
-                <?php $usage = isset($totals[$calculator->id]) ? $totals[$calculator->id] : array_fill_keys(WPCalx_Usage::EVENTS, 0); ?>
+                <?php $usage = isset($totals[$calculator->id]) ? $totals[$calculator->id] : array_fill_keys(CalxiForm_Usage::EVENTS, 0); ?>
                 <tr>
                     <td><strong><?php echo esc_html($calculator->name); ?></strong></td>
-                    <?php foreach (WPCalx_Usage::EVENTS as $event) : ?>
+                    <?php foreach (CalxiForm_Usage::EVENTS as $event) : ?>
                         <td><?php echo esc_html(number_format_i18n($usage[$event])); ?></td>
                     <?php endforeach; ?>
                 </tr>

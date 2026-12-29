@@ -1,13 +1,13 @@
 <?php
 /**
- * Shortcode handler for WPCalx
+ * Shortcode handler for CalxiForm
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-class WPCalx_Shortcode {
+class CalxiForm_Shortcode {
     private static $instance = null;
 
     public static function get_instance() {
@@ -18,13 +18,13 @@ class WPCalx_Shortcode {
     }
 
     private function __construct() {
-        add_shortcode('wpcalx', array($this, 'render_calculator'));
+        add_shortcode('calxiform', array($this, 'render_calculator'));
     }
 
     /**
      * Render calculator shortcode
      *
-     * Usage: [wpcalx id="calculator-slug"]
+     * Usage: [calxiform id="calculator-slug"]
      */
     public function render_calculator($atts) {
         $atts = shortcode_atts(
@@ -32,7 +32,7 @@ class WPCalx_Shortcode {
                 'id' => '',
             ),
             $atts,
-            'wpcalx'
+            'calxiform'
         );
 
         return $this->render($atts['id']);
@@ -44,30 +44,30 @@ class WPCalx_Shortcode {
      */
     public function render($id, $preview = false) {
         if (empty($id)) {
-            return '<div class="wpcalx-error">Calculator ID is required</div>';
+            return '<div class="calxiform-error">Calculator ID is required</div>';
         }
 
-        $db = WPCalx_Database::get_instance();
+        $db = CalxiForm_Database::get_instance();
         $calculator = $db->get_calculator_by_shortcode($id);
 
         if (!$calculator) {
-            return '<div class="wpcalx-error">Calculator not found</div>';
+            return '<div class="calxiform-error">Calculator not found</div>';
         }
 
         $config = json_decode($calculator->config, true);
 
         if (!is_array($config)) {
-            return '<div class="wpcalx-error">Invalid calculator configuration</div>';
+            return '<div class="calxiform-error">Invalid calculator configuration</div>';
         }
 
-        $renderer = new WPCalx_Form_Renderer($config, $calculator->name, $preview ? 0 : $calculator->id);
+        $renderer = new CalxiForm_Form_Renderer($config, $calculator->name, $preview ? 0 : $calculator->id);
 
         if ($renderer->has_chart()) {
             wp_enqueue_script('chartjs');
         }
 
-        if ($renderer->has_buttons() || isset($_GET['wpcalx_saved'])) {
-            wp_enqueue_script('wpcalx-buttons');
+        if ($renderer->has_buttons() || isset($_GET['calxiform_saved'])) {
+            wp_enqueue_script('calxiform-buttons');
         }
 
         return $renderer->render_calculator();

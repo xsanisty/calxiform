@@ -1,10 +1,10 @@
-# Testing Guide - WPCalx Builder
+# Testing Guide - CalxiForm Builder
 
 ## Quick Start
 
 ```bash
 # Navigate to builder directory
-cd /opt/www/wordpress/wp-content/plugins/wpcalx/assets/js/builder
+cd /opt/www/wordpress/wp-content/plugins/calxiform/assets/js/builder
 
 # Run all tests
 npm test
@@ -30,7 +30,7 @@ npm test
 
 **Output:**
 ```
-🧪 Running WPCalx Builder Integration Tests
+🧪 Running CalxiForm Builder Integration Tests
 
 📄 Testing File Syntax...
 ✅ All core files exist
@@ -98,7 +98,7 @@ ls -la core/ components/ editor/ utils/
 
 ### Test in Browser
 1. Open WordPress admin
-2. Navigate to WPCalx → Calculator Builder
+2. Navigate to CalxiForm → Calculator Builder
 3. Test drag & drop:
    - Drag component from drawer to canvas
    - Drag component within canvas to reorder
@@ -134,11 +134,11 @@ jobs:
           node-version: '18'
       - name: Install dependencies
         run: |
-          cd wp-content/plugins/wpcalx/assets/js/builder
+          cd wp-content/plugins/calxiform/assets/js/builder
           npm install
       - name: Run tests
         run: |
-          cd wp-content/plugins/wpcalx/assets/js/builder
+          cd wp-content/plugins/calxiform/assets/js/builder
           npm test
 ```
 

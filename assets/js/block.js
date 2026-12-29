@@ -8,7 +8,7 @@
     const { Button, ExternalLink, PanelBody, Placeholder, SelectControl } = wp.components;
     const { InspectorControls, useBlockProps } = wp.blockEditor;
 
-    const BLOCK = 'wpcalx/calculator';
+    const BLOCK = 'calxiform/calculator';
     const { calculators, previewUrl, manageUrl } = settings;
 
     /* ---------- Block ---------- */
@@ -26,7 +26,7 @@
 
     /**
      * The calculator in a frame, which keeps the styles of the editor out. The frame sends its height,
-     * see show_calculator() in class-wpcalx-page-editor.php
+     * see show_calculator() in class-calxiform-page-editor.php
      */
     function Preview({ id }) {
         const [height, setHeight] = useState(200);
@@ -35,8 +35,8 @@
         useEffect(() => {
             const page = frame.current.ownerDocument.defaultView;
             const onMessage = ({ source, data }) => {
-                if (source === frame.current?.contentWindow && data?.wpcalxHeight > 0) {
-                    setHeight(data.wpcalxHeight);
+                if (source === frame.current?.contentWindow && data?.calxiformHeight > 0) {
+                    setHeight(data.calxiformHeight);
                 }
             };
 
@@ -73,7 +73,7 @@
         transforms: {
             from: [{
                 type: 'shortcode',
-                tag: 'wpcalx',
+                tag: 'calxiform',
                 attributes: {
                     id: { type: 'string', shortcode: ({ named }) => named.id }
                 }
@@ -104,7 +104,7 @@
     function ToolbarButton() {
         const [container] = useState(() => {
             const element = document.createElement('div');
-            element.className = 'wpcalx-toolbar-button';
+            element.className = 'calxiform-toolbar-button';
             return element;
         });
 
@@ -121,11 +121,11 @@
 
         return createPortal(el(Button, {
             icon: 'calculator',
-            label: 'Calxiform',
+            label: 'CalxiForm',
             showTooltip: true,
-            onClick: () => window.wpcalxOpenDialog(insertCalculator)
+            onClick: () => window.calxiformOpenDialog(insertCalculator)
         }), container);
     }
 
-    wp.plugins.registerPlugin('wpcalx-toolbar-button', { render: ToolbarButton });
-})(window.wp, window.wpcalxEditor);
+    wp.plugins.registerPlugin('calxiform-toolbar-button', { render: ToolbarButton });
+})(window.wp, window.calxiformEditor);

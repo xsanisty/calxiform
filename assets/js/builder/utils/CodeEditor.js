@@ -1,5 +1,5 @@
 /**
- * Turns a textarea into a code editor. CodeMirror is loaded in admin/class-wpcalx-admin.php
+ * Turns a textarea into a code editor. CodeMirror is loaded in admin/class-calxiform-admin.php
  */
 
 /**

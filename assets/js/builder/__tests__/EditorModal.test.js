@@ -19,16 +19,16 @@ describe('EditorModal', () => {
         modal.open(table, onSave);
 
         // Edit the cell as a user does
-        document.querySelector('#wpcalx-edit-modal td').click();
-        document.querySelector('.wpcalx-cell-text').value = 'new';
+        document.querySelector('#calxiform-edit-modal td').click();
+        document.querySelector('.calxiform-cell-text').value = 'new';
     });
 
     const escape = target => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    const saveCell = () => document.querySelector('.wpcalx-cell-save').click();
+    const saveCell = () => document.querySelector('.calxiform-cell-save').click();
 
     test.each([
-        ['Cancel', () => document.querySelector('.wpcalx-modal-cancel').click()],
-        ['the close button', () => document.querySelector('.wpcalx-edit-modal-close').click()],
+        ['Cancel', () => document.querySelector('.calxiform-modal-cancel').click()],
+        ['the close button', () => document.querySelector('.calxiform-edit-modal-close').click()],
         ['Escape', () => escape(document)]
     ])('drops the changed cells with %s', (name, close) => {
         saveCell();
@@ -47,9 +47,9 @@ describe('EditorModal', () => {
     });
 
     test('Escape in a cell closes only the cell', () => {
-        escape(document.querySelector('.wpcalx-cell-text'));
+        escape(document.querySelector('.calxiform-cell-text'));
 
-        expect(document.querySelector('.wpcalx-cell-editor-modal')).toBeNull();
+        expect(document.querySelector('.calxiform-cell-editor-modal')).toBeNull();
         expect(modal.isOpen()).toBe(true);
     });
 });

@@ -1,7 +1,7 @@
 /**
  * Draws a calculator on the page as a PDF
  *
- * The other renderer, includes/class-wpcalx-form-renderer.php, makes the HTML. This one follows
+ * The other renderer, includes/class-calxiform-form-renderer.php, makes the HTML. This one follows
  * that HTML, with a method for each kind of element, so the PDF has the values the visitor sees.
  */
 (function() {
@@ -24,7 +24,7 @@
     // Characters in the fonts of a PDF, other ones are drawn as an image
     const IN_FONT = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
 
-    class WPCalxPdfRenderer {
+    class CalxiFormPdfRenderer {
         /**
          * @param {HTMLFormElement} form - Calculator on the page
          * @param {Object} options - title, paper, orientation, and readField() from buttons.js
@@ -43,16 +43,16 @@
 
             // The first one that fits is used
             this.renderers = [
-                ['.wpcalx-buttons, [hidden]', () => {}],
-                ['.wpcalx-section-title, legend', this.renderTitle],
-                ['.wpcalx-heading', this.renderHeading],
-                ['.wpcalx-paragraph', this.renderParagraph],
-                ['.wpcalx-divider', this.renderDivider],
-                ['.wpcalx-display', this.renderDisplay],
-                ['.wpcalx-row', this.renderRow],
-                ['.wpcalx-field-table', this.renderTable],
-                ['.wpcalx-field-chart', this.renderChart],
-                ['.wpcalx-field', this.renderField]
+                ['.calxiform-buttons, [hidden]', () => {}],
+                ['.calxiform-section-title, legend', this.renderTitle],
+                ['.calxiform-heading', this.renderHeading],
+                ['.calxiform-paragraph', this.renderParagraph],
+                ['.calxiform-divider', this.renderDivider],
+                ['.calxiform-display', this.renderDisplay],
+                ['.calxiform-row', this.renderRow],
+                ['.calxiform-field-table', this.renderTable],
+                ['.calxiform-field-chart', this.renderChart],
+                ['.calxiform-field', this.renderField]
             ];
         }
 
@@ -165,8 +165,8 @@
 
         renderField(element) {
             const { label, text } = this.readField(element);
-            const result = element.querySelector('.wpcalx-result');
-            const formatted = element.querySelector('[class*="wpcalx-format-"]');
+            const result = element.querySelector('.calxiform-result');
+            const formatted = element.querySelector('[class*="calxiform-format-"]');
             const color = result || formatted ? this.toColor(getComputedStyle(formatted || result).color) : TEXT;
 
             this.ensure(36);
@@ -185,7 +185,7 @@
             const available = table.offsetWidth ? Math.min(this.width, table.offsetWidth * PIXEL) : this.width;
 
             // A table with the full width of the page has it in the PDF too
-            const isFull = !element.matches('.wpcalx-align-left, .wpcalx-align-center, .wpcalx-align-right');
+            const isFull = !element.matches('.calxiform-align-left, .calxiform-align-center, .calxiform-align-right');
             const width = isFull ? this.width : available;
             const widths = rows[0].map(cell => width * (table.offsetWidth ? cell.offsetWidth / table.offsetWidth : 1 / rows[0].length));
 
@@ -258,7 +258,7 @@
             const width = Math.min(wanted, this.width, maxHeight / ratio);
             const height = width * ratio;
             const space = this.width - width;
-            const x = this.x + (element.matches('.wpcalx-align-right') ? space : element.matches('.wpcalx-align-center') ? space / 2 : 0);
+            const x = this.x + (element.matches('.calxiform-align-right') ? space : element.matches('.calxiform-align-center') ? space / 2 : 0);
 
             this.ensure(height + 30);
             this.drawLabel(this.readLabel(element));
@@ -268,7 +268,7 @@
         }
 
         readLabel(field) {
-            return field.querySelector('.wpcalx-label')?.textContent.trim() || '';
+            return field.querySelector('.calxiform-label')?.textContent.trim() || '';
         }
 
         /* ---------- Pages ---------- */
@@ -461,5 +461,5 @@
         }
     }
 
-    window.WPCalxPdfRenderer = WPCalxPdfRenderer;
+    window.CalxiFormPdfRenderer = CalxiFormPdfRenderer;
 })();

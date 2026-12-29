@@ -179,14 +179,14 @@ export class ComponentRegistry {
         };
 
         let html = `
-            <div class="wpcalx-drawer-header">
+            <div class="calxiform-drawer-header">
                 <h3>Components</h3>
-                <button class="wpcalx-drawer-toggle" title="Collapse Components Panel" type="button">
+                <button class="calxiform-drawer-toggle" title="Collapse Components Panel" type="button">
                     <span class="dashicons dashicons-arrow-right-alt2"></span>
                 </button>
             </div>
-            <div class="wpcalx-drawer-body">
-                <div class="wpcalx-component-tabs">
+            <div class="calxiform-drawer-body">
+                <div class="calxiform-component-tabs">
         `;
 
         // Generate tab buttons
@@ -195,7 +195,7 @@ export class ComponentRegistry {
             if (components.length === 0) continue;
             const activeClass = isFirst ? 'active' : '';
             html += `
-                <button class="wpcalx-tab-button ${activeClass}" data-tab="${categoryKey}">
+                <button class="calxiform-tab-button ${activeClass}" data-tab="${categoryKey}">
                     <span class="dashicons ${categoryIcons[categoryKey]}"></span> ${categoryTitles[categoryKey]}
                 </button>
             `;
@@ -225,18 +225,18 @@ export class ComponentRegistry {
             }
 
             html += `
-                <div class="wpcalx-tab-content ${activeClass}" data-tab-content="${categoryKey}">
+                <div class="calxiform-tab-content ${activeClass}" data-tab-content="${categoryKey}">
             `;
 
             // Render each section
             for (const [sectionName, sectionComponents] of Object.entries(grouped)) {
                 html += `
-                    <div class="wpcalx-component-section">
+                    <div class="calxiform-component-section">
                 `;
                 if (sectionName !== 'default') {
                     html += `<h4>${sectionName}</h4>`;
                 }
-                html += `<div class="wpcalx-component-list">`;
+                html += `<div class="calxiform-component-list">`;
                 for (const component of sectionComponents) {
                     html += component.getDrawerItem();
                 }

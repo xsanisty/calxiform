@@ -243,9 +243,9 @@ export class BaseComponent {
      */
     getDrawerItem() {
         return `
-            <div class="wpcalx-component-item" draggable="true" data-type="${this.type}" data-tooltip="${DOMUtils.escapeHtml(this.getDisplayName())}">
+            <div class="calxiform-component-item" draggable="true" data-type="${this.type}" data-tooltip="${DOMUtils.escapeHtml(this.getDisplayName())}">
                 <span class="dashicons ${this.getIcon()}"></span>
-                <div class="wpcalx-component-info">
+                <div class="calxiform-component-info">
                     <strong>${DOMUtils.escapeHtml(this.getDisplayName())}</strong>
                     <small>${DOMUtils.escapeHtml(this.getDescription())}</small>
                 </div>
@@ -310,7 +310,7 @@ export class BaseComponent {
      * @param {Object} newConfig - Changed configuration
      */
     updateReference(element, newConfig) {
-        const reference = element.querySelector('.wpcalx-field-name');
+        const reference = element.querySelector('.calxiform-field-name');
         if (reference) reference.textContent = this.getReference(newConfig);
     }
 

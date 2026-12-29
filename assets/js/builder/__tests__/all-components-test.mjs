@@ -226,7 +226,7 @@ test('RowComponent - has column layout and presets', async () => {
     assertContains(classContent, '67-33', 'Should have 67-33 layout preset');
     assertContains(classContent, '75-25', 'Should have 75-25 layout preset');
     assertContains(classContent, '50-25-25', 'Should have 50-25-25 layout preset');
-    assertContains(classContent, 'wpcalx-row-dropzone', 'Should have row dropzone');
+    assertContains(classContent, 'calxiform-row-dropzone', 'Should have row dropzone');
 });
 
 test('SectionComponent - is droppable container', async () => {
@@ -240,7 +240,7 @@ test('SectionComponent - is droppable container', async () => {
     assertContains(classContent, "return 'section'", 'Should return section type');
     assertContains(classContent, 'isDroppable()', 'Should be droppable');
     assertContains(classContent, 'return true', 'Should return true for droppable');
-    assertContains(classContent, 'wpcalx-section-dropzone', 'Should have section dropzone');
+    assertContains(classContent, 'calxiform-section-dropzone', 'Should have section dropzone');
     assertContains(classContent, 'collapsible', 'Should have collapsible option');
 });
 
@@ -254,7 +254,7 @@ test('FieldsetComponent - has legend and is droppable', async () => {
     const classContent = classMatch[0];
     assertContains(classContent, "return 'fieldset'", 'Should return fieldset type');
     assertContains(classContent, 'isDroppable()', 'Should be droppable');
-    assertContains(classContent, 'wpcalx-fieldset-dropzone', 'Should have fieldset dropzone');
+    assertContains(classContent, 'calxiform-fieldset-dropzone', 'Should have fieldset dropzone');
 });
 
 // ADVANCED COMPONENTS (2)
@@ -336,10 +336,10 @@ test('All droppable components have dropzones', async () => {
     const layoutPath = join(__dirname, '../components/LayoutComponents.js');
     const content = await fs.readFile(layoutPath, 'utf-8');
 
-    assertContains(content, 'wpcalx-row-dropzone', 'Row should have dropzone');
-    assertContains(content, 'wpcalx-section-dropzone', 'Section should have dropzone');
-    assertContains(content, 'wpcalx-fieldset-dropzone', 'Fieldset should have dropzone');
-    assertContains(content, 'wpcalx-dropzone-placeholder', 'Dropzones should have placeholder');
+    assertContains(content, 'calxiform-row-dropzone', 'Row should have dropzone');
+    assertContains(content, 'calxiform-section-dropzone', 'Section should have dropzone');
+    assertContains(content, 'calxiform-fieldset-dropzone', 'Fieldset should have dropzone');
+    assertContains(content, 'calxiform-dropzone-placeholder', 'Dropzones should have placeholder');
 });
 
 // Print summary

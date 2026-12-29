@@ -1,5 +1,5 @@
 /**
- * Admin JavaScript for WPCalx
+ * Admin JavaScript for CalxiForm
  */
 
 (function($) {
@@ -19,7 +19,7 @@
      * Chart on the usage page
      */
     function initUsageChart() {
-        const canvas = document.getElementById('wpcalx-usage-chart');
+        const canvas = document.getElementById('calxiform-usage-chart');
         if (!canvas) return;
 
         const days = JSON.parse(canvas.dataset.days);
@@ -49,17 +49,17 @@
      * Initialize DataTable
      */
     function initDataTable() {
-        if (!$('#wpcalx-calculators-table').length) {
+        if (!$('#calxiform-calculators-table').length) {
             return;
         }
 
-        dataTable = $('#wpcalx-calculators-table').DataTable({
+        dataTable = $('#calxiform-calculators-table').DataTable({
             ajax: {
-                url: wpcalxAdmin.ajaxUrl,
+                url: calxiformAdmin.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'wpcalx_get_calculators',
-                    nonce: wpcalxAdmin.nonce
+                    action: 'calxiform_get_calculators',
+                    nonce: calxiformAdmin.nonce
                 },
                 dataSrc: function(json) {
                     if (json.success) {
@@ -80,7 +80,7 @@
                     data: 'shortcode',
                     width: '25%',
                     render: function(data, type, row) {
-                        return '<code>[wpcalx id="' + escapeHtml(data) + '"]</code> ' +
+                        return '<code>[calxiform id="' + escapeHtml(data) + '"]</code> ' +
                                '<button type="button" class="button button-small copy-shortcode" data-shortcode="' + escapeHtml(data) + '">Copy</button>';
                     }
                 },
@@ -116,7 +116,7 @@
                         return '<div class="action-buttons">' +
                                '<button type="button" class="button button-small button-primary build-calculator" data-id="' + row.id + '">Build</button> ' +
                                '<button type="button" class="button button-small edit-calculator" data-id="' + row.id + '">Edit</button> ' +
-                               '<a class="button button-small" href="' + escapeHtml(wpcalxAdmin.savedPageUrl) + '&amp;id=' + row.id + '">Saved Data (' + row.saves + ')</a> ' +
+                               '<a class="button button-small" href="' + escapeHtml(calxiformAdmin.savedPageUrl) + '&amp;id=' + row.id + '">Saved Data (' + row.saves + ')</a> ' +
                                '<button type="button" class="button button-small button-link-delete delete-calculator" data-id="' + row.id + '">Delete</button>' +
                                '</div>';
                     }
@@ -130,23 +130,23 @@
         });
 
         // Handle action buttons
-        $('#wpcalx-calculators-table').on('click', '.build-calculator', function() {
+        $('#calxiform-calculators-table').on('click', '.build-calculator', function() {
             const id = $(this).data('id');
-            window.location.href = wpcalxAdmin.buildPageUrl + '&id=' + id;
+            window.location.href = calxiformAdmin.buildPageUrl + '&id=' + id;
         });
 
-        $('#wpcalx-calculators-table').on('click', '.edit-calculator', function() {
+        $('#calxiform-calculators-table').on('click', '.edit-calculator', function() {
             const id = $(this).data('id');
             editCalculator(id);
         });
 
-        $('#wpcalx-calculators-table').on('click', '.delete-calculator', function() {
+        $('#calxiform-calculators-table').on('click', '.delete-calculator', function() {
             const id = $(this).data('id');
             deleteCalculator(id);
         });
 
-        $('#wpcalx-calculators-table').on('click', '.copy-shortcode', function() {
-            const shortcode = '[wpcalx id="' + $(this).data('shortcode') + '"]';
+        $('#calxiform-calculators-table').on('click', '.copy-shortcode', function() {
+            const shortcode = '[calxiform id="' + $(this).data('shortcode') + '"]';
             copyToClipboard(shortcode);
             showMessage('Shortcode copied to clipboard!');
         });
@@ -157,24 +157,24 @@
      */
     function initModalHandlers() {
         // Add new calculator
-        $('#wpcalx-add-new-calculator').on('click', function() {
+        $('#calxiform-add-new-calculator').on('click', function() {
             openModal(false);
         });
 
         // Close modal
-        $('.wpcalx-modal-close, #wpcalx-cancel-calculator').on('click', function() {
+        $('.calxiform-modal-close, #calxiform-cancel-calculator').on('click', function() {
             closeModal();
         });
 
         // Close on outside click
-        $('.wpcalx-modal').on('click', function(e) {
-            if ($(e.target).hasClass('wpcalx-modal')) {
+        $('.calxiform-modal').on('click', function(e) {
+            if ($(e.target).hasClass('calxiform-modal')) {
                 closeModal();
             }
         });
 
         // Save calculator
-        $('#wpcalx-save-calculator').on('click', function() {
+        $('#calxiform-save-calculator').on('click', function() {
             saveCalculator();
         });
     }
@@ -184,8 +184,8 @@
      */
     function initFormHandlers() {
         // Auto-generate shortcode from name
-        $('#wpcalx-calculator-name').on('blur', function() {
-            const shortcodeField = $('#wpcalx-calculator-shortcode');
+        $('#calxiform-calculator-name').on('blur', function() {
+            const shortcodeField = $('#calxiform-calculator-shortcode');
             if (!shortcodeField.val() || !isEditMode) {
                 const shortcode = $(this).val()
                     .toLowerCase()
@@ -197,7 +197,7 @@
         });
 
         // Update shortcode preview
-        $('#wpcalx-calculator-shortcode').on('input', function() {
+        $('#calxiform-calculator-shortcode').on('input', function() {
             updateShortcodePreview($(this).val());
         });
     }
@@ -207,27 +207,27 @@
      */
     function openModal(editMode = false) {
         isEditMode = editMode;
-        $('#wpcalx-modal-title').text(editMode ? 'Edit Calculator' : 'Add New Calculator');
+        $('#calxiform-modal-title').text(editMode ? 'Edit Calculator' : 'Add New Calculator');
 
         // Hide any existing modal messages
-        $('#wpcalx-modal-message').hide();
+        $('#calxiform-modal-message').hide();
 
         // Only reset form in create mode
         if (!editMode) {
-            $('#wpcalx-calculator-form')[0].reset();
-            $('#wpcalx-calculator-id').val('');
-            $('#wpcalx-shortcode-preview').hide();
+            $('#calxiform-calculator-form')[0].reset();
+            $('#calxiform-calculator-id').val('');
+            $('#calxiform-shortcode-preview').hide();
         }
 
-        $('.wpcalx-modal').fadeIn(300);
+        $('.calxiform-modal').fadeIn(300);
     }
 
     /**
      * Close modal
      */
     function closeModal() {
-        $('.wpcalx-modal').fadeOut(300);
-        $('#wpcalx-calculator-form')[0].reset();
+        $('.calxiform-modal').fadeOut(300);
+        $('#calxiform-calculator-form')[0].reset();
         isEditMode = false;
     }
 
@@ -239,11 +239,11 @@
         const originalText = $button.text();
 
         $.ajax({
-            url: wpcalxAdmin.ajaxUrl,
+            url: calxiformAdmin.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'wpcalx_get_calculator',
-                nonce: wpcalxAdmin.nonce,
+                action: 'calxiform_get_calculator',
+                nonce: calxiformAdmin.nonce,
                 id: id
             },
             beforeSend: function() {
@@ -253,10 +253,10 @@
                 if (response.success) {
                     const calc = response.data;
                     // Fill form data before opening modal
-                    $('#wpcalx-calculator-id').val(calc.id);
-                    $('#wpcalx-calculator-name').val(calc.name);
-                    $('#wpcalx-calculator-shortcode').val(calc.shortcode);
-                    $('#wpcalx-calculator-description').val(calc.description);
+                    $('#calxiform-calculator-id').val(calc.id);
+                    $('#calxiform-calculator-name').val(calc.name);
+                    $('#calxiform-calculator-shortcode').val(calc.shortcode);
+                    $('#calxiform-calculator-description').val(calc.description);
                     updateShortcodePreview(calc.shortcode);
                     // Open modal in edit mode
                     openModal(true);
@@ -277,7 +277,7 @@
      * Save calculator
      */
     function saveCalculator() {
-        const form = $('#wpcalx-calculator-form');
+        const form = $('#calxiform-calculator-form');
 
         // Validate
         if (!form[0].checkValidity()) {
@@ -286,25 +286,25 @@
         }
 
         const data = {
-            action: 'wpcalx_save_calculator',
-            nonce: wpcalxAdmin.nonce,
-            id: $('#wpcalx-calculator-id').val(),
-            name: $('#wpcalx-calculator-name').val(),
-            shortcode: $('#wpcalx-calculator-shortcode').val(),
-            description: $('#wpcalx-calculator-description').val(),
-            config: $('#wpcalx-calculator-config').val() || '{}',
-            source: $('#wpcalx-calculator-source').val() || 'list'
+            action: 'calxiform_save_calculator',
+            nonce: calxiformAdmin.nonce,
+            id: $('#calxiform-calculator-id').val(),
+            name: $('#calxiform-calculator-name').val(),
+            shortcode: $('#calxiform-calculator-shortcode').val(),
+            description: $('#calxiform-calculator-description').val(),
+            config: $('#calxiform-calculator-config').val() || '{}',
+            source: $('#calxiform-calculator-source').val() || 'list'
         };
 
         $.ajax({
-            url: wpcalxAdmin.ajaxUrl,
+            url: calxiformAdmin.ajaxUrl,
             type: 'POST',
             data: data,
             beforeSend: function() {
-                $('#wpcalx-save-calculator').prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span> Saving...');
-                $('#wpcalx-cancel-calculator').prop('disabled', true);
+                $('#calxiform-save-calculator').prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span> Saving...');
+                $('#calxiform-cancel-calculator').prop('disabled', true);
                 // Hide any existing modal messages
-                $('#wpcalx-modal-message').hide();
+                $('#calxiform-modal-message').hide();
             },
             success: function(response) {
                 if (response.success) {
@@ -321,8 +321,8 @@
                 showMessage('Failed to save calculator', 'error', true);
             },
             complete: function() {
-                $('#wpcalx-save-calculator').prop('disabled', false).text('Save Calculator');
-                $('#wpcalx-cancel-calculator').prop('disabled', false);
+                $('#calxiform-save-calculator').prop('disabled', false).text('Save Calculator');
+                $('#calxiform-cancel-calculator').prop('disabled', false);
             }
         });
     }
@@ -339,11 +339,11 @@
         const originalText = $button.text();
 
         $.ajax({
-            url: wpcalxAdmin.ajaxUrl,
+            url: calxiformAdmin.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'wpcalx_delete_calculator',
-                nonce: wpcalxAdmin.nonce,
+                action: 'calxiform_delete_calculator',
+                nonce: calxiformAdmin.nonce,
                 id: id
             },
             beforeSend: function() {
@@ -376,10 +376,10 @@
      */
     function updateShortcodePreview(shortcode) {
         if (shortcode) {
-            $('#wpcalx-shortcode-display').text('[wpcalx id="' + shortcode + '"]');
-            $('#wpcalx-shortcode-preview').show();
+            $('#calxiform-shortcode-display').text('[calxiform id="' + shortcode + '"]');
+            $('#calxiform-shortcode-preview').show();
         } else {
-            $('#wpcalx-shortcode-preview').hide();
+            $('#calxiform-shortcode-preview').hide();
         }
     }
 
@@ -387,12 +387,12 @@
      * Show message
      */
     function showMessage(message, type = 'success', inModal = false) {
-        const $message = inModal ? $('#wpcalx-modal-message') : $('#wpcalx-calculator-message');
+        const $message = inModal ? $('#calxiform-modal-message') : $('#calxiform-calculator-message');
 
         if (inModal) {
             // Use custom classes for modal messages to avoid WordPress repositioning
-            $message.removeClass('wpcalx-success wpcalx-error')
-                    .addClass('wpcalx-' + type)
+            $message.removeClass('calxiform-success calxiform-error')
+                    .addClass('calxiform-' + type)
                     .find('p').text(message);
         } else {
             // Use WordPress notice classes for main page messages

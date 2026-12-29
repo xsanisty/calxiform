@@ -55,9 +55,9 @@ function renderInput(column, value = '') {
 
 function renderItem(columns, item = {}) {
     return `
-        <div class="wpcalx-list-item">
+        <div class="calxiform-list-item">
             ${columns.map(column => renderInput(column, item[column.key])).join('')}
-            <button type="button" class="button wpcalx-list-remove" title="Remove" aria-label="Remove">
+            <button type="button" class="button calxiform-list-remove" title="Remove" aria-label="Remove">
                 <span class="dashicons dashicons-trash"></span>
             </button>
         </div>
@@ -73,9 +73,9 @@ function renderItem(columns, item = {}) {
  */
 export function renderList(name, columns, items, addText) {
     return `
-        <div class="wpcalx-list" data-list="${name}">
-            <div class="wpcalx-list-items">${(items || []).map(item => renderItem(columns, item)).join('')}</div>
-            <button type="button" class="button wpcalx-list-add">${addText}</button>
+        <div class="calxiform-list" data-list="${name}">
+            <div class="calxiform-list-items">${(items || []).map(item => renderItem(columns, item)).join('')}</div>
+            <button type="button" class="button calxiform-list-add">${addText}</button>
             <template>${renderItem(columns)}</template>
         </div>
     `;
@@ -91,14 +91,14 @@ function createCodeEditors(element) {
  * @param {HTMLElement} container - Element with lists, it has to be visible
  */
 export function attachLists(container) {
-    container.querySelectorAll('.wpcalx-list').forEach(list => {
-        createCodeEditors(list.querySelector('.wpcalx-list-items'));
+    container.querySelectorAll('.calxiform-list').forEach(list => {
+        createCodeEditors(list.querySelector('.calxiform-list-items'));
 
         list.addEventListener('click', event => {
-            if (event.target.closest('.wpcalx-list-remove')) {
-                event.target.closest('.wpcalx-list-item').remove();
-            } else if (event.target.closest('.wpcalx-list-add')) {
-                const items = list.querySelector('.wpcalx-list-items');
+            if (event.target.closest('.calxiform-list-remove')) {
+                event.target.closest('.calxiform-list-item').remove();
+            } else if (event.target.closest('.calxiform-list-add')) {
+                const items = list.querySelector('.calxiform-list-items');
                 items.append(list.querySelector('template').content.cloneNode(true));
                 createCodeEditors(items.lastElementChild);
                 items.lastElementChild.querySelector('input, textarea').focus();
@@ -115,8 +115,8 @@ export function attachLists(container) {
 export function readLists(container) {
     const lists = {};
 
-    container.querySelectorAll('.wpcalx-list').forEach(list => {
-        lists[list.dataset.list] = Array.from(list.querySelectorAll('.wpcalx-list-items > .wpcalx-list-item'))
+    container.querySelectorAll('.calxiform-list').forEach(list => {
+        lists[list.dataset.list] = Array.from(list.querySelectorAll('.calxiform-list-items > .calxiform-list-item'))
             .filter(item => Array.from(item.querySelectorAll('input, textarea')).some(field => field.value.trim()))
             .map(item => Object.fromEntries(
                 Array.from(item.querySelectorAll('[data-key]'), field => [field.dataset.key, field.value.trim()])

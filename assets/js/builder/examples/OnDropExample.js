@@ -96,7 +96,7 @@ class RowComponentExample extends BaseComponent {
         console.log(`Row component initialized from ${source}`);
 
         // Find all column dropzones
-        const dropzones = element.querySelectorAll('.wpcalx-row-dropzone');
+        const dropzones = element.querySelectorAll('.calxiform-row-dropzone');
         console.log(`Found ${dropzones.length} dropzones`);
 
         // Set up any custom dropzone behavior
@@ -164,7 +164,7 @@ class ComplexComponentExample extends BaseComponent {
      * Track movement patterns
      */
     onDrop(element, source, target) {
-        const targetType = target.classList.contains('wpcalx-builder-canvas')
+        const targetType = target.classList.contains('calxiform-builder-canvas')
             ? 'canvas'
             : 'container';
 

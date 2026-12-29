@@ -38,25 +38,25 @@ export class TextComponent extends BaseComponent {
         const placeholder = this.config.placeholder || '';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     <input type="text"
                            placeholder="${DOMUtils.escapeHtml(placeholder)}"
                            disabled
-                           class="wpcalx-preview-input">
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                           class="calxiform-preview-input">
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                 </div>
             </div>
         `;
@@ -71,13 +71,13 @@ export class TextComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Text Input';
         }
 
         // Update placeholder
-        const input = element.querySelector('.wpcalx-preview-input');
+        const input = element.querySelector('.calxiform-preview-input');
         if (input) {
             input.placeholder = newConfig.placeholder || '';
         }
@@ -122,23 +122,23 @@ export class NumberComponent extends BaseComponent {
         const max = this.config.max !== undefined ? this.config.max : '';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <input type="number" disabled class="wpcalx-preview-input">
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
-                    ${min !== '' || max !== '' ? `<div class="wpcalx-field-range">Range: ${min} to ${max}</div>` : ''}
+                <div class="calxiform-component-preview">
+                    <input type="number" disabled class="calxiform-preview-input">
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    ${min !== '' || max !== '' ? `<div class="calxiform-field-range">Range: ${min} to ${max}</div>` : ''}
                 </div>
             </div>
         `;
@@ -177,25 +177,25 @@ export class NumberComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Number Input';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             this.updateReference(element, newConfig);
 
             // Update range display
             const min = newConfig.min !== undefined ? newConfig.min : '';
             const max = newConfig.max !== undefined ? newConfig.max : '';
-            let rangeDiv = preview.querySelector('.wpcalx-field-range');
+            let rangeDiv = preview.querySelector('.calxiform-field-range');
             if (min !== '' || max !== '') {
                 if (rangeDiv) {
                     rangeDiv.textContent = `Range: ${min} to ${max}`;
                 } else {
                     rangeDiv = document.createElement('div');
-                    rangeDiv.className = 'wpcalx-field-range';
+                    rangeDiv.className = 'calxiform-field-range';
                     rangeDiv.textContent = `Range: ${min} to ${max}`;
                     preview.appendChild(rangeDiv);
                 }
@@ -241,25 +241,25 @@ export class CurrencyComponent extends BaseComponent {
         const currency = this.config.currency || '$';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <div class="wpcalx-currency-wrapper">
-                        <span class="wpcalx-currency-symbol">${DOMUtils.escapeHtml(currency)}</span>
-                        <input type="number" disabled class="wpcalx-preview-input">
+                <div class="calxiform-component-preview">
+                    <div class="calxiform-currency-wrapper">
+                        <span class="calxiform-currency-symbol">${DOMUtils.escapeHtml(currency)}</span>
+                        <input type="number" disabled class="calxiform-preview-input">
                     </div>
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                 </div>
             </div>
         `;
@@ -314,18 +314,18 @@ export class CurrencyComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Currency Input';
         }
 
         // Update currency symbol
-        const currencySymbol = element.querySelector('.wpcalx-currency-symbol');
+        const currencySymbol = element.querySelector('.calxiform-currency-symbol');
         if (currencySymbol) {
             currencySymbol.textContent = newConfig.currency || '$';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             this.updateReference(element, newConfig);
         }
@@ -366,22 +366,22 @@ export class DateComponent extends BaseComponent {
         const label = this.config.label || 'Date Input';
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
-                    <input type="date" disabled class="wpcalx-preview-input">
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                <div class="calxiform-component-preview">
+                    <input type="date" disabled class="calxiform-preview-input">
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                 </div>
             </div>
         `;
@@ -419,12 +419,12 @@ export class DateComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Date Input';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             this.updateReference(element, newConfig);
         }
@@ -468,28 +468,28 @@ export class SliderComponent extends BaseComponent {
         const step = this.config.step || 1;
 
         return `
-            <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
-                <div class="wpcalx-component-header">
-                    <span class="wpcalx-component-drag-handle dashicons dashicons-move"></span>
-                    <span class="wpcalx-component-title">${DOMUtils.escapeHtml(label)}</span>
-                    <div class="wpcalx-component-actions">
-                        <button class="wpcalx-component-edit" title="Edit">
+            <div class="calxiform-component" data-component-id="${this.id}" data-component-type="${this.type}" draggable="true">
+                <div class="calxiform-component-header">
+                    <span class="calxiform-component-drag-handle dashicons dashicons-move"></span>
+                    <span class="calxiform-component-title">${DOMUtils.escapeHtml(label)}</span>
+                    <div class="calxiform-component-actions">
+                        <button class="calxiform-component-edit" title="Edit">
                             <span class="dashicons dashicons-edit"></span>
                         </button>
-                        <button class="wpcalx-component-delete" title="Delete">
+                        <button class="calxiform-component-delete" title="Delete">
                             <span class="dashicons dashicons-trash"></span>
                         </button>
                     </div>
                 </div>
-                <div class="wpcalx-component-preview">
+                <div class="calxiform-component-preview">
                     <input type="range"
                            min="${min}"
                            max="${max}"
                            step="${step}"
                            disabled
-                           class="wpcalx-preview-slider">
-                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
-                    <div class="wpcalx-field-range">Range: ${min} to ${max} (increment: ${step})</div>
+                           class="calxiform-preview-slider">
+                    <div class="calxiform-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    <div class="calxiform-field-range">Range: ${min} to ${max} (increment: ${step})</div>
                 </div>
             </div>
         `;
@@ -534,15 +534,15 @@ export class SliderComponent extends BaseComponent {
 
     onUpdate(element, oldConfig, newConfig) {
         // Update title
-        const title = element.querySelector('.wpcalx-component-title');
+        const title = element.querySelector('.calxiform-component-title');
         if (title) {
             title.textContent = newConfig.label || 'Slider';
         }
 
-        const preview = element.querySelector('.wpcalx-component-preview');
+        const preview = element.querySelector('.calxiform-component-preview');
         if (preview) {
             // Update slider attributes
-            const slider = preview.querySelector('.wpcalx-preview-slider');
+            const slider = preview.querySelector('.calxiform-preview-slider');
             if (slider) {
                 const min = newConfig.min !== undefined ? newConfig.min : 0;
                 const max = newConfig.max !== undefined ? newConfig.max : 100;
@@ -555,7 +555,7 @@ export class SliderComponent extends BaseComponent {
             this.updateReference(element, newConfig);
 
             // Update range display
-            const rangeDiv = preview.querySelector('.wpcalx-field-range');
+            const rangeDiv = preview.querySelector('.calxiform-field-range');
             if (rangeDiv) {
                 const min = newConfig.min !== undefined ? newConfig.min : 0;
                 const max = newConfig.max !== undefined ? newConfig.max : 100;

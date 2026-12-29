@@ -1,4 +1,4 @@
-# WPCalx Builder - Test Summary
+# CalxiForm Builder - Test Summary
 
 ## ✅ All Tests Passing (13/13)
 
@@ -79,10 +79,10 @@ npm test
 - ✅ Configuration persistence
 
 ### 7. CSS Integration
-- ✅ Grid layout for editor fields (wpcalx-fields-grid)
-- ✅ Field width classes (wpcalx-field-full, wpcalx-field-half)
-- ✅ Row column layout (wpcalx-row-columns with flexbox)
-- ✅ Modal styling (wpcalx-edit-modal)
+- ✅ Grid layout for editor fields (calxiform-fields-grid)
+- ✅ Field width classes (calxiform-field-full, calxiform-field-half)
+- ✅ Row column layout (calxiform-row-columns with flexbox)
+- ✅ Modal styling (calxiform-edit-modal)
 - ✅ Drag feedback styles
 
 ---
@@ -155,7 +155,7 @@ All files pass syntax validation:
 
 ```bash
 # Navigate to builder directory
-cd /opt/www/wordpress/wp-content/plugins/wpcalx/assets/js/builder
+cd /opt/www/wordpress/wp-content/plugins/calxiform/assets/js/builder
 
 # Install dependencies (first time only)
 npm install

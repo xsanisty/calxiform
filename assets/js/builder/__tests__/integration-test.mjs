@@ -11,7 +11,7 @@ import { dirname, join } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-console.log('🧪 Running WPCalx Builder Integration Tests\n');
+console.log('🧪 Running CalxiForm Builder Integration Tests\n');
 
 let passed = 0;
 let failed = 0;
@@ -113,9 +113,9 @@ test('EditorModal has field layout support', async () => {
     const path = join(__dirname, '../editor/EditorModal.js');
     const content = await fs.readFile(path, 'utf-8');
 
-    assertContains(content, 'wpcalx-fields-grid', 'Should support grid layout');
-    assertContains(content, 'wpcalx-field-full', 'Should support full-width fields');
-    assertContains(content, 'wpcalx-field-half', 'Should support half-width fields');
+    assertContains(content, 'calxiform-fields-grid', 'Should support grid layout');
+    assertContains(content, 'calxiform-field-full', 'Should support full-width fields');
+    assertContains(content, 'calxiform-field-half', 'Should support half-width fields');
     assertContains(content, 'data-conditional-field', 'Should support conditional fields');
     assertContains(content, 'updateLayoutOptions', 'Should have layout options update');
     assertContains(content, 'onEditorOpen', 'Should call component onEditorOpen hook');
@@ -140,8 +140,8 @@ test('CalxBuilder has empty state management', async () => {
     const content = await fs.readFile(path, 'utf-8');
 
     assertContains(content, 'updateEmptyState', 'Should have updateEmptyState method');
-    assertContains(content, 'wpcalx-canvas-empty', 'Should reference empty state element');
-    assertContains(content, 'querySelectorAll(\'.wpcalx-component\')', 'Should count components');
+    assertContains(content, 'calxiform-canvas-empty', 'Should reference empty state element');
+    assertContains(content, 'querySelectorAll(\'.calxiform-component\')', 'Should count components');
 });
 
 console.log('\n📐 Testing Layout Components...');
@@ -162,10 +162,10 @@ test('All layout components are droppable', async () => {
     const path = join(__dirname, '../components/LayoutComponents.js');
     const content = await fs.readFile(path, 'utf-8');
 
-    assertContains(content, 'wpcalx-row-dropzone', 'Row should have dropzone');
-    assertContains(content, 'wpcalx-section-dropzone', 'Section should have dropzone');
-    assertContains(content, 'wpcalx-fieldset-dropzone', 'Fieldset should have dropzone');
-    assertContains(content, 'wpcalx-dropzone-placeholder', 'Should have placeholder text');
+    assertContains(content, 'calxiform-row-dropzone', 'Row should have dropzone');
+    assertContains(content, 'calxiform-section-dropzone', 'Section should have dropzone');
+    assertContains(content, 'calxiform-fieldset-dropzone', 'Fieldset should have dropzone');
+    assertContains(content, 'calxiform-dropzone-placeholder', 'Should have placeholder text');
 });
 
 console.log('\n🎨 Testing CSS Integration...');
@@ -174,11 +174,11 @@ test('Builder CSS has grid layout styles', async () => {
     const cssPath = join(__dirname, '../../css/builder.css');
     const content = await fs.readFile(cssPath, 'utf-8');
 
-    assertContains(content, '.wpcalx-fields-grid', 'Should have fields grid class');
-    assertContains(content, '.wpcalx-field-full', 'Should have full-width field class');
+    assertContains(content, '.calxiform-fields-grid', 'Should have fields grid class');
+    assertContains(content, '.calxiform-field-full', 'Should have full-width field class');
     assertContains(content, 'grid-template-columns', 'Should use CSS Grid');
-    assertContains(content, '.wpcalx-row-columns', 'Should have row columns layout');
-    assertContains(content, '.wpcalx-edit-modal', 'Should have modal styles');
+    assertContains(content, '.calxiform-row-columns', 'Should have row columns layout');
+    assertContains(content, '.calxiform-edit-modal', 'Should have modal styles');
 });
 
 console.log('\n🔧 Testing All Components...');
