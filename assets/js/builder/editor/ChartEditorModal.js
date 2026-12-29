@@ -84,6 +84,9 @@ export class ChartEditorModal {
             </div>
         `;
 
+        // Remove the one of the series edited before
+        document.querySelector('.wpcalx-chart-editor-modal')?.remove();
+
         document.body.insertAdjacentHTML('beforeend', modalHTML);
         this.modal = document.querySelector('.wpcalx-chart-editor-modal');
         this.attachEventListeners();

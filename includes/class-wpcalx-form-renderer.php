@@ -498,7 +498,8 @@ class WPCalx_Form_Renderer {
     }
 
     private function render_paragraph($c) {
-        return $this->tag('div', array('class' => $this->classes('wpcalx-paragraph', $c)), wp_kses_post($this->get($c, 'text')));
+        // The visual editor saves paragraphs as blank lines, as in posts
+        return $this->tag('div', array('class' => $this->classes('wpcalx-paragraph', $c)), wpautop(wp_kses_post($this->get($c, 'text'))));
     }
 
     private function render_divider($c) {

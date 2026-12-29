@@ -82,7 +82,7 @@ export class EditorModal {
 
         // ESC key
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.isOpen()) {
+            if (e.key === 'Escape' && this.isOpen() && !this.hasOpenSubModal()) {
                 this.close();
             }
         });
@@ -94,7 +94,12 @@ export class EditorModal {
      * @param {Function} onSave - Callback when saved
      */
     open(component, onSave) {
-        this.currentComponent = component;
+        // Edit a copy, as the table and chart editors change the config at once.
+        // Without Save the component stays as it was.
+        const copy = new component.constructor(JSON.parse(JSON.stringify(component.config)));
+        copy.id = component.id;
+
+        this.currentComponent = copy;
         this.saveCallback = onSave;
 
         // Update title
@@ -115,6 +120,9 @@ export class EditorModal {
      * Close modal
      */
     close() {
+        // Lets the component remove its visual editor
+        this.currentComponent?.onEditorClose?.(this.modal, this.modal.querySelector('.wpcalx-edit-modal-body'));
+
         this.modal.style.display = 'none';
         document.body.classList.remove('wpcalx-modal-open');
 
@@ -128,6 +136,15 @@ export class EditorModal {
      */
     isOpen() {
         return this.modal && this.modal.style.display === 'block';
+    }
+
+    /**
+     * Check if a cell or a series is being edited on top of this modal
+     * @returns {boolean} True if open
+     */
+    hasOpenSubModal() {
+        return Array.from(document.querySelectorAll('.wpcalx-cell-editor-modal, .wpcalx-chart-editor-modal'))
+            .some(modal => modal.style.display !== 'none');
     }
 
     /**
@@ -604,6 +621,9 @@ export class EditorModal {
     save() {
         if (!this.currentComponent || !this.saveCallback) return;
 
+        // Copy the text of the visual editor to its field
+        window.tinymce?.triggerSave();
+
         const formData = this.getFormData();
 
         // Clear previous validation errors
@@ -655,7 +675,7 @@ export class EditorModal {
         }
 
         // Call save callback
-        this.saveCallback(formData);
+        this.saveCallback({ ...this.currentComponent.config, ...formData });
 
         // Close modal
         this.close();

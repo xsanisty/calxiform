@@ -304,6 +304,7 @@ export class TableEditorModal {
 
         document.body.insertAdjacentHTML('beforeend', editorHTML);
         this.currentCellEditor = document.querySelector('.wpcalx-cell-editor-modal');
+        this.closeCellEditorOnEscape();
 
         this.attachCellEditorHandlers(cellRef);
 
@@ -412,6 +413,7 @@ export class TableEditorModal {
 
         document.body.insertAdjacentHTML('beforeend', editorHTML);
         this.currentCellEditor = document.querySelector('.wpcalx-cell-editor-modal');
+        this.closeCellEditorOnEscape();
 
         this.attachHeaderEditorHandlers(cellRef, colIndex);
 
@@ -620,6 +622,18 @@ export class TableEditorModal {
         if (this.component.config.headers) {
             delete this.component.config.headers[colIndex];
         }
+    }
+
+    /**
+     * Escape closes the cell or header editor, not the modals below it
+     */
+    closeCellEditorOnEscape() {
+        this.currentCellEditor.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.stopPropagation();
+                this.closeCellEditor();
+            }
+        });
     }
 
     /**
