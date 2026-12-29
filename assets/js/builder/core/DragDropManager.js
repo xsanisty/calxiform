@@ -185,8 +185,8 @@ export class DragDropManager {
             }
         }
 
-        // Render the component
-        const newElement = this.builder.renderComponent(newComponent);
+        // addComponent() has rendered it at the end of the canvas
+        const newElement = newComponent.element;
         if (!newElement) return;
 
         // Insert at position in DOM

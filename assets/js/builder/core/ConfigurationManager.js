@@ -4,109 +4,91 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 
+// Fields of the calculator settings, see admin/views/calculator-builder.php
+const SETTINGS = {
+    name: '#wpcalx-calculator-name',
+    shortcode: '#wpcalx-calculator-shortcode',
+    description: '#wpcalx-calculator-description'
+};
+
 export class ConfigurationManager {
     constructor(builder) {
         this.builder = builder;
         this.calculatorId = null;
-        this.isDirty = false;
-
-        this.init();
+        this.markClean();
     }
 
     /**
-     * Initialize
+     * Read the calculator settings from the page
+     * @returns {Object} Name, shortcode and description
      */
-    init() {
-        // Track changes
-        this.setupChangeTracking();
+    readSettings() {
+        const read = selector => document.querySelector(selector)?.value.trim() || '';
+
+        return {
+            name: read(SETTINGS.name),
+            shortcode: read(SETTINGS.shortcode),
+            description: read(SETTINGS.description)
+        };
     }
 
     /**
-     * Setup change tracking
+     * Everything that is saved, as text to compare
+     * @returns {string} Settings and components
      */
-    setupChangeTracking() {
-        // Listen for component changes
-        const canvas = document.querySelector(this.builder.canvasSelector);
-        if (canvas) {
-            const observer = new MutationObserver(() => {
-                this.markDirty();
-            });
-
-            observer.observe(canvas, {
-                childList: true,
-                subtree: true,
-                attributes: true
-            });
-        }
+    getContent() {
+        return JSON.stringify([this.readSettings(), this.builder.buildConfiguration().components]);
     }
 
     /**
-     * Mark configuration as dirty (unsaved changes)
+     * Remember the content as saved
+     * @param {string} content - Saved content, the current one by default
      */
-    markDirty() {
-        this.isDirty = true;
-    }
-
-    /**
-     * Mark configuration as clean (no unsaved changes)
-     */
-    markClean() {
-        this.isDirty = false;
+    markClean(content = this.getContent()) {
+        this.savedContent = content;
     }
 
     /**
      * Check if there are unsaved changes
-     * @returns {boolean} True if dirty
+     * @returns {boolean} True if the content differs from what was saved
      */
     hasDirtyChanges() {
-        return this.isDirty;
+        return this.getContent() !== this.savedContent;
     }
 
     /**
-     * Save configuration
-     * @param {Object} metadata - Additional metadata (name, description)
+     * Save the calculator
      * @returns {Promise<Object>} Save result
      */
-    async save(metadata = {}) {
-        // Build configuration from canvas
-        const config = this.builder.buildConfiguration();
-
-        // Merge with metadata
-        config.name = metadata.name || config.name;
-        config.description = metadata.description || config.description;
-
-        // Validate
-        const validation = this.builder.validate();
-        if (!validation.valid) {
-            const errorMsg = 'Validation failed: ' + validation.errors.map(e =>
-                `${e.componentType} (${e.componentId}): ${e.errors.join(', ')}`
-            ).join('; ');
-
-            DOMUtils.showNotification(errorMsg, 'error');
-            throw new Error(errorMsg);
-        }
-
-        // Prepare data for WordPress
-        const data = {
-            action: 'wpcalx_save_calculator',
-            nonce: window.wpcalxBuilderData?.nonce || '',
-            calculator_id: this.calculatorId,
-            name: config.name,
-            description: config.description,
-            config: JSON.stringify(config.components)
-        };
-
+    async save() {
         try {
-            const response = await this.ajaxRequest(data);
-
-            if (response.success) {
-                this.calculatorId = response.data.id;
-                this.markClean();
-                DOMUtils.showNotification('Calculator saved successfully', 'success');
-                return response.data;
-            } else {
-                throw new Error(response.data?.message || 'Save failed');
+            const settings = this.readSettings();
+            if (!settings.name || !settings.shortcode) {
+                throw new Error('Enter a name and a shortcode in the calculator settings');
             }
+
+            const validation = this.builder.validate();
+            if (!validation.valid) {
+                throw new Error(validation.errors.map(e =>
+                    `${e.componentType} (${e.componentId}): ${e.errors.join(', ')}`
+                ).join('; '));
+            }
+
+            const { components } = this.builder.buildConfiguration();
+
+            const content = this.getContent();
+
+            const result = await this.request('wpcalx_save_calculator', {
+                id: this.calculatorId,
+                ...settings,
+                config: JSON.stringify({ components })
+            });
+
+            // Changes made during the request stay unsaved
+            this.markClean(content);
+            this.calculatorId = result.id;
+            DOMUtils.showNotification('Calculator saved successfully', 'success');
+            return result;
         } catch (error) {
             console.error('Save error:', error);
             DOMUtils.showNotification('Error saving calculator: ' + error.message, 'error');
@@ -120,46 +102,23 @@ export class ConfigurationManager {
      * @returns {Promise<Object>} Loaded configuration
      */
     async load(calculatorId) {
-        const data = {
-            action: 'wpcalx_get_calculator',
-            nonce: window.wpcalxBuilderData?.nonce || '',
-            calculator_id: calculatorId
-        };
-
         try {
-            const response = await this.ajaxRequest(data);
+            const calculator = await this.request('wpcalx_get_calculator', { id: calculatorId });
+            const parsed = JSON.parse(calculator.config || '{}');
+            const config = {
+                name: calculator.name,
+                description: calculator.description,
+                // Older versions saved the list of components only
+                components: Array.isArray(parsed) ? parsed : parsed.components || []
+            };
 
-            if (response.success) {
-                const calculator = response.data;
+            this.builder.loadConfiguration(config);
 
-                // Parse config
-                let config = {
-                    name: calculator.name,
-                    description: calculator.description,
-                    components: []
-                };
+            this.calculatorId = calculatorId;
+            this.markClean();
 
-                if (calculator.config) {
-                    try {
-                        const parsed = JSON.parse(calculator.config);
-                        config.components = Array.isArray(parsed) ? parsed : [];
-                    } catch (e) {
-                        console.error('Error parsing config:', e);
-                    }
-                }
-
-                // Load into builder
-                this.builder.loadConfiguration(config);
-
-                // Set calculator ID
-                this.calculatorId = calculatorId;
-                this.markClean();
-
-                DOMUtils.showNotification('Calculator loaded', 'success');
-                return config;
-            } else {
-                throw new Error(response.data?.message || 'Load failed');
-            }
+            DOMUtils.showNotification('Calculator loaded', 'success');
+            return config;
         } catch (error) {
             console.error('Load error:', error);
             DOMUtils.showNotification('Error loading calculator: ' + error.message, 'error');
@@ -189,7 +148,6 @@ export class ConfigurationManager {
             }
 
             this.builder.loadConfiguration(config);
-            this.markDirty();
 
             DOMUtils.showNotification('Configuration imported', 'success');
         } catch (error) {
@@ -217,29 +175,31 @@ export class ConfigurationManager {
     }
 
     /**
-     * Make AJAX request to WordPress
+     * Send a request to WordPress
+     * @param {string} action - Name of the action
      * @param {Object} data - Request data
-     * @returns {Promise<Object>} Response
+     * @returns {Promise<Object>} Data of the response
      */
-    async ajaxRequest(data) {
-        return new Promise((resolve, reject) => {
-            if (typeof jQuery === 'undefined') {
-                reject(new Error('jQuery not available'));
-                return;
-            }
+    async request(action, data) {
+        // Defined in admin/class-wpcalx-admin.php
+        const { ajaxUrl, nonce } = window.wpcalxAdmin;
 
+        const response = await new Promise((resolve, reject) => {
             jQuery.ajax({
-                url: window.ajaxurl || '/wp-admin/admin-ajax.php',
+                url: ajaxUrl,
                 type: 'POST',
-                data: data,
-                success: (response) => {
-                    resolve(response);
-                },
-                error: (xhr, status, error) => {
-                    reject(new Error(error || 'AJAX request failed'));
-                }
+                data: { action, nonce, ...data },
+                success: resolve,
+                error: (xhr, status, error) => reject(new Error(error || 'The request failed'))
             });
         });
+
+        // WordPress sends the error message as plain text
+        if (!response.success) {
+            throw new Error(response.data || 'The request failed');
+        }
+
+        return response.data;
     }
 
     /**

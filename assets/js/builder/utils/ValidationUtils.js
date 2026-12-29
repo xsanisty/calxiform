@@ -39,10 +39,11 @@ export const ValidationUtils = {
                 break;
 
             case 'table':
-                if (!component.rows || component.rows < 1) {
+                // A new table has no size yet and is shown as 3 by 3
+                if (component.rows !== undefined && !(component.rows >= 1)) {
                     errors.push('Table must have at least 1 row');
                 }
-                if (!component.cols || component.cols < 1) {
+                if (component.cols !== undefined && !(component.cols >= 1)) {
                     errors.push('Table must have at least 1 column');
                 }
                 break;

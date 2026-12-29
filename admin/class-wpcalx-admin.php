@@ -383,8 +383,10 @@ class WPCalx_Admin {
         $db = WPCalx_Database::get_instance();
 
         // Validate and sanitize JSON config
-        $config = isset($_POST['config']) ? $_POST['config'] : '{}';
-        $config_decoded = json_decode(stripslashes($config), true);
+        $post = wp_unslash($_POST);
+        $config = isset($post['config']) ? $post['config'] : '{}';
+        // Decode to objects, as an array would turn an empty {} into []
+        $config_decoded = json_decode($config);
         if (json_last_error() !== JSON_ERROR_NONE) {
             wp_send_json_error('Invalid JSON configuration');
             return;
@@ -392,9 +394,9 @@ class WPCalx_Admin {
         $config_sanitized = json_encode($config_decoded);
 
         $data = array(
-            'name' => sanitize_text_field($_POST['name']),
-            'description' => sanitize_textarea_field($_POST['description']),
-            'shortcode' => sanitize_text_field($_POST['shortcode']),
+            'name' => sanitize_text_field($post['name']),
+            'description' => sanitize_textarea_field($post['description']),
+            'shortcode' => sanitize_text_field($post['shortcode']),
         );
 
         if (isset($config_sanitized) ) {
@@ -413,10 +415,11 @@ class WPCalx_Admin {
                 unset($data['config']);
             }
 
-            $result = $db->update_calculator(intval($_POST['id']), $data);
+            $id = intval($_POST['id']);
+            $result = $db->update_calculator($id, $data);
             $message = 'Calculator updated successfully';
         } else {
-            $result = $db->create_calculator($data);
+            $id = $result = $db->create_calculator($data);
             $message = 'Calculator created successfully';
         }
 
@@ -424,7 +427,7 @@ class WPCalx_Admin {
             wp_send_json_error('Failed to save calculator');
         }
 
-        wp_send_json_success(array('message' => $message));
+        wp_send_json_success(array('id' => $id, 'message' => $message));
     }
 
     /**

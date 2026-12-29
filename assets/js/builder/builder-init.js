@@ -52,6 +52,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
 
         // Load existing configuration from page
         loadExistingConfig(builder, configManager);
+        configManager.markClean();
 
         // Setup auto-save (every 2 minutes)
         configManager.setupAutoSave(120000);
@@ -153,9 +154,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
                         // Load configuration into builder
                         builder.loadConfiguration(config);
 
-                        // Update component counter to avoid ID conflicts
-                        updateComponentCounter(builder, components);
-
                         console.log('✓ Loaded existing configuration with', components.length, 'components');
                     } else {
                         console.log('Components array is empty');
@@ -173,27 +171,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
     }
 
     /**
-     * Update component counter based on existing components
-     */
-    function updateComponentCounter(builder, components) {
-        components.forEach(component => {
-            // Extract numeric ID from component.id (e.g., "comp-5" -> 5)
-            const match = component.id.match(/comp-(\d+)/);
-            if (match) {
-                const num = parseInt(match[1]);
-                if (num > builder.componentCounter) {
-                    builder.componentCounter = num;
-                }
-            }
-
-            // Recursively check nested components
-            if (component.components && Array.isArray(component.components)) {
-                updateComponentCounter(builder, component.components);
-            }
-        });
-    }
-
-    /**
      * Setup toolbar button handlers
      */
     function setupToolbar(builder, configManager, previewRenderer) {
@@ -201,25 +178,16 @@ import { DOMUtils } from './utils/DOMUtils.js';
         const saveBtn = document.getElementById('wpcalx-save-config');
         if (saveBtn) {
             saveBtn.addEventListener('click', async () => {
-                // Get name and description from form
-                const nameInput = document.querySelector('input[name="calculator_name"]');
-                const descInput = document.querySelector('textarea[name="calculator_description"]');
-
-                const metadata = {
-                    name: nameInput?.value || 'Untitled Calculator',
-                    description: descInput?.value || ''
-                };
+                const content = saveBtn.innerHTML;
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Saving...';
 
                 try {
-                    saveBtn.disabled = true;
-                    saveBtn.textContent = 'Saving...';
-
-                    await configManager.save(metadata);
-
-                    saveBtn.textContent = 'Save Calculator';
-                    saveBtn.disabled = false;
+                    await configManager.save();
                 } catch (error) {
-                    saveBtn.textContent = 'Save Calculator';
+                    // save() has already shown the message
+                } finally {
+                    saveBtn.innerHTML = content;
                     saveBtn.disabled = false;
                 }
             });

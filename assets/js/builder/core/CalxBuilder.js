@@ -138,6 +138,10 @@ export class CalxBuilder {
             config.id = `comp-${++this.componentCounter}`;
         }
 
+        // Never give a new component the ID of a loaded one
+        const number = parseInt(String(config.id).match(/^comp-(\d+)$/)?.[1]) || 0;
+        this.componentCounter = Math.max(this.componentCounter, number);
+
         // Create component instance
         const component = componentRegistry.create(type, config);
 
@@ -173,6 +177,7 @@ export class CalxBuilder {
         element.setAttribute('draggable', 'true');
 
         // Append to target
+        target.querySelector(':scope > .wpcalx-dropzone-placeholder')?.remove();
         target.appendChild(element);
 
         // Store element reference on component
@@ -263,21 +268,11 @@ export class CalxBuilder {
 
             // If component didn't handle the update (returned false or no onUpdate), do full rebuild
             if (!handled) {
-                // For droppable components, preserve child elements
-                let dropzoneChildren = new Map();
-                if (component.isDroppable()) {
-                    const dropzones = element.querySelectorAll('.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone');
-                    dropzones.forEach(dropzone => {
-                        const columnIndex = dropzone.dataset.column || '0';
-                        const children = Array.from(dropzone.children).filter(child =>
-                            child.classList.contains('wpcalx-component') ||
-                            child.classList.contains('wpcalx-row-child-component')
-                        );
-                        if (children.length > 0) {
-                            dropzoneChildren.set(columnIndex, children);
-                        }
-                    });
-                }
+                // Keep the components inside, with the slot they are in
+                const children = this.getDropzones(element).flatMap(dropzone =>
+                    Array.from(dropzone.querySelectorAll(':scope > .wpcalx-component'))
+                        .map(child => ({ child, slot: dropzone.dataset.slot }))
+                );
 
                 // Rebuild component element
                 const html = component.getCanvasComponent();
@@ -288,23 +283,21 @@ export class CalxBuilder {
                 // Update element reference
                 component.element = newElement;
 
-                // Restore child elements to dropzones
-                if (dropzoneChildren.size > 0) {
-                    const newDropzones = newElement.querySelectorAll('.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone');
-                    newDropzones.forEach(dropzone => {
-                        const columnIndex = dropzone.dataset.column || '0';
-                        const children = dropzoneChildren.get(columnIndex);
-                        if (children) {
-                            // Remove placeholder if exists
-                            const placeholder = dropzone.querySelector('.wpcalx-dropzone-placeholder');
-                            if (placeholder) {
-                                placeholder.remove();
-                            }
-                            // Add children back
-                            children.forEach(child => dropzone.appendChild(child));
-                        }
-                    });
-                }
+                // Put them back, those of a removed column go to the last one
+                const dropzones = this.getDropzones(newElement);
+                children.forEach(({ child, slot }) => {
+                    const target = dropzones.find(dropzone => dropzone.dataset.slot === slot)
+                        || dropzones[dropzones.length - 1];
+
+                    target.querySelector(':scope > .wpcalx-dropzone-placeholder')?.remove();
+                    target.appendChild(child);
+
+                    if (target.dataset.slot !== slot) {
+                        const childComponent = this.components.get(child.dataset.componentId);
+                        component.removeChild(childComponent.id);
+                        component.addChild(childComponent, target.dataset.slot);
+                    }
+                });
 
                 // Call mount on new element
                 if (component.onMount) {
@@ -319,6 +312,16 @@ export class CalxBuilder {
         }
 
         DOMUtils.showNotification('Component updated', 'success');
+    }
+
+    /**
+     * Get the dropzones of a component, without those of components inside it
+     * @param {HTMLElement} element - Component element
+     * @returns {Array<HTMLElement>} Dropzones
+     */
+    getDropzones(element) {
+        return Array.from(element.querySelectorAll('.wpcalx-row-dropzone, .wpcalx-section-dropzone, .wpcalx-fieldset-dropzone'))
+            .filter(dropzone => dropzone.closest('.wpcalx-component') === element);
     }
 
     /**
@@ -401,67 +404,44 @@ export class CalxBuilder {
             components: []
         };
 
-        // Get components from canvas in order
         const canvas = document.querySelector(this.canvasSelector);
-        if (!canvas) return config;
-
-        const componentElements = canvas.querySelectorAll('.wpcalx-component:not(.wpcalx-component .wpcalx-component)');
-
-        componentElements.forEach(element => {
-            const componentId = element.dataset.componentId;
-            const component = this.components.get(componentId);
-
-            if (component) {
-                const componentData = component.toJSON();
-
-                // Handle nested components (row, section)
-                if (component.isDroppable()) {
-                    componentData.components = this.getNestedComponents(element);
-                }
-
-                config.components.push(componentData);
-            }
-        });
+        if (canvas) {
+            config.components = this.readComponents(canvas);
+        }
 
         return config;
     }
 
     /**
-     * Get nested components from container
-     * @param {HTMLElement} containerElement - Container element
-     * @returns {Array<Object>} Array of nested component data
+     * Read the components inside an element, in the order they are shown
+     * @param {HTMLElement} container - The canvas or a component element
+     * @returns {Array<Object>} Component data
      */
-    getNestedComponents(containerElement) {
-        const nested = [];
-        const componentId = containerElement.dataset.componentId;
-        const component = this.components.get(componentId);
+    readComponents(container) {
+        const parent = container.closest('.wpcalx-component');
 
-        if (!component) return nested;
+        return Array.from(container.querySelectorAll('.wpcalx-component'))
+            // Leave out the components that belong to a component further inside
+            .filter(element => element.parentElement.closest('.wpcalx-component') === parent)
+            .filter(element => this.components.has(element.dataset.componentId))
+            .map(element => {
+                const component = this.components.get(element.dataset.componentId);
+                const data = component.toJSON();
 
-        // Handle row components (with columns)
-        if (component.type === 'row') {
-            const allChildren = component.getAllChildren();
-            allChildren.forEach(child => {
-                const data = child.toJSON();
-                // Find which column this child is in
-                for (const [slot, children] of Object.entries(component.childrenBySlot)) {
-                    if (children.includes(child)) {
-                        data.column = parseInt(slot) - 1; // Convert slot (1-indexed) to column index (0-indexed)
-                        break;
-                    }
+                if (component.isDroppable()) {
+                    data.components = this.readComponents(element);
                 }
-                nested.push(data);
-            });
-        }
-        // Handle section and fieldset components
-        else if (component.type === 'section' || component.type === 'fieldset') {
-            const allChildren = component.getAllChildren();
-            allChildren.forEach(child => {
-                nested.push(child.toJSON());
-            });
-        }
 
-        return nested;
+                // Slots are counted from 1, saved columns from 0
+                const slot = element.parentElement.dataset.slot;
+                if (slot) {
+                    data.column = parseInt(slot) - 1;
+                } else {
+                    delete data.column;
+                }
+
+                return data;
+            });
     }
 
     /**
@@ -525,7 +505,7 @@ export class CalxBuilder {
                 // Load into columns
                 componentData.components.forEach(nestedData => {
                     const colIndex = nestedData.column || 0;
-                    const colSelector = `[data-component-id="${component.id}"] .wpcalx-row-dropzone[data-column="${colIndex}"]`;
+                    const colSelector = `[data-component-id="${component.id}"] .wpcalx-row-dropzone[data-slot="${colIndex + 1}"]`;
                     this.loadComponent(nestedData, colSelector);
                 });
             } else if (component.type === 'section') {
