@@ -5,6 +5,7 @@
 
 import { TextComponent, NumberComponent, CurrencyComponent, DateComponent, SliderComponent } from '../components/InputComponents.js';
 import { SelectComponent, RadioComponent, CheckboxComponent } from '../components/SelectionComponents.js';
+import { ResetComponent, SaveComponent, PrintComponent } from '../components/ButtonComponents.js';
 import { ResultComponent, DisplayComponent } from '../components/DisplayComponents.js';
 import { HeadingComponent, ParagraphComponent, DividerComponent, RowComponent, SectionComponent, FieldsetComponent } from '../components/LayoutComponents.js';
 import { TableComponent, ChartComponent } from '../components/AdvancedComponents.js';
@@ -34,6 +35,11 @@ export class ComponentRegistry {
         this.register('select', SelectComponent);
         this.register('radio', RadioComponent);
         this.register('checkbox', CheckboxComponent);
+
+        // Buttons
+        this.register('reset', ResetComponent);
+        this.register('save', SaveComponent);
+        this.register('print', PrintComponent);
 
         // Display components
         this.register('result', ResultComponent);

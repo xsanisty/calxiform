@@ -93,6 +93,21 @@
             "borderColor": "#ffffff"
           }
         ]
+      },
+      {
+        "id": "comp-9",
+        "type": "reset",
+        "label": "Reset"
+      },
+      {
+        "id": "comp-10",
+        "type": "save",
+        "label": "Save"
+      },
+      {
+        "id": "comp-11",
+        "type": "print",
+        "label": "Print"
       }
     ]
   }

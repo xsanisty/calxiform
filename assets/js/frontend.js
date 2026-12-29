@@ -1,6 +1,22 @@
 /**
  * Starts the calculators on the page
  */
+
+/**
+ * Count an event of a calculator, 'used' or 'printed'. A preview has no ID and is not counted
+ */
+window.wpcalxTrack = function(form, event) {
+    'use strict';
+
+    if (form.dataset.calculator) {
+        var data = new FormData();
+        data.append('action', 'wpcalx_track');
+        data.append('calculator', form.dataset.calculator);
+        data.append('event', event);
+        navigator.sendBeacon(wpcalxFrontend.ajaxUrl, data);
+    }
+};
+
 jQuery(function($) {
     'use strict';
 
@@ -53,11 +69,28 @@ jQuery(function($) {
             formatCells();
         });
 
+        countUse(form);
+
         // Enter would load the page again
         form.addEventListener('submit', function(event) {
             event.preventDefault();
         });
     });
+
+    /**
+     * Count the calculator as used at the first change by the visitor
+     */
+    function countUse(form) {
+        function count(event) {
+            // Not when values are filled in by a script
+            if (event.isTrusted) {
+                form.removeEventListener('input', count);
+                wpcalxTrack(form, 'used');
+            }
+        }
+
+        form.addEventListener('input', count);
+    }
 
     /**
      * Calx fills empty number fields with 0 when it calculates. Remember which ones the visitor left empty

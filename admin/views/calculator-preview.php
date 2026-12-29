@@ -22,6 +22,6 @@ if (!defined('ABSPATH')) {
 </head>
 <body>
     <?php echo $calculator; ?>
-    <?php wp_print_scripts(array('chartjs', 'wpcalx-frontend')); ?>
+    <?php wp_print_scripts(array('chartjs', 'wpcalx-frontend', 'wpcalx-buttons')); ?>
 </body>
 </html>

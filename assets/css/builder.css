@@ -3439,3 +3439,20 @@ body.wpcalx-table-editor-open {
     padding: 2px;
     cursor: pointer;
 }
+
+/* Reset, save and print buttons on the canvas */
+.wpcalx-button-preview {
+    display: inline-block;
+    padding: 5px 14px;
+    border: 1px solid #2271b1;
+    border-radius: 4px;
+    background: #2271b1;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.wpcalx-button-preview-secondary {
+    background: #fff;
+    color: #2271b1;
+}

@@ -90,7 +90,7 @@ class WPCalx_Page_Editor {
         $id = isset($_GET['id']) ? sanitize_text_field(wp_unslash($_GET['id'])) : '';
 
         WPCalx::get_instance()->enqueue_frontend_assets();
-        $calculator = WPCalx_Shortcode::get_instance()->render_calculator(array('id' => $id));
+        $calculator = WPCalx_Shortcode::get_instance()->render($id, true);
 
         header('Content-Type: text/html; charset=utf-8');
         include WPCALX_PLUGIN_DIR . 'admin/views/calculator-preview.php';

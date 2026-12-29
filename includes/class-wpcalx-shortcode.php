@@ -35,12 +35,20 @@ class WPCalx_Shortcode {
             'wpcalx'
         );
 
-        if (empty($atts['id'])) {
+        return $this->render($atts['id']);
+    }
+
+    /**
+     * @param string $id      ID in the shortcode
+     * @param bool   $preview A preview is not counted, and its values can't be saved
+     */
+    public function render($id, $preview = false) {
+        if (empty($id)) {
             return '<div class="wpcalx-error">Calculator ID is required</div>';
         }
 
         $db = WPCalx_Database::get_instance();
-        $calculator = $db->get_calculator_by_shortcode($atts['id']);
+        $calculator = $db->get_calculator_by_shortcode($id);
 
         if (!$calculator) {
             return '<div class="wpcalx-error">Calculator not found</div>';
@@ -52,10 +60,14 @@ class WPCalx_Shortcode {
             return '<div class="wpcalx-error">Invalid calculator configuration</div>';
         }
 
-        $renderer = new WPCalx_Form_Renderer($config);
+        $renderer = new WPCalx_Form_Renderer($config, $calculator->name, $preview ? 0 : $calculator->id);
 
         if ($renderer->has_chart()) {
             wp_enqueue_script('chartjs');
+        }
+
+        if ($renderer->has_buttons() || isset($_GET['wpcalx_saved'])) {
+            wp_enqueue_script('wpcalx-buttons');
         }
 
         return $renderer->render_calculator();

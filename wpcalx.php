@@ -23,6 +23,8 @@ define('WPCALX_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Include required files
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-database.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-samples.php';
+require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-usage.php';
+require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-saves.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-form-renderer.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-shortcode.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-page-editor.php';
@@ -62,6 +64,11 @@ class WPCalx {
     public function init() {
         // Initialize database
         WPCalx_Database::get_instance();
+        WPCalx_Database::maybe_upgrade();
+
+        // Saved values and usage
+        WPCalx_Usage::get_instance();
+        WPCalx_Saves::get_instance();
 
         // Initialize shortcode
         WPCalx_Shortcode::get_instance();
@@ -111,6 +118,26 @@ class WPCalx {
             WPCALX_PLUGIN_URL . 'assets/js/frontend.js',
             array('calx-js'),
             wpcalx_asset_version('assets/js/frontend.js'),
+            true
+        );
+
+        wp_localize_script('wpcalx-frontend', 'wpcalxFrontend', array(
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => is_user_logged_in() ? wp_create_nonce('wpcalx_saves') : '',
+            'loginUrl' => wp_login_url(),
+            'savedUrl' => WPCalx_Saves::get_instance()->my_url(),
+            // Loaded when a visitor prints
+            'pdfScripts' => array_map(function($path) {
+                return WPCALX_PLUGIN_URL . $path . '?ver=' . wpcalx_asset_version($path);
+            }, array('assets/vendor/jspdf/jspdf.umd.min.js', 'assets/js/pdf-renderer.js')),
+        ));
+
+        // Reset, save and print, added by the shortcode when a calculator has one of them
+        wp_register_script(
+            'wpcalx-buttons',
+            WPCALX_PLUGIN_URL . 'assets/js/buttons.js',
+            array('wpcalx-frontend'),
+            wpcalx_asset_version('assets/js/buttons.js'),
             true
         );
     }
