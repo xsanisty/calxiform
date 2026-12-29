@@ -62,6 +62,15 @@ class WPCalx_Admin {
 
         add_submenu_page(
             'wpcalx',
+            'CalxJS Usage',
+            'Usage',
+            'manage_options',
+            'wpcalx-usage',
+            array($this, 'render_usage')
+        );
+
+        add_submenu_page(
+            'wpcalx',
             'CalxJS Documentation',
             'Documentation',
             'manage_options',
@@ -126,6 +135,15 @@ class WPCalx_Admin {
             true
         );
 
+        // Styles of the list of saved calculators, which is also on the site
+        if (strpos($hook, 'wpcalx-saved') !== false) {
+            wp_enqueue_style('wpcalx-frontend', WPCALX_PLUGIN_URL . 'assets/css/frontend.css', array(), wpcalx_asset_version('assets/css/frontend.css'));
+        }
+
+        if (strpos($hook, 'wpcalx-usage') !== false) {
+            wp_enqueue_script('chartjs', WPCALX_PLUGIN_URL . 'assets/js/chart.js', array(), wpcalx_asset_version('assets/js/chart.js'), true);
+        }
+
         // Enqueue builder JS only on builder page
         if ($hook === 'admin_page_wpcalx-build') {
             // Enqueue WordPress editor (TinyMCE) for WYSIWYG support
@@ -182,6 +200,7 @@ class WPCalx_Admin {
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('wpcalx_ajax_nonce'),
             'buildPageUrl' => admin_url('admin.php?page=wpcalx-build'),
+            'savedPageUrl' => admin_url('admin.php?page=wpcalx-saved-data'),
             'canEditFunctions' => current_user_can('unfiltered_html')
         ));
     }
@@ -220,6 +239,7 @@ class WPCalx_Admin {
             'functions' => array('title' => 'Functions', 'description' => 'SUM, IF, PMT and others, with examples'),
             'tables-and-charts' => array('title' => 'Tables and charts', 'description' => 'Cells, their addresses and chart series'),
             'labels-and-layout' => array('title' => 'Labels and layout', 'description' => 'Label positions, increments and rows'),
+            'buttons' => array('title' => 'Buttons', 'description' => 'Reset, save, print and what is used'),
             'conditional-formatting' => array('title' => 'Conditional formatting', 'description' => 'Colors that depend on the value'),
             'formula-settings' => array('title' => 'Variables, ranges and functions', 'description' => 'Names and functions of your own'),
             'circular-references' => array('title' => 'Circular references', 'description' => 'Formulas that depend on each other'),
@@ -257,6 +277,15 @@ class WPCalx_Admin {
         }
 
         include WPCALX_PLUGIN_DIR . 'admin/views/documentation.php';
+    }
+
+    public function render_usage() {
+        $period = isset($_GET['days']) ? min(365, max(1, intval($_GET['days']))) : 30;
+        $days = WPCalx_Usage::get_instance()->get_days($period);
+        $totals = WPCalx_Usage::get_instance()->get_totals(key($days));
+        $calculators = WPCalx_Database::get_instance()->get_all_calculators();
+
+        include WPCALX_PLUGIN_DIR . 'admin/views/usage.php';
     }
 
     public function render_calculator_form() {
@@ -355,6 +384,14 @@ class WPCalx_Admin {
 
         $db = WPCalx_Database::get_instance();
         $calculators = $db->get_all_calculators();
+        $usage = WPCalx_Usage::get_instance()->get_totals();
+        $saves = WPCalx_Saves::get_instance()->get_counts();
+
+        foreach ($calculators as $calculator) {
+            unset($calculator->config); // Not shown in the list
+            $calculator->usage = isset($usage[$calculator->id]) ? $usage[$calculator->id] : array_fill_keys(WPCalx_Usage::EVENTS, 0);
+            $calculator->saves = isset($saves[$calculator->id]) ? $saves[$calculator->id] : 0;
+        }
 
         wp_send_json_success($calculators);
     }
@@ -480,7 +517,8 @@ class WPCalx_Admin {
         $this->protect_functions($config, isset($_POST['id']) ? intval($_POST['id']) : 0);
 
         // The renderer works with arrays
-        $renderer = new WPCalx_Form_Renderer(json_decode(wp_json_encode($config), true));
+        $saved = isset($_POST['id']) ? WPCalx_Database::get_instance()->get_calculator(intval($_POST['id'])) : null;
+        $renderer = new WPCalx_Form_Renderer(json_decode(wp_json_encode($config), true), $saved ? $saved->name : '');
         $calculator = $renderer->render_calculator();
 
         WPCalx::get_instance()->enqueue_frontend_assets();

@@ -13,9 +13,9 @@ describe('Component Registry Integration', () => {
             expect(registry.components).toBeInstanceOf(Map);
         });
 
-        test('should register all 19 components (18 user-facing + 1 internal)', () => {
+        test('should register all 22 components (21 user-facing + 1 internal)', () => {
             const registry = new ComponentRegistry();
-            expect(registry.components.size).toBe(19);
+            expect(registry.components.size).toBe(22);
         });
 
         test('should register all components with correct types', () => {
@@ -25,6 +25,7 @@ describe('Component Registry Integration', () => {
                 'root', // internal component
                 'text', 'number', 'currency', 'date', 'slider',
                 'select', 'radio', 'checkbox',
+                'reset', 'save', 'print',
                 'result', 'display',
                 'heading', 'paragraph', 'divider', 'row', 'section', 'fieldset',
                 'table', 'chart'
@@ -52,6 +53,7 @@ describe('Component Registry Integration', () => {
             const types = [
                 'text', 'number', 'currency', 'date', 'slider',
                 'select', 'radio', 'checkbox',
+                'reset', 'save', 'print',
                 'result', 'display',
                 'heading', 'paragraph', 'divider', 'row', 'section', 'fieldset',
                 'table', 'chart'
@@ -122,6 +124,7 @@ describe('Component Registry Integration', () => {
             const types = [
                 'text', 'number', 'currency', 'date', 'slider',
                 'select', 'radio', 'checkbox',
+                'reset', 'save', 'print',
                 'result', 'display',
                 'heading', 'paragraph', 'divider', 'row', 'section', 'fieldset',
                 'table', 'chart'

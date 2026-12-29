@@ -19,6 +19,7 @@ if (!defined('ABSPATH')) {
                 <th>Name</th>
                 <th>Shortcode</th>
                 <th>Description</th>
+                <th>Usage</th>
                 <th>Created</th>
                 <th>Actions</th>
             </tr>

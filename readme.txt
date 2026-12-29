@@ -18,6 +18,8 @@ WP CalxJS adds a visual builder for calculators to WordPress. Drag fields, resul
 * Formulas that use field names or cell addresses such as A1
 * Variables, named ranges, custom functions and circular references
 * Conditional formatting
+* Buttons to reset, save and print a calculator as PDF
+* Usage for each calculator, without data about the visitors
 * A button and a block for the page editors, and a shortcode for other places
 * Six sample calculators
 
@@ -38,6 +40,8 @@ It uses Calx: https://calx.xsanisty.com
 
 In other places, such as a page builder, use the shortcode `[wpcalx id="my-calculator"]`.
 
+To let users see what they saved on a page of your site, use `[wpcalx_saved]`.
+
 'CalxJS > Documentation' explains everything with pictures.
 
 == Changelog ==
@@ -47,6 +51,7 @@ In other places, such as a page builder, use the shortcode `[wpcalx id="my-calcu
 * Tables, charts and conditional formatting
 * Variables, named ranges, custom functions and circular references
 * Label positions and cell addresses
+* Reset, save and print buttons, saved calculators and usage
 * Button and block for the page editors
 * Sample calculators and documentation
 * All scripts are part of the plugin

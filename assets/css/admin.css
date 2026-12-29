@@ -331,3 +331,19 @@ table.dataTable tbody td:nth-child(2) code {
         overflow-x: auto;
     }
 }
+
+/* Usage */
+.wpcalx-usage-chart {
+    position: relative;
+    height: 280px;
+    margin: 16px 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+}
+
+.wpcalx-usage-table th + th,
+.wpcalx-usage-table td + td {
+    width: 120px;
+    text-align: right;
+}

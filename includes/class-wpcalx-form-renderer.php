@@ -13,6 +13,9 @@ class WPCalx_Form_Renderer {
     // Rows between two tables, so each table has its own cells
     const TABLE_ROWS = 10000;
 
+    // Components that are a button, with their standard text
+    const BUTTONS = array('reset' => 'Reset', 'save' => 'Save', 'print' => 'Print');
+
     private $components;
 
     // Variables, named ranges, functions and circular references
@@ -38,10 +41,20 @@ class WPCalx_Form_Renderer {
 
     private $has_chart = false;
 
+    private $has_buttons = false;
+
+    private $name;
+
+    private $calculator_id;
+
     /**
-     * @param array $config Saved configuration, with the list of components
+     * @param array  $config        Saved configuration, with the list of components
+     * @param string $name          Name of the calculator, for saving and printing
+     * @param int    $calculator_id 0 in a preview, which is not counted and can't be saved
      */
-    public function __construct($config) {
+    public function __construct($config, $name = '', $calculator_id = 0) {
+        $this->name = $name;
+        $this->calculator_id = (int) $calculator_id;
         $this->components = !empty($config['components']) ? $config['components'] : array();
         $this->prefix = wp_unique_id('wpcalx-');
         $this->settings = !empty($config['settings']) ? $config['settings'] : array();
@@ -72,7 +85,13 @@ class WPCalx_Form_Renderer {
         return '<div class="wpcalx-calculator-wrapper">'
             . $this->tag(
                 'form',
-                array('class' => 'wpcalx-form', 'novalidate' => true, 'data-settings' => $this->script_settings()),
+                array(
+                    'class' => 'wpcalx-form',
+                    'novalidate' => true,
+                    'data-calculator' => $this->calculator_id ?: null,
+                    'data-name' => $this->name,
+                    'data-settings' => $this->script_settings(),
+                ),
                 $this->render_components($this->components) . $this->render_variables()
             )
             . '</div>';
@@ -85,6 +104,13 @@ class WPCalx_Form_Renderer {
         return $this->has_chart;
     }
 
+    /**
+     * True if assets/js/buttons.js is needed
+     */
+    public function has_buttons() {
+        return $this->has_buttons;
+    }
+
     /* ---------- Addresses and formulas ---------- */
 
     /**
@@ -93,6 +119,11 @@ class WPCalx_Form_Renderer {
      */
     private function assign_addresses($components) {
         foreach ($components as $c) {
+            if (isset(self::BUTTONS[$c['type']])) {
+                $this->has_buttons = true;
+                continue;
+            }
+
             if ($c['type'] === 'table') {
                 $this->assign_table_addresses($c);
             } else {
@@ -334,6 +365,7 @@ class WPCalx_Form_Renderer {
             'name' => $this->get($c, 'name', $c['id']),
             'class' => 'wpcalx-input',
             'required' => !empty($c['required']),
+            'data-id' => $c['id'],
             'data-cell' => $this->addresses[$c['id']],
             'data-conditions' => $this->conditions($c),
         );
@@ -423,8 +455,19 @@ class WPCalx_Form_Renderer {
 
     private function render_components($components) {
         $html = '';
+        $buttons = array();
 
-        foreach ($components as $c) {
+        foreach ($components as $i => $c) {
+            // Buttons that follow each other are next to each other
+            if (isset(self::BUTTONS[$c['type']])) {
+                $buttons[] = $c;
+                if (!isset($components[$i + 1]) || !isset(self::BUTTONS[$components[$i + 1]['type']])) {
+                    $html .= $this->render_buttons($buttons);
+                    $buttons = array();
+                }
+                continue;
+            }
+
             $method = 'render_' . $c['type'];
             if (method_exists($this, $method)) {
                 $html .= $this->$method($c);
@@ -564,6 +607,7 @@ class WPCalx_Form_Renderer {
             'type' => 'hidden',
             'name' => $this->get($c, 'name', $c['id']),
             'value' => $empty_value,
+            'data-id' => $c['id'],
             'data-cell' => $this->addresses[$c['id']],
             'data-conditions' => $this->conditions($c),
         ));
@@ -693,6 +737,33 @@ class WPCalx_Form_Renderer {
             '<canvas></canvas><div hidden>' . $values . '</div>');
 
         return $this->field($c, $html, false);
+    }
+
+    /* ---------- Buttons ---------- */
+
+    /**
+     * Buttons next to each other, the first one sets the alignment
+     */
+    private function render_buttons($buttons) {
+        $align = $this->get($buttons[0], 'align', 'left');
+        $class = 'wpcalx-buttons' . (in_array($align, array('center', 'right'), true) ? ' wpcalx-buttons-' . $align : '');
+
+        $html = '';
+        foreach ($buttons as $c) {
+            $style = $this->get($c, 'style', $c['type'] === 'reset' ? 'secondary' : 'primary');
+            $print = $c['type'] === 'print';
+
+            $html .= $this->tag('button', array(
+                'type' => 'button',
+                'class' => $this->classes('wpcalx-button wpcalx-button-' . ($style === 'secondary' ? 'secondary' : 'primary'), $c),
+                'data-action' => $c['type'],
+                'data-title' => $print ? $this->get($c, 'title', $this->name) : null,
+                'data-paper' => $print ? $this->get($c, 'paper', 'a4') : null,
+                'data-orientation' => $print ? $this->get($c, 'orientation', 'portrait') : null,
+            ), esc_html($this->get($c, 'label', self::BUTTONS[$c['type']])));
+        }
+
+        return $this->tag('div', array('class' => $class), $html);
     }
 
     /* ---------- Text and layout ---------- */

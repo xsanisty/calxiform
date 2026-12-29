@@ -12,7 +12,38 @@
         initDataTable();
         initModalHandlers();
         initFormHandlers();
+        initUsageChart();
     });
+
+    /**
+     * Chart on the usage page
+     */
+    function initUsageChart() {
+        const canvas = document.getElementById('wpcalx-usage-chart');
+        if (!canvas) return;
+
+        const days = JSON.parse(canvas.dataset.days);
+        const colors = { used: '#2271b1', saved: '#1e7e34', printed: '#e67e22' };
+
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: Object.keys(days),
+                datasets: Object.keys(colors).map(event => ({
+                    label: event.charAt(0).toUpperCase() + event.slice(1),
+                    data: Object.values(days).map(day => day[event]),
+                    borderColor: colors[event],
+                    backgroundColor: colors[event],
+                    borderWidth: 2,
+                    pointRadius: 2
+                }))
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
 
     /**
      * Initialize DataTable
@@ -55,10 +86,19 @@
                 },
                 {
                     data: 'description',
-                    width: '30%',
+                    width: '22%',
                     render: function(data, type, row) {
                         if (!data) return '';
                         return escapeHtml(data.substring(0, 100)) + (data.length > 100 ? '...' : '');
+                    }
+                },
+                {
+                    data: 'usage',
+                    width: '11%',
+                    render: function(data, type) {
+                        return type === 'display'
+                            ? data.used + ' used<br>' + data.saved + ' saved<br>' + data.printed + ' printed'
+                            : data.used;
                     }
                 },
                 {
@@ -70,18 +110,19 @@
                 },
                 {
                     data: null,
-                    width: '160px',
+                    width: '270px',
                     orderable: false,
                     render: function(data, type, row) {
                         return '<div class="action-buttons">' +
                                '<button type="button" class="button button-small button-primary build-calculator" data-id="' + row.id + '">Build</button> ' +
                                '<button type="button" class="button button-small edit-calculator" data-id="' + row.id + '">Edit</button> ' +
+                               '<a class="button button-small" href="' + escapeHtml(wpcalxAdmin.savedPageUrl) + '&amp;id=' + row.id + '">Saved Data (' + row.saves + ')</a> ' +
                                '<button type="button" class="button button-small button-link-delete delete-calculator" data-id="' + row.id + '">Delete</button>' +
                                '</div>';
                     }
                 }
             ],
-            order: [[3, 'desc']],
+            order: [[4, 'desc']],
             pageLength: 10,
             language: {
                 emptyTable: 'No calculators found. Click "Add New" to create your first calculator.'

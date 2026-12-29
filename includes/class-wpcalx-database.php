@@ -8,6 +8,9 @@ if (!defined('ABSPATH')) {
 }
 
 class WPCalx_Database {
+    // Change it when the tables change
+    const VERSION = 2;
+
     private static $instance = null;
     private $table_name;
 
@@ -46,6 +49,41 @@ class WPCalx_Database {
 
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($sql);
+
+        // Values that users saved, the times are in GMT
+        dbDelta("CREATE TABLE {$wpdb->prefix}wpcalx_saves (
+            id bigint(20) NOT NULL AUTO_INCREMENT,
+            calculator_id bigint(20) NOT NULL,
+            user_id bigint(20) NOT NULL,
+            name varchar(200) NOT NULL,
+            data longtext NOT NULL,
+            url text NOT NULL,
+            created_at datetime NOT NULL,
+            updated_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY calculator_id (calculator_id),
+            KEY user_id (user_id)
+        ) $charset_collate;");
+
+        // Totals by day
+        dbDelta("CREATE TABLE {$wpdb->prefix}wpcalx_usage (
+            calculator_id bigint(20) NOT NULL,
+            day date NOT NULL,
+            event varchar(20) NOT NULL,
+            total bigint(20) NOT NULL DEFAULT 0,
+            PRIMARY KEY  (calculator_id,day,event)
+        ) $charset_collate;");
+
+        update_option('wpcalx_db_version', self::VERSION);
+    }
+
+    /**
+     * Add the new tables after an update, as WordPress only activates a plugin once
+     */
+    public static function maybe_upgrade() {
+        if ((int) get_option('wpcalx_db_version') !== self::VERSION) {
+            self::create_tables();
+        }
     }
 
     /**
@@ -143,10 +181,13 @@ class WPCalx_Database {
     }
 
     /**
-     * Delete calculator
+     * Delete calculator, with what users saved and its usage
      */
     public function delete_calculator($id) {
         global $wpdb;
+
+        WPCalx_Saves::get_instance()->delete_for_calculator($id);
+        WPCalx_Usage::get_instance()->delete_for_calculator($id);
 
         return $wpdb->delete(
             $this->table_name,
