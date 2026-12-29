@@ -35,7 +35,6 @@ export class TextComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Text Input';
-        const name = this.config.name || '';
         const placeholder = this.config.placeholder || '';
 
         return `
@@ -57,7 +56,7 @@ export class TextComponent extends BaseComponent {
                            placeholder="${DOMUtils.escapeHtml(placeholder)}"
                            disabled
                            class="wpcalx-preview-input">
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                 </div>
             </div>
         `;
@@ -82,23 +81,7 @@ export class TextComponent extends BaseComponent {
             input.placeholder = newConfig.placeholder || '';
         }
 
-        // Update name display
-        const preview = element.querySelector('.wpcalx-component-preview');
-        if (preview) {
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
-        }
+        this.updateReference(element, newConfig);
 
         return true; // Handled update
     }
@@ -134,7 +117,6 @@ export class NumberComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Number Input';
-        const name = this.config.name || '';
         const min = this.config.min !== undefined ? this.config.min : '';
         const max = this.config.max !== undefined ? this.config.max : '';
 
@@ -154,7 +136,7 @@ export class NumberComponent extends BaseComponent {
                 </div>
                 <div class="wpcalx-component-preview">
                     <input type="number" disabled class="wpcalx-preview-input">
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                     ${min !== '' || max !== '' ? `<div class="wpcalx-field-range">Range: ${min} to ${max}</div>` : ''}
                 </div>
             </div>
@@ -179,12 +161,7 @@ export class NumberComponent extends BaseComponent {
                         label: 'Maximum Value',
                         value: this.config.max !== undefined ? this.config.max : ''
                     },
-                    {
-                        type: 'number',
-                        name: 'step',
-                        label: 'Step',
-                        value: this.config.step || '1'
-                    },
+                    this.getStepField(),
                     {
                         type: 'number',
                         name: 'defaultValue',
@@ -205,20 +182,7 @@ export class NumberComponent extends BaseComponent {
 
         const preview = element.querySelector('.wpcalx-component-preview');
         if (preview) {
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
 
             // Update range display
             const min = newConfig.min !== undefined ? newConfig.min : '';
@@ -272,7 +236,6 @@ export class CurrencyComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Currency Input';
-        const name = this.config.name || '';
         const currency = this.config.currency || '$';
 
         return `
@@ -294,7 +257,7 @@ export class CurrencyComponent extends BaseComponent {
                         <span class="wpcalx-currency-symbol">${DOMUtils.escapeHtml(currency)}</span>
                         <input type="number" disabled class="wpcalx-preview-input">
                     </div>
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                 </div>
             </div>
         `;
@@ -334,6 +297,7 @@ export class CurrencyComponent extends BaseComponent {
                         label: 'Maximum Value',
                         value: this.config.max !== undefined ? this.config.max : ''
                     },
+                    this.getStepField(0.01),
                     {
                         type: 'number',
                         name: 'defaultValue',
@@ -360,20 +324,7 @@ export class CurrencyComponent extends BaseComponent {
 
         const preview = element.querySelector('.wpcalx-component-preview');
         if (preview) {
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
         }
 
         return true; // Handled update
@@ -410,7 +361,6 @@ export class DateComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Date Input';
-        const name = this.config.name || '';
 
         return `
             <div class="wpcalx-component" data-component-id="${this.id}" data-component-type="${this.type}">
@@ -428,7 +378,7 @@ export class DateComponent extends BaseComponent {
                 </div>
                 <div class="wpcalx-component-preview">
                     <input type="date" disabled class="wpcalx-preview-input">
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                 </div>
             </div>
         `;
@@ -472,20 +422,7 @@ export class DateComponent extends BaseComponent {
 
         const preview = element.querySelector('.wpcalx-component-preview');
         if (preview) {
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
         }
 
         return true; // Handled update
@@ -522,7 +459,6 @@ export class SliderComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Slider';
-        const name = this.config.name || '';
         const min = this.config.min !== undefined ? this.config.min : 0;
         const max = this.config.max !== undefined ? this.config.max : 100;
         const step = this.config.step || 1;
@@ -548,8 +484,8 @@ export class SliderComponent extends BaseComponent {
                            step="${step}"
                            disabled
                            class="wpcalx-preview-slider">
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
-                    <div class="wpcalx-field-range">Range: ${min} to ${max} (step: ${step})</div>
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
+                    <div class="wpcalx-field-range">Range: ${min} to ${max} (increment: ${step})</div>
                 </div>
             </div>
         `;
@@ -573,12 +509,7 @@ export class SliderComponent extends BaseComponent {
                         label: 'Maximum Value',
                         value: this.config.max !== undefined ? this.config.max : 100
                     },
-                    {
-                        type: 'number',
-                        name: 'step',
-                        label: 'Step',
-                        value: this.config.step || 1
-                    },
+                    this.getStepField(),
                     {
                         type: 'number',
                         name: 'defaultValue',
@@ -616,20 +547,7 @@ export class SliderComponent extends BaseComponent {
                 slider.step = step;
             }
 
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
 
             // Update range display
             const rangeDiv = preview.querySelector('.wpcalx-field-range');
@@ -637,7 +555,7 @@ export class SliderComponent extends BaseComponent {
                 const min = newConfig.min !== undefined ? newConfig.min : 0;
                 const max = newConfig.max !== undefined ? newConfig.max : 100;
                 const step = newConfig.step || 1;
-                rangeDiv.textContent = `Range: ${min} to ${max} (step: ${step})`;
+                rangeDiv.textContent = `Range: ${min} to ${max} (increment: ${step})`;
             }
         }
 

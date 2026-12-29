@@ -213,3 +213,125 @@ table.dataTable tbody td:nth-child(2) code {
         padding: 15px;
     }
 }
+
+/* Links to the documentation in the sidebar of the builder */
+.wpcalx-help a {
+    display: block;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e0e0e0;
+    color: #50575e;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.wpcalx-help a:hover {
+    background: #f6f7f7;
+}
+
+.wpcalx-help strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #2271b1;
+}
+
+/* The collapsed sidebar only has room for icons */
+.wpcalx-drawer-collapsed .wpcalx-help {
+    display: none;
+}
+
+/* Documentation */
+.wpcalx-documentation {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.wpcalx-documentation-menu {
+    position: sticky;
+    top: 52px;
+    flex: 0 0 220px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+}
+
+.wpcalx-documentation-menu a {
+    display: block;
+    padding: 10px 14px;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+}
+
+.wpcalx-documentation-menu a[aria-current] {
+    border-left-color: #2271b1;
+    background: #f0f6fc;
+    color: #1d2327;
+    font-weight: 600;
+}
+
+.wpcalx-documentation-content {
+    flex: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 900px;
+    padding: 20px 28px 28px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+}
+
+.wpcalx-documentation-content h2 {
+    margin: 32px 0 8px;
+}
+
+.wpcalx-documentation-content p,
+.wpcalx-documentation-content li,
+.wpcalx-documentation-content dd,
+.wpcalx-documentation-content dt {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.wpcalx-documentation-content ul {
+    margin-left: 20px;
+    list-style: disc;
+}
+
+.wpcalx-documentation-content dt {
+    font-weight: 600;
+}
+
+.wpcalx-documentation-content dd {
+    margin: 0 0 12px;
+}
+
+.wpcalx-documentation-content img {
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    margin: 16px 0;
+    border: 1px solid #dcdcde;
+}
+
+.wpcalx-documentation-next {
+    display: flex;
+    gap: 8px;
+    margin-top: 32px;
+}
+
+@media (max-width: 960px) {
+    .wpcalx-documentation {
+        flex-direction: column;
+    }
+
+    .wpcalx-documentation-menu {
+        position: static;
+        flex: none;
+        width: 100%;
+    }
+
+    .wpcalx-documentation-content {
+        width: 100%;
+        padding: 16px;
+        overflow-x: auto;
+    }
+}

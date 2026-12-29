@@ -61,6 +61,15 @@ class WPCalx_Admin {
         );
 
         add_submenu_page(
+            'wpcalx',
+            'CalxJS Documentation',
+            'Documentation',
+            'manage_options',
+            'wpcalx-documentation',
+            array($this, 'render_documentation')
+        );
+
+        add_submenu_page(
             null, // Hidden from menu
             'Build Calculator',
             'Build Calculator',
@@ -232,7 +241,8 @@ class WPCalx_Admin {
         wp_localize_script('wpcalx-admin', 'wpcalxAdmin', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('wpcalx_ajax_nonce'),
-            'buildPageUrl' => admin_url('admin.php?page=wpcalx-build')
+            'buildPageUrl' => admin_url('admin.php?page=wpcalx-build'),
+            'canEditFunctions' => current_user_can('unfiltered_html')
         ));
     }
 
@@ -258,6 +268,55 @@ class WPCalx_Admin {
         $calculators = $db->get_all_calculators();
 
         include WPCALX_PLUGIN_DIR . 'admin/views/calculator-list.php';
+    }
+
+    /**
+     * Sections of the documentation, each has a file in admin/views/documentation/
+     */
+    private function documentation_sections() {
+        return array(
+            'getting-started' => array('title' => 'Getting started', 'description' => 'Make a calculator and put it on a page'),
+            'formulas' => array('title' => 'Formulas', 'description' => 'Names, operators and values'),
+            'functions' => array('title' => 'Functions', 'description' => 'SUM, IF, PMT and others, with examples'),
+            'tables-and-charts' => array('title' => 'Tables and charts', 'description' => 'Cells, their addresses and chart series'),
+            'labels-and-layout' => array('title' => 'Labels and layout', 'description' => 'Label positions, increments and rows'),
+            'conditional-formatting' => array('title' => 'Conditional formatting', 'description' => 'Colors that depend on the value'),
+            'formula-settings' => array('title' => 'Variables, ranges and functions', 'description' => 'Names and functions of your own'),
+            'circular-references' => array('title' => 'Circular references', 'description' => 'Formulas that depend on each other'),
+            'errors' => array('title' => 'When something is wrong', 'description' => 'What the errors mean'),
+        );
+    }
+
+    private function documentation_url($slug) {
+        return admin_url('admin.php?page=wpcalx-documentation&section=' . $slug);
+    }
+
+    /**
+     * Show a screenshot from assets/images/documentation/
+     */
+    private function documentation_image($name, $alt) {
+        $path = 'assets/images/documentation/' . $name . '.webp';
+        list($width, $height) = getimagesize(WPCALX_PLUGIN_DIR . $path);
+
+        // The screenshots have 1.5 pixels for each pixel on the page
+        printf(
+            '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy">',
+            esc_url(WPCALX_PLUGIN_URL . $path . '?ver=' . wpcalx_asset_version($path)),
+            esc_attr($alt),
+            round($width / 1.5),
+            round($height / 1.5)
+        );
+    }
+
+    public function render_documentation() {
+        $sections = $this->documentation_sections();
+        $current = isset($_GET['section']) ? sanitize_key($_GET['section']) : '';
+
+        if (!isset($sections[$current])) {
+            $current = 'getting-started';
+        }
+
+        include WPCALX_PLUGIN_DIR . 'admin/views/documentation.php';
     }
 
     public function render_calculator_form() {
@@ -402,6 +461,7 @@ class WPCalx_Admin {
             wp_send_json_error('Invalid JSON configuration');
             return;
         }
+        $this->protect_functions($config_decoded, isset($post['id']) ? intval($post['id']) : 0);
         $config_sanitized = json_encode($config_decoded);
 
         $data = array(
@@ -442,6 +502,27 @@ class WPCalx_Admin {
     }
 
     /**
+     * Custom functions are JavaScript. Users who may not write scripts keep the saved ones,
+     * on a multisite that includes the administrators of a site.
+     *
+     * @param object $config Configuration sent by the builder, changed in place
+     * @param int    $id     Calculator that is edited, 0 for a new one
+     */
+    private function protect_functions($config, $id) {
+        if (current_user_can('unfiltered_html') || !is_object($config)) {
+            return;
+        }
+
+        $calculator = $id ? WPCalx_Database::get_instance()->get_calculator($id) : null;
+        $saved = $calculator ? json_decode($calculator->config) : null;
+
+        if (empty($config->settings) || !is_object($config->settings)) {
+            $config->settings = new stdClass();
+        }
+        $config->settings->functions = isset($saved->settings->functions) ? $saved->settings->functions : array();
+    }
+
+    /**
      * Ajax: Page with the calculator as the site shows it, for the preview in the builder
      */
     public function ajax_preview_calculator() {
@@ -451,12 +532,15 @@ class WPCalx_Admin {
             wp_send_json_error('Unauthorized');
         }
 
-        $config = json_decode(wp_unslash($_POST['config']), true);
-        if (!is_array($config)) {
+        $config = json_decode(wp_unslash($_POST['config']));
+        if (!is_object($config)) {
             wp_send_json_error('Invalid JSON configuration');
         }
 
-        $renderer = new WPCalx_Form_Renderer($config);
+        $this->protect_functions($config, isset($_POST['id']) ? intval($_POST['id']) : 0);
+
+        // The renderer works with arrays
+        $renderer = new WPCalx_Form_Renderer(json_decode(wp_json_encode($config), true));
         $calculator = $renderer->render_calculator();
 
         WPCalx::get_instance()->enqueue_frontend_assets();

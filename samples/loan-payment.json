@@ -57,13 +57,14 @@
             "format": "currency",
             "currencySymbol": "$",
             "decimals": 2,
+            "name": "payment",
             "column": 1
           },
           {
             "id": "comp-7",
             "type": "result",
             "label": "Total interest",
-            "formula": "-PMT(rate/1200, years*12, amount)*years*12 - amount",
+            "formula": "payment*years*12 - amount",
             "format": "currency",
             "currencySymbol": "$",
             "decimals": 2,
@@ -87,7 +88,7 @@
           },
           {
             "label": "Interest",
-            "formula": "-PMT(rate/1200, years*12, amount)*years*12 - amount",
+            "formula": "payment*years*12 - amount",
             "color": "#e67e22",
             "borderColor": "#ffffff"
           }

@@ -41,6 +41,99 @@
     color: #666;
 }
 
+/* Label left or right of the field. It moves above the field if there is no room */
+.wpcalx-label-left,
+.wpcalx-label-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.wpcalx-label-left > .wpcalx-label,
+.wpcalx-label-right > .wpcalx-label {
+    flex: 0 0 140px;
+    margin: 0;
+    padding-top: 10px;
+}
+
+.wpcalx-field-slider > .wpcalx-label,
+.wpcalx-field-radio > .wpcalx-label,
+.wpcalx-field-checkbox > .wpcalx-label {
+    padding-top: 0;
+}
+
+.wpcalx-control {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.wpcalx-label-right > .wpcalx-control {
+    max-width: 400px;
+}
+
+.wpcalx-label-right > .wpcalx-label {
+    order: 1;
+}
+
+/* Only for screen readers */
+.wpcalx-label-hidden > .wpcalx-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Label in the field, it moves to the border when the field is used */
+.wpcalx-float {
+    position: relative;
+    flex: 1;
+    max-width: 400px;
+    padding-top: 9px;
+}
+
+.wpcalx-float .wpcalx-label {
+    position: absolute;
+    top: 0;
+    left: 9px;
+    max-width: calc(100% - 18px);
+    margin: 0;
+    padding: 0 4px;
+    overflow: hidden;
+    background: linear-gradient(transparent 49%, #fff 49%);
+    font-size: 12px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: top 0.15s, font-size 0.15s;
+}
+
+.wpcalx-float input:placeholder-shown:not(:focus) + .wpcalx-label {
+    top: calc(50% - 4px);
+    background: none;
+    color: #666;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.wpcalx-float input:not(:focus)::placeholder {
+    color: transparent;
+}
+
+.wpcalx-float .wpcalx-result {
+    padding-top: 24px;
+}
+
+.wpcalx-float .wpcalx-result + .wpcalx-label {
+    top: 15px;
+    left: 13px;
+    background: none;
+}
+
 /* Text & Number Inputs */
 .wpcalx-input {
     padding: 10px 12px;
@@ -329,7 +422,50 @@ details.wpcalx-section:not([open]) > summary {
 
     .wpcalx-input,
     .wpcalx-currency,
+    .wpcalx-float,
+    .wpcalx-control,
     .wpcalx-result {
         max-width: 100%;
     }
+
+    .wpcalx-label-left > .wpcalx-label,
+    .wpcalx-label-right > .wpcalx-label {
+        flex-basis: 100%;
+        order: 0;
+        padding-top: 0;
+    }
+}
+
+/* Conditional formatting, the rules are read in frontend.js */
+.wpcalx-form .wpcalx-format-good {
+    color: #1e7e34 !important;
+    background-color: #e6f4ea !important;
+    border-color: #1e7e34;
+}
+
+.wpcalx-form .wpcalx-format-warning {
+    color: #7a5600 !important;
+    background-color: #fff4d6 !important;
+    border-color: #c99700;
+}
+
+.wpcalx-form .wpcalx-format-bad {
+    color: #b32d2e !important;
+    background-color: #fbeaea !important;
+    border-color: #b32d2e;
+}
+
+.wpcalx-form .wpcalx-format-info {
+    color: #135e96 !important;
+    background-color: #e5f1fa !important;
+    border-color: #135e96;
+}
+
+.wpcalx-form .wpcalx-format-muted {
+    color: #6c7075 !important;
+    border-color: #c3c4c7;
+}
+
+.wpcalx-form .wpcalx-format-bold {
+    font-weight: 700 !important;
 }

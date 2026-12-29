@@ -5,6 +5,19 @@
 import { componentRegistry } from './ComponentRegistry.js';
 import { DOMUtils } from '../utils/DOMUtils.js';
 
+/**
+ * Settings of the labels, and of the formulas (see SettingsModal)
+ */
+function createSettings(saved = {}) {
+    return {
+        labelPosition: saved.labelPosition || 'top',
+        variables: saved.variables || [],
+        ranges: saved.ranges || [],
+        functions: saved.functions || [],
+        circular: { mode: 'once', maxIterations: 100, maxChange: 0.001, stopWhen: '', ...saved.circular }
+    };
+}
+
 export class CalxBuilder {
     constructor(options = {}) {
         this.canvasSelector = options.canvasSelector || '#wpcalx-canvas';
@@ -17,6 +30,8 @@ export class CalxBuilder {
             description: '',
             components: []
         };
+
+        this.settings = createSettings();
 
         this.dragDropManager = null;
         this.editorModal = null;
@@ -57,9 +72,30 @@ export class CalxBuilder {
         if (!drawer) return;
 
         drawer.innerHTML = componentRegistry.generateDrawerHTML();
+        this.addDocumentation(drawer);
 
         // Attach tab switching event listeners
         this.attachTabListeners();
+    }
+
+    /**
+     * Add a tab with links to the documentation, see admin/views/calculator-builder.php
+     */
+    addDocumentation(drawer) {
+        const template = document.getElementById('wpcalx-documentation');
+        if (!template) return;
+
+        drawer.querySelector('.wpcalx-component-tabs').insertAdjacentHTML('beforeend', `
+            <button type="button" class="wpcalx-tab-button" data-tab="help">
+                <span class="dashicons dashicons-editor-help"></span> Help
+            </button>
+        `);
+
+        const content = document.createElement('div');
+        content.className = 'wpcalx-tab-content';
+        content.dataset.tabContent = 'help';
+        content.append(template.content.cloneNode(true));
+        drawer.querySelector('.wpcalx-drawer-body').append(content);
     }
 
     /**
@@ -410,6 +446,7 @@ export class CalxBuilder {
         const config = {
             name: this.config.name,
             description: this.config.description,
+            settings: this.settings,
             components: []
         };
 
@@ -466,6 +503,7 @@ export class CalxBuilder {
         // Set config
         this.config.name = config.name || '';
         this.config.description = config.description || '';
+        this.settings = createSettings(config.settings);
 
         // Load components
         if (config.components && Array.isArray(config.components)) {
@@ -557,6 +595,7 @@ export class CalxBuilder {
 
         this.components.clear();
         this.componentCounter = 0;
+        this.settings = createSettings();
 
         // Reset root component
         this.rootComponent = componentRegistry.create('root', { id: 'root' });
@@ -578,6 +617,19 @@ export class CalxBuilder {
                     componentType: component.type,
                     errors: result.errors
                 });
+            }
+        });
+
+        // Names may be used twice by accident, but an address that is taken gives wrong results
+        const { variables, ranges } = this.settings;
+        const configs = [...this.components].map(([id, { type, config }]) => ({ ...config, id, type }));
+        const used = [...configs, ...variables, ...ranges].flatMap(({ name, address }) => [name, address])
+            .filter(Boolean).map(text => text.toUpperCase());
+
+        configs.filter(({ address }) => address).forEach(({ id, type, name, address }) => {
+            const own = [name, address].filter(text => text?.toUpperCase() === address.toUpperCase()).length;
+            if (used.filter(text => text === address.toUpperCase()).length > own) {
+                errors.push({ componentId: id, componentType: type, errors: [`The cell address "${address}" is used twice`] });
             }
         });
 

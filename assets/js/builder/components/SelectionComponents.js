@@ -35,7 +35,6 @@ export class SelectComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Select Dropdown';
-        const name = this.config.name || '';
         const options = this.config.options || [];
 
         return `
@@ -56,7 +55,7 @@ export class SelectComponent extends BaseComponent {
                     <select disabled class="wpcalx-preview-input">
                         ${options.map(opt => `<option>${DOMUtils.escapeHtml(opt.label || opt.value)}</option>`).join('')}
                     </select>
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                     <div class="wpcalx-field-info">${options.length} options</div>
                 </div>
             </div>
@@ -105,20 +104,7 @@ export class SelectComponent extends BaseComponent {
                 ).join('');
             }
 
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
 
             // Update options count
             const infoDiv = preview.querySelector('.wpcalx-field-info');
@@ -162,7 +148,6 @@ export class RadioComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Radio Buttons';
-        const name = this.config.name || '';
         const options = this.config.options || [];
 
         return `
@@ -188,7 +173,7 @@ export class RadioComponent extends BaseComponent {
                             </label>
                         `).join('')}
                     </div>
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                     <div class="wpcalx-field-info">${options.length} options</div>
                 </div>
             </div>
@@ -250,20 +235,7 @@ export class RadioComponent extends BaseComponent {
                 `).join('');
             }
 
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
 
             // Update options count
             const infoDiv = preview.querySelector('.wpcalx-field-info');
@@ -307,7 +279,6 @@ export class CheckboxComponent extends BaseComponent {
 
     getCanvasComponent() {
         const label = this.config.label || 'Checkbox';
-        const name = this.config.name || '';
         const options = this.config.options || [];
         const isSingle = !options || options.length === 0;
 
@@ -341,7 +312,7 @@ export class CheckboxComponent extends BaseComponent {
                             `).join('')}
                         </div>
                     `}
-                    ${name ? `<div class="wpcalx-field-name">Name: ${DOMUtils.escapeHtml(name)}</div>` : ''}
+                    <div class="wpcalx-field-name">${DOMUtils.escapeHtml(this.getReference())}</div>
                     ${!isSingle ? `<div class="wpcalx-field-info">${options.length} options</div>` : ''}
                 </div>
             </div>
@@ -448,20 +419,7 @@ export class CheckboxComponent extends BaseComponent {
                 `).join('');
             }
 
-            // Update name display
-            let nameDiv = preview.querySelector('.wpcalx-field-name');
-            if (newConfig.name) {
-                if (nameDiv) {
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                } else {
-                    nameDiv = document.createElement('div');
-                    nameDiv.className = 'wpcalx-field-name';
-                    nameDiv.textContent = `Name: ${newConfig.name}`;
-                    preview.appendChild(nameDiv);
-                }
-            } else if (nameDiv) {
-                nameDiv.remove();
-            }
+            this.updateReference(element, newConfig);
 
             // Update options count for groups
             let infoDiv = preview.querySelector('.wpcalx-field-info');

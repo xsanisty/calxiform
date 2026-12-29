@@ -55,6 +55,7 @@ describe('TableEditorModal', () => {
         };
 
         editor.currentCellEditor = {
+            querySelectorAll: () => [],
             querySelector: mockQuerySelector
         };
 

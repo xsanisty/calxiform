@@ -15,6 +15,9 @@ class WPCalx_Form_Renderer {
 
     private $components;
 
+    // Variables, named ranges, functions and circular references
+    private $settings;
+
     // Makes the element IDs unique, also when a page shows a calculator twice
     private $prefix;
 
@@ -24,8 +27,14 @@ class WPCalx_Form_Renderer {
     // Calx address by the name used in formulas, in lower case
     private $names = array();
 
+    // Addresses that are set in the builder, by address in lower case
+    private $own_addresses = array();
+
     // Row offset by component ID
     private $table_offsets = array();
+
+    // Name on the page by the name used in formulas, in lower case
+    private $functions = array();
 
     private $has_chart = false;
 
@@ -35,16 +44,38 @@ class WPCalx_Form_Renderer {
     public function __construct($config) {
         $this->components = !empty($config['components']) ? $config['components'] : array();
         $this->prefix = wp_unique_id('wpcalx-');
+        $this->settings = !empty($config['settings']) ? $config['settings'] : array();
+
+        // Calx has one list of functions for the page, the number keeps those of other calculators apart
+        foreach ($this->get($this->settings, 'functions', array()) as $function) {
+            $this->functions[strtolower($function['name'])] = strtoupper($function['name']) . '_' . str_replace('wpcalx-', 'W', $this->prefix);
+        }
+
+        foreach ($this->get($this->settings, 'variables', array()) as $variable) {
+            $this->names[strtolower($variable['name'])] = $this->next_address('variable-' . $variable['name']);
+        }
+
         $this->assign_addresses($this->components);
+
+        // Translate all ranges before adding one, so a range never contains itself
+        $ranges = array();
+        foreach ($this->get($this->settings, 'ranges', array()) as $range) {
+            $ranges[strtolower($range['name'])] = $this->translate($range['range']);
+        }
+        $this->names += $ranges;
     }
 
     /**
      * HTML of the calculator, started by assets/js/frontend.js
      */
     public function render_calculator() {
-        return '<div class="wpcalx-calculator-wrapper"><form class="wpcalx-form">'
-            . $this->render_components($this->components)
-            . '</form></div>';
+        return '<div class="wpcalx-calculator-wrapper">'
+            . $this->tag(
+                'form',
+                array('class' => 'wpcalx-form', 'novalidate' => true, 'data-settings' => $this->script_settings()),
+                $this->render_components($this->components) . $this->render_variables()
+            )
+            . '</div>';
     }
 
     /**
@@ -65,8 +96,7 @@ class WPCalx_Form_Renderer {
             if ($c['type'] === 'table') {
                 $this->assign_table_addresses($c);
             } else {
-                $address = 'FIELD' . (count($this->addresses) + 1);
-                $this->addresses[$c['id']] = $address;
+                $address = $this->own_address($c) ?: $this->next_address($c['id']);
                 $this->names[strtolower($this->get($c, 'name', $c['id']))] = $address;
             }
 
@@ -76,6 +106,25 @@ class WPCalx_Form_Renderer {
 
             $this->assign_addresses($this->get($c, 'components', array()));
         }
+    }
+
+    /**
+     * Address that is set in the builder, null if there is none or it can't be used
+     */
+    private function own_address($c) {
+        $address = strtoupper(trim($this->get($c, 'address')));
+
+        // Rows from TABLE_ROWS are for the tables
+        if (!preg_match('/^[A-Z]{1,3}[1-9]\d{0,3}$/', $address) || isset($this->own_addresses[strtolower($address)])) {
+            return null;
+        }
+
+        $this->own_addresses[strtolower($address)] = $address;
+        return $this->addresses[$c['id']] = $address;
+    }
+
+    private function next_address($id) {
+        return $this->addresses[$id] = 'FIELD' . (count($this->addresses) + 1);
     }
 
     private function assign_table_addresses($c) {
@@ -120,23 +169,122 @@ class WPCalx_Form_Renderer {
     }
 
     /**
-     * Replace the names in a formula with addresses
+     * Replace the names in a formula with addresses, ranges and functions of this calculator
      *
      * @param string $formula
      * @param array  $own_names Names that go first, by lower case name
      */
     private function translate($formula, $own_names = array()) {
-        $names = $own_names + $this->names;
+        $names = $own_names + $this->own_addresses + $this->names;
 
-        // Matches texts to skip them, and names that are not a function
+        // Matches texts to skip them, ranges of addresses, and names with the bracket of a function
         return preg_replace_callback(
-            '/"[^"]*"|(?<![\w.])[a-z_][\w.]*+(?!\s*\()/i',
-            function ($match) use ($names) {
-                $name = strtolower($match[0]);
+            '/"[^"]*"|(?<![\w.])[a-z]{1,3}\d+:[a-z]{1,3}\d+(?!\w)|(?<![\w.])([a-z_][\w.]*+)(\s*\()?/i',
+            function ($match) use ($names, $own_names) {
+                if (!isset($match[1])) {
+                    return $match[0][0] === '"' ? $match[0] : $this->translate_range($match[0], $names, $own_names);
+                }
+
+                $name = strtolower($match[1]);
+                if (isset($match[2])) {
+                    return (isset($this->functions[$name]) ? $this->functions[$name] : $match[1]) . $match[2];
+                }
+
                 return isset($names[$name]) ? $names[$name] : $match[0];
             },
             ltrim(trim($formula), '=')
         );
+    }
+
+    /**
+     * Both ends of a range are fields or both are in a table, also when one of them does not exist
+     */
+    private function translate_range($range, $names, $own_names) {
+        $ends = explode(':', strtolower($range));
+        $in_table = array_intersect_key(array_flip($ends), $own_names);
+
+        if (!$in_table && array_intersect_key(array_flip($ends), $this->own_addresses)) {
+            return strtoupper($range);
+        }
+
+        foreach ($ends as $i => $end) {
+            $ends[$i] = isset($names[$end]) ? $names[$end] : strtoupper($end);
+        }
+
+        return implode(':', $ends);
+    }
+
+    /* ---------- Settings ---------- */
+
+    /**
+     * Settings that frontend.js reads, null if there are none
+     */
+    private function script_settings() {
+        $settings = array();
+
+        foreach ($this->get($this->settings, 'functions', array()) as $function) {
+            $settings['functions'][] = array(
+                'name' => $this->functions[strtolower($function['name'])],
+                'params' => $this->get($function, 'params'),
+                'body' => $this->get($function, 'body'),
+            );
+        }
+
+        $circular = $this->get($this->settings, 'circular', array());
+        if ($this->get($circular, 'mode', 'once') !== 'once') {
+            $settings['circular'] = array(
+                'maxIterations' => max(1, (int) $this->get($circular, 'maxIterations', 100)),
+                'maxChange' => (float) $this->get($circular, 'maxChange', 0.001),
+                'stopWhen' => $circular['mode'] === 'until' ? $this->translate($this->get($circular, 'stopWhen')) : '',
+            );
+        }
+
+        return $settings ? $this->json($settings) : null;
+    }
+
+    /**
+     * Variables are hidden cells
+     */
+    private function render_variables() {
+        $html = '';
+
+        foreach ($this->get($this->settings, 'variables', array()) as $variable) {
+            $value = trim($this->get($variable, 'value'));
+            $is_formula = strpos($value, '=') === 0;
+            $html .= $this->tag('span', array(
+                'data-cell' => $this->addresses['variable-' . $variable['name']],
+                'data-formula' => $is_formula ? $this->translate($value) : null,
+            ), $is_formula ? '' : esc_html($value));
+        }
+
+        return $html === '' ? '' : '<div hidden>' . $html . '</div>';
+    }
+
+    /**
+     * Rules for the conditional formatting of a cell, read by frontend.js
+     */
+    private function conditions($data, $own_names = array()) {
+        $rules = array();
+
+        foreach ($this->get($data, 'conditions', array()) as $rule) {
+            $value = trim($this->get($rule, 'value'));
+            $is_formula = strpos($value, '=') === 0;
+            $rules[] = array(
+                'operator' => $this->get($rule, 'operator'),
+                'value' => $is_formula ? $this->translate($value, $own_names) : $value,
+                'isFormula' => $is_formula,
+                'preset' => sanitize_html_class($this->get($rule, 'preset')),
+            );
+        }
+
+        return $rules ? $this->json($rules) : null;
+    }
+
+    /**
+     * JSON for an attribute. esc_attr() would change an entity in a text otherwise
+     */
+    private function json($data) {
+        return wp_json_encode($data, JSON_HEX_AMP | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
     /* ---------- Helpers ---------- */
@@ -194,17 +342,7 @@ class WPCalx_Form_Renderer {
      * Add the label and help text to an input
      */
     private function field($c, $input, $label_for = true) {
-        $html = '';
-
-        if ($this->get($c, 'label') !== '') {
-            $required = !empty($c['required']) ? ' <span class="wpcalx-required">*</span>' : '';
-            $html .= $this->tag(
-                $label_for ? 'label' : 'div',
-                array('class' => 'wpcalx-label', 'for' => $label_for ? $this->element_id($c) : null),
-                esc_html($c['label']) . $required
-            );
-        }
-
+        $position = $this->label_position($c);
         $class = 'wpcalx-field wpcalx-field-' . $c['type'];
 
         // Tables and charts can be aligned, 'full' needs no class
@@ -212,7 +350,69 @@ class WPCalx_Form_Renderer {
             $class .= ' wpcalx-align-' . $c['align'];
         }
 
-        return $this->tag('div', array('class' => $class), $html . $input . $this->help($c));
+        if ($position !== 'top') {
+            $class .= ' wpcalx-label-' . $position;
+        }
+
+        $label = $position === 'floating' ? '' : $this->label($c, $label_for);
+        $control = $input . $this->help($c);
+
+        if ($position === 'left' || $position === 'right') {
+            $control = $this->tag('div', array('class' => 'wpcalx-control'), $control);
+        }
+
+        return $this->tag('div', array('class' => $class), $label . $control);
+    }
+
+    private function label($c, $label_for = true) {
+        if ($this->get($c, 'label') === '') {
+            return '';
+        }
+
+        $required = !empty($c['required']) ? ' <span class="wpcalx-required">*</span>' : '';
+
+        return $this->tag(
+            $label_for ? 'label' : 'div',
+            array('class' => 'wpcalx-label', 'for' => $label_for ? $this->element_id($c) : null),
+            esc_html($c['label']) . $required
+        );
+    }
+
+    /**
+     * Position of the label: the one of the component, or else of the calculator
+     */
+    private function label_position($c) {
+        $floating = array('text', 'number', 'currency', 'date', 'select', 'result');
+        $others = array('slider', 'radio', 'checkbox');
+
+        if ($this->get($c, 'label') === '' || !in_array($c['type'], array_merge($floating, $others), true)) {
+            return 'top';
+        }
+
+        $position = $this->get($c, 'labelPosition', $this->get($this->settings, 'labelPosition', 'top'));
+
+        if (!in_array($position, array('left', 'right', 'floating', 'hidden'), true)
+            || ($position === 'floating' && !in_array($c['type'], $floating, true))) {
+            return 'top';
+        }
+
+        return $position;
+    }
+
+    /**
+     * Put a floating label on an input. It comes after the input, so the CSS can follow its state
+     */
+    private function with_floating_label($c, $input, $label_for = true) {
+        return $this->label_position($c) === 'floating'
+            ? $this->tag('div', array('class' => 'wpcalx-float'), $input . $this->label($c, $label_for))
+            : $input;
+    }
+
+    /**
+     * A floating label needs a placeholder to know if the input is empty
+     */
+    private function placeholder($c) {
+        return $this->get($c, 'placeholder', $this->label_position($c) === 'floating' ? ' ' : '');
     }
 
     private function help($c) {
@@ -236,15 +436,15 @@ class WPCalx_Form_Renderer {
     /* ---------- Inputs ---------- */
 
     private function render_text($c) {
-        return $this->field($c, $this->tag('input', $this->input_attributes($c, array(
+        return $this->field($c, $this->with_floating_label($c, $this->tag('input', $this->input_attributes($c, array(
             'type' => 'text',
             'data-type' => 'text',
-            'placeholder' => $this->get($c, 'placeholder'),
-        ))));
+            'placeholder' => $this->placeholder($c),
+        )))));
     }
 
     private function render_number($c) {
-        return $this->field($c, $this->number_input($c, $this->get($c, 'step', 1)));
+        return $this->field($c, $this->number_input($c, 1));
     }
 
     private function render_currency($c) {
@@ -255,15 +455,18 @@ class WPCalx_Form_Renderer {
         return $this->field($c, $this->tag('div', array('class' => 'wpcalx-currency'), $after ? $input . $symbol : $symbol . $input));
     }
 
+    /**
+     * @param float $step Increment if the component has none
+     */
     private function number_input($c, $step) {
-        return $this->tag('input', $this->input_attributes($c, array(
+        return $this->with_floating_label($c, $this->tag('input', $this->input_attributes($c, array(
             'type' => 'number',
-            'placeholder' => $this->get($c, 'placeholder'),
+            'placeholder' => $this->placeholder($c),
             'min' => $this->get($c, 'min'),
             'max' => $this->get($c, 'max'),
-            'step' => $step,
+            'step' => $this->get($c, 'step', $step),
             'value' => $this->get($c, 'defaultValue'),
-        )));
+        ))));
     }
 
     private function render_slider($c) {
@@ -287,12 +490,12 @@ class WPCalx_Form_Renderer {
     }
 
     private function render_date($c) {
-        return $this->field($c, $this->tag('input', $this->input_attributes($c, array(
+        return $this->field($c, $this->with_floating_label($c, $this->tag('input', $this->input_attributes($c, array(
             'type' => 'date',
             'min' => $this->get($c, 'minDate'),
             'max' => $this->get($c, 'maxDate'),
             'value' => $this->get($c, 'defaultValue'),
-        ))));
+        )))));
     }
 
     private function render_select($c) {
@@ -304,7 +507,7 @@ class WPCalx_Form_Renderer {
             ), esc_html($option['label']));
         }
 
-        return $this->field($c, $this->tag('select', $this->input_attributes($c, array()), $options));
+        return $this->field($c, $this->with_floating_label($c, $this->tag('select', $this->input_attributes($c, array()), $options)));
     }
 
     private function render_radio($c) {
@@ -369,7 +572,7 @@ class WPCalx_Form_Renderer {
     /* ---------- Results ---------- */
 
     private function render_result($c) {
-        return $this->field($c, $this->tag('div', $this->result_attributes($c, 'wpcalx-result'), ''), false);
+        return $this->field($c, $this->with_floating_label($c, $this->tag('div', $this->result_attributes($c, 'wpcalx-result'), ''), false), false);
     }
 
     private function render_display($c) {
@@ -391,6 +594,7 @@ class WPCalx_Form_Renderer {
             'data-cell' => $this->addresses[$c['id']],
             'data-formula' => $this->translate($this->get($c, 'formula')),
             'data-format' => $data_format,
+            'data-conditions' => $this->conditions($c),
         );
     }
 
@@ -423,6 +627,7 @@ class WPCalx_Form_Renderer {
                 $body .= $this->tag('td', $this->cell_attributes($data) + array(
                     'data-cell' => $this->move_down($cell, $offset),
                     'data-formula' => $formula === '' ? null : $this->translate($formula, $own_names),
+                    'data-conditions' => $this->conditions($data, $own_names),
                 ), $formula === '' ? esc_html($this->get($data, 'text')) : '');
             }
             $body .= '</tr>';
@@ -482,7 +687,7 @@ class WPCalx_Form_Renderer {
             $size .= '; height: ' . (int) $this->get($c, 'height', 300) . 'px';
         }
 
-        $html = $this->tag('div', array('class' => 'wpcalx-chart', 'style' => $size, 'data-chart' => wp_json_encode($chart)),
+        $html = $this->tag('div', array('class' => 'wpcalx-chart', 'style' => $size, 'data-chart' => $this->json($chart)),
             '<canvas></canvas><div hidden>' . $values . '</div>');
 
         return $this->field($c, $html, false);

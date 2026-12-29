@@ -65,7 +65,7 @@ describe('Saving', () => {
 
     test('a loaded calculator is saved unchanged', async () => {
         await manager.save();
-        expect(JSON.parse(request.data.config)).toEqual({ components });
+        expect(JSON.parse(request.data.config)).toEqual({ settings: builder.settings, components });
     });
 
     test('saves the order and the place shown on the canvas', () => {

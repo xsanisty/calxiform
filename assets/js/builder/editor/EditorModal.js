@@ -2,7 +2,11 @@
  * EditorModal - Manages component editing modal
  */
 
-import { DOMUtils } from '../utils/DOMUtils.js';import { ValidationUtils } from '../utils/ValidationUtils.js';
+import { DOMUtils } from '../utils/DOMUtils.js';
+import { ValidationUtils } from '../utils/ValidationUtils.js';
+import { createCodeEditor } from '../utils/CodeEditor.js';
+import { OPTION_COLUMNS, CONDITION_COLUMNS, renderList, attachLists, readLists } from '../utils/ListField.js';
+
 export class EditorModal {
     constructor() {
         this.modal = null;
@@ -202,6 +206,8 @@ export class EditorModal {
         const body = this.modal.querySelector('.wpcalx-edit-modal-body');
         if (!body) return;
 
+        attachLists(body);
+
         // Handle conditional field visibility
         body.querySelectorAll('[data-conditional-field]').forEach(field => {
             const targetFieldName = field.dataset.conditionalField;
@@ -339,40 +345,8 @@ export class EditorModal {
      * Initialize CodeMirror for formula fields
      */
     initializeCodeMirror() {
-        // Check if CodeMirror is available
-        if (typeof CodeMirror === 'undefined') {
-            console.warn('CodeMirror not loaded - formula fields will use plain textarea');
-            return;
-        }
-
-        const body = this.modal.querySelector('.wpcalx-edit-modal-body');
-        if (!body) return;
-
-        // Initialize CodeMirror for all formula textareas
-        body.querySelectorAll('.wpcalx-formula-textarea').forEach(textarea => {
-            const cm = CodeMirror.fromTextArea(textarea, {
-                mode: 'javascript',
-                lineNumbers: true,
-                lineWrapping: true,
-                theme: 'default',
-                indentUnit: 2,
-                tabSize: 2,
-                matchBrackets: true,
-                autoCloseBrackets: true,
-                viewportMargin: Infinity,
-                extraKeys: {
-                    'Ctrl-Space': 'autocomplete'
-                }
-            });
-
-            // Store CodeMirror instance for later access
-            textarea.nextSibling.CodeMirror = cm;
-
-            // Update textarea on change
-            cm.on('change', () => {
-                cm.save();
-            });
-        });
+        this.modal.querySelectorAll('.wpcalx-edit-modal-body .wpcalx-formula-textarea')
+            .forEach(textarea => createCodeEditor(textarea));
     }
 
     /**
@@ -498,7 +472,11 @@ export class EditorModal {
                 break;
 
             case 'options-list':
-                inputHTML = this.renderOptionsListField(name, value);
+                inputHTML = renderList(name, OPTION_COLUMNS, value, 'Add Option');
+                break;
+
+            case 'conditions':
+                inputHTML = renderList(name, CONDITION_COLUMNS, value, 'Add Condition');
                 break;
 
             default:
@@ -527,92 +505,6 @@ export class EditorModal {
         }
 
         return fieldHTML;
-    }
-
-    /**
-     * Render options list field (for select, radio, checkbox)
-     * @param {string} name - Field name
-     * @param {Array} options - Current options
-     * @returns {string} Field HTML
-     */
-    renderOptionsListField(name, options = []) {
-        let html = `
-            <div class="wpcalx-options-list" data-field-name="${name}">
-                <div class="wpcalx-options-items">
-        `;
-
-        options.forEach((opt, index) => {
-            html += `
-                <div class="wpcalx-option-item" data-index="${index}">
-                    <input type="text"
-                           name="${name}[${index}][label]"
-                           value="${DOMUtils.escapeHtml(opt.label || '')}"
-                           placeholder="Label"
-                           class="wpcalx-option-label">
-                    <input type="text"
-                           name="${name}[${index}][value]"
-                           value="${DOMUtils.escapeHtml(opt.value || opt.label || '')}"
-                           placeholder="Value"
-                           class="wpcalx-option-value">
-                    <button type="button" class="button button-small wpcalx-option-remove" title="Remove">
-                        <span class="dashicons dashicons-trash"></span>
-                    </button>
-                </div>
-            `;
-        });
-
-        html += `
-                </div>
-                <button type="button" class="button button-secondary wpcalx-option-add">Add Option</button>
-            </div>
-        `;
-
-        return html;
-    }
-
-    /**
-     * Render data series field (for charts)
-     * @param {string} name - Field name
-     * @param {Array} series - Current series
-     * @returns {string} Field HTML
-     */
-    renderDataSeriesField(name, series = []) {
-        let html = `
-            <div class="wpcalx-data-series" data-field-name="${name}">
-                <div class="wpcalx-series-items">
-        `;
-
-        series.forEach((item, index) => {
-            html += `
-                <div class="wpcalx-series-item" data-index="${index}">
-                    <input type="text"
-                           name="${name}[${index}][label]"
-                           value="${DOMUtils.escapeHtml(item.label || '')}"
-                           placeholder="Label"
-                           class="wpcalx-series-label">
-                    <input type="text"
-                           name="${name}[${index}][formula]"
-                           value="${DOMUtils.escapeHtml(item.formula || item.value || '')}"
-                           placeholder="Value/Formula"
-                           class="wpcalx-series-formula">
-                    <input type="color"
-                           name="${name}[${index}][color]"
-                           value="${item.color || '#3498db'}"
-                           class="wpcalx-series-color">
-                    <button type="button" class="button button-small wpcalx-series-remove" title="Remove">
-                        <span class="dashicons dashicons-trash"></span>
-                    </button>
-                </div>
-            `;
-        });
-
-        html += `
-                </div>
-                <button type="button" class="button button-secondary wpcalx-series-add">Add Series</button>
-            </div>
-        `;
-
-        return html;
     }
 
     /**
@@ -708,43 +600,13 @@ export class EditorModal {
             }
         });
 
-        // Handle options lists
-        const optionLists = form.querySelectorAll('.wpcalx-options-list');
-        optionLists.forEach(list => {
-            const fieldName = list.dataset.fieldName;
-            const options = [];
+        const lists = readLists(form);
 
-            list.querySelectorAll('.wpcalx-option-item').forEach(item => {
-                const label = item.querySelector('.wpcalx-option-label')?.value;
-                const value = item.querySelector('.wpcalx-option-value')?.value;
-
-                if (label || value) {
-                    options.push({ label, value: value || label });
-                }
-            });
-
-            data[fieldName] = options;
+        // An option without a value uses its label
+        lists.options?.forEach(option => {
+            option.value = option.value || option.label;
         });
 
-        // Handle data series
-        const dataSeries = form.querySelectorAll('.wpcalx-data-series');
-        dataSeries.forEach(series => {
-            const fieldName = series.dataset.fieldName;
-            const items = [];
-
-            series.querySelectorAll('.wpcalx-series-item').forEach(item => {
-                const label = item.querySelector('.wpcalx-series-label')?.value;
-                const formula = item.querySelector('.wpcalx-series-formula')?.value;
-                const color = item.querySelector('.wpcalx-series-color')?.value;
-
-                if (label || formula) {
-                    items.push({ label, formula: formula || label, color });
-                }
-            });
-
-            data[fieldName] = items;
-        });
-
-        return data;
+        return { ...data, ...lists };
     }
 }

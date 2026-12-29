@@ -81,10 +81,9 @@ export class PreviewRenderer {
     }
 
     /**
-     * Show the components, saved or not
-     * @param {Array<Object>} components - Components as they are saved
+     * Show the calculator with the changes that are not saved
      */
-    async open(components) {
+    async open() {
         const opened = ++this.opened;
 
         this.modal.classList.add('is-loading');
@@ -93,7 +92,8 @@ export class PreviewRenderer {
 
         try {
             const { html } = await this.configManager.request('wpcalx_preview_calculator', {
-                config: JSON.stringify({ components })
+                id: this.configManager.calculatorId,
+                config: JSON.stringify(this.configManager.getConfig())
             });
 
             // It can be closed while it loads

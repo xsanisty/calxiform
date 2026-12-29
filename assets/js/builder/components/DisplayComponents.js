@@ -6,9 +6,23 @@ import { BaseComponent } from './BaseComponent.js';
 import { DOMUtils } from '../utils/DOMUtils.js';
 
 /**
+ * What the result and the display have in common
+ */
+class CalculatedComponent extends BaseComponent {
+    getInfo(format) {
+        const { conditions } = this.config;
+        return [
+            DOMUtils.escapeHtml(this.getReference()),
+            format,
+            conditions?.length && 'conditional formatting'
+        ].filter(Boolean).join(', ');
+    }
+}
+
+/**
  * Result Component (displays calculated value)
  */
-export class ResultComponent extends BaseComponent {
+export class ResultComponent extends CalculatedComponent {
     getType() {
         return 'result';
     }
@@ -56,7 +70,7 @@ export class ResultComponent extends BaseComponent {
                     <div class="wpcalx-result-preview">
                         <strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}
                     </div>
-                    <div class="wpcalx-field-info">Format: ${format}</div>
+                    <div class="wpcalx-field-info">${this.getInfo(`Format: ${format}`)}</div>
                 </div>
             </div>
         `;
@@ -73,6 +87,15 @@ export class ResultComponent extends BaseComponent {
                         label: 'Label',
                         value: this.config.label || ''
                     },
+                    this.getLabelPositionField(),
+                    {
+                        type: 'text',
+                        name: 'name',
+                        label: 'Name',
+                        value: this.config.name || '',
+                        helpText: 'Optional, lets other formulas use this result'
+                    },
+                    this.getAddressField(),
                     {
                         type: 'text',
                         name: 'helpText',
@@ -118,42 +141,31 @@ export class ResultComponent extends BaseComponent {
                         value: this.config.decimals !== undefined ? this.config.decimals : 2
                     }
                 ]
+            },
+            {
+                title: 'Conditional Formatting',
+                fields: [
+                    {
+                        type: 'conditions',
+                        name: 'conditions',
+                        value: this.config.conditions,
+                        helpText: 'The first condition that is met is used. A formula can compare with other fields, such as =income',
+                        width: 'full'
+                    }
+                ]
             }
         ];
     }
 
-    onUpdate(element, oldConfig, newConfig) {
-        // Update title
-        const title = element.querySelector('.wpcalx-component-title');
-        if (title) {
-            title.textContent = newConfig.label || 'Result';
-        }
-
-        const preview = element.querySelector('.wpcalx-component-preview');
-        if (preview) {
-            // Update formula display
-            const resultPreview = preview.querySelector('.wpcalx-result-preview');
-            if (resultPreview) {
-                const formula = newConfig.formula || '';
-                resultPreview.innerHTML = `<strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}`;
-            }
-
-            // Update format info
-            const infoDiv = preview.querySelector('.wpcalx-field-info');
-            if (infoDiv) {
-                const format = newConfig.format || 'number';
-                infoDiv.textContent = `Format: ${format}`;
-            }
-        }
-
-        return true; // Handled update
+    onUpdate() {
+        return false; // Draw it again with all settings
     }
 }
 
 /**
  * Display Component (displays calculated value without label)
  */
-export class DisplayComponent extends BaseComponent {
+export class DisplayComponent extends CalculatedComponent {
     getType() {
         return 'display';
     }
@@ -201,7 +213,7 @@ export class DisplayComponent extends BaseComponent {
                     <div class="wpcalx-result-preview">
                         <strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}
                     </div>
-                    <div class="wpcalx-field-info">Format: ${format} (inline display)</div>
+                    <div class="wpcalx-field-info">${this.getInfo(`Format: ${format} (inline display)`)}</div>
                 </div>
             </div>
         `;
@@ -219,6 +231,14 @@ export class DisplayComponent extends BaseComponent {
                         value: this.config.label || '',
                         helpText: 'Internal label, not shown to users'
                     },
+                    {
+                        type: 'text',
+                        name: 'name',
+                        label: 'Name',
+                        value: this.config.name || '',
+                        helpText: 'Optional, lets other formulas use this result'
+                    },
+                    this.getAddressField(),
                     {
                         type: 'formula',
                         name: 'formula',
@@ -260,34 +280,23 @@ export class DisplayComponent extends BaseComponent {
                         helpText: 'Custom CSS class for styling'
                     }
                 ]
+            },
+            {
+                title: 'Conditional Formatting',
+                fields: [
+                    {
+                        type: 'conditions',
+                        name: 'conditions',
+                        value: this.config.conditions,
+                        helpText: 'The first condition that is met is used. A formula can compare with other fields, such as =income',
+                        width: 'full'
+                    }
+                ]
             }
         ];
     }
 
-    onUpdate(element, oldConfig, newConfig) {
-        // Update title
-        const title = element.querySelector('.wpcalx-component-title');
-        if (title) {
-            title.textContent = newConfig.label || 'Display';
-        }
-
-        const preview = element.querySelector('.wpcalx-component-preview');
-        if (preview) {
-            // Update formula display
-            const resultPreview = preview.querySelector('.wpcalx-result-preview');
-            if (resultPreview) {
-                const formula = newConfig.formula || '';
-                resultPreview.innerHTML = `<strong>Formula:</strong> ${DOMUtils.escapeHtml(formula || 'Not set')}`;
-            }
-
-            // Update format info
-            const infoDiv = preview.querySelector('.wpcalx-field-info');
-            if (infoDiv) {
-                const format = newConfig.format || 'number';
-                infoDiv.textContent = `Format: ${format} (inline display)`;
-            }
-        }
-
-        return true; // Handled update
+    onUpdate() {
+        return false; // Draw it again with all settings
     }
 }

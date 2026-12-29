@@ -79,7 +79,7 @@ export class TableComponent extends BaseComponent {
         const renderCell = (tag, data, text, emptyText) => {
             const content = DOMUtils.escapeHtml(text || emptyText);
             const className = text ? '' : 'wpcalx-table-preview-empty';
-            return `<${tag} class="${className}" style="${DOMUtils.buildStyle(data.style)}" title="${content.replace(/"/g, '&quot;')}">${content}</${tag}>`;
+            return `<${tag} class="${className}" style="${DOMUtils.buildStyle(data.style)}" title="${content}">${content}</${tag}>`;
         };
 
         const columns = Array.from({ length: cols }, (_, col) => col);

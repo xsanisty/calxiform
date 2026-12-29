@@ -6,7 +6,7 @@ import { jest } from '@jest/globals';
 import { PreviewRenderer } from '../preview/PreviewRenderer.js';
 import { DOMUtils } from '../utils/DOMUtils.js';
 
-const components = [{ id: 'comp-1', type: 'number', name: 'price' }];
+const config = { settings: {}, components: [{ id: 'comp-1', type: 'number', name: 'price' }] };
 
 describe('PreviewRenderer', () => {
     let preview, configManager;
@@ -14,7 +14,7 @@ describe('PreviewRenderer', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
         DOMUtils.showNotification = jest.fn();
-        configManager = { request: jest.fn(async () => ({ html: '<p>Calculator</p>' })) };
+        configManager = { calculatorId: 5, getConfig: () => config, request: jest.fn(async () => ({ html: '<p>Calculator</p>' })) };
         preview = new PreviewRenderer(configManager);
     });
 
@@ -26,10 +26,11 @@ describe('PreviewRenderer', () => {
     });
 
     test('shows the page made by WordPress', async () => {
-        await preview.open(components);
+        await preview.open();
 
         expect(configManager.request).toHaveBeenCalledWith('wpcalx_preview_calculator', {
-            config: JSON.stringify({ components })
+            id: 5,
+            config: JSON.stringify(config)
         });
         expect(preview.isOpen()).toBe(true);
         expect(preview.frame.srcdoc).toBe('<p>Calculator</p>');
@@ -38,7 +39,7 @@ describe('PreviewRenderer', () => {
     test('shows a message and stays closed after an error', async () => {
         jest.spyOn(console, 'error').mockImplementation(() => {});
         configManager.request = async () => { throw new Error('Forbidden'); };
-        await preview.open(components);
+        await preview.open();
 
         expect(preview.isOpen()).toBe(false);
         expect(DOMUtils.showNotification).toHaveBeenCalledWith(expect.stringContaining('Forbidden'), 'error');
@@ -50,7 +51,7 @@ describe('PreviewRenderer', () => {
         ['the backdrop', p => p.modal.click()],
         ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))]
     ])('closes with %s', async (name, close) => {
-        await preview.open(components);
+        await preview.open();
         close(preview);
 
         expect(preview.isOpen()).toBe(false);
@@ -58,7 +59,7 @@ describe('PreviewRenderer', () => {
     });
 
     test('shows a spinner until the calculator is loaded', async () => {
-        const opening = preview.open(components);
+        const opening = preview.open();
         expect(preview.isOpen()).toBe(true);
         expect(preview.modal.classList.contains('is-loading')).toBe(true);
 
@@ -68,7 +69,7 @@ describe('PreviewRenderer', () => {
     });
 
     test('stays closed when it is closed while loading', async () => {
-        const opening = preview.open(components);
+        const opening = preview.open();
         preview.close();
         await opening;
 
@@ -77,7 +78,7 @@ describe('PreviewRenderer', () => {
     });
 
     test('stays open after a click inside', async () => {
-        await preview.open(components);
+        await preview.open();
         preview.modal.querySelector('h3').click();
 
         expect(preview.isOpen()).toBe(true);

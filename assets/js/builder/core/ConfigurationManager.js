@@ -4,7 +4,7 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 
-// Fields of the calculator settings, see admin/views/calculator-builder.php
+// Hidden fields with the calculator settings, see admin/views/calculator-builder.php
 const SETTINGS = {
     name: '#wpcalx-calculator-name',
     shortcode: '#wpcalx-calculator-shortcode',
@@ -33,11 +33,33 @@ export class ConfigurationManager {
     }
 
     /**
+     * Change the calculator settings on the page
+     * @param {Object} settings - Name, shortcode and description
+     */
+    writeSettings(settings) {
+        Object.entries(SETTINGS).forEach(([key, selector]) => {
+            document.querySelector(selector).value = settings[key];
+        });
+
+        const title = document.getElementById('wpcalx-calculator-title');
+        if (title) title.textContent = settings.name;
+    }
+
+    /**
+     * The calculator as it is saved
+     * @returns {Object} Settings for the formulas and components
+     */
+    getConfig() {
+        const { settings, components } = this.builder.buildConfiguration();
+        return { settings, components };
+    }
+
+    /**
      * Everything that is saved, as text to compare
-     * @returns {string} Settings and components
+     * @returns {string} Calculator settings and configuration
      */
     getContent() {
-        return JSON.stringify([this.readSettings(), this.builder.buildConfiguration().components]);
+        return JSON.stringify([this.readSettings(), this.getConfig()]);
     }
 
     /**
@@ -74,14 +96,12 @@ export class ConfigurationManager {
                 ).join('; '));
             }
 
-            const { components } = this.builder.buildConfiguration();
-
             const content = this.getContent();
 
             const result = await this.request('wpcalx_save_calculator', {
                 id: this.calculatorId,
                 ...settings,
-                config: JSON.stringify({ components })
+                config: JSON.stringify(this.getConfig())
             });
 
             // Changes made during the request stay unsaved
@@ -109,6 +129,7 @@ export class ConfigurationManager {
                 name: calculator.name,
                 description: calculator.description,
                 // Older versions saved the list of components only
+                settings: parsed.settings,
                 components: Array.isArray(parsed) ? parsed : parsed.components || []
             };
 

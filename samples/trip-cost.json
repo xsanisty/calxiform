@@ -112,23 +112,25 @@
             "format": "number",
             "currencySymbol": "$",
             "decimals": 0,
+            "name": "nights",
             "column": 0
           },
           {
             "id": "comp-13",
             "type": "result",
             "label": "Total",
-            "formula": "flight*travellers + MAX(0, homecoming-departure)*hotel + (MAX(0, homecoming-departure)+1)*meals*travellers",
+            "formula": "flight*travellers + nights*hotel + (nights+1)*meals*travellers",
             "format": "currency",
             "currencySymbol": "$",
             "decimals": 2,
+            "name": "total",
             "column": 1
           },
           {
             "id": "comp-14",
             "type": "result",
             "label": "Per person",
-            "formula": "(flight*travellers + MAX(0, homecoming-departure)*hotel + (MAX(0, homecoming-departure)+1)*meals*travellers)/travellers",
+            "formula": "total/travellers",
             "format": "currency",
             "currencySymbol": "$",
             "decimals": 2,

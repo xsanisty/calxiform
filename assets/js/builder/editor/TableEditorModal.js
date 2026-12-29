@@ -5,6 +5,7 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { CellUtils } from '../utils/CellUtils.js';
+import { CONDITION_COLUMNS, renderList, attachLists, readLists } from '../utils/ListField.js';
 
 export class TableEditorModal {
     constructor(component, parentModal) {
@@ -225,6 +226,12 @@ export class TableEditorModal {
                         <div class="wpcalx-editor-tabs">
                             <button type="button" class="wpcalx-tab-btn active" data-tab="content">Content</button>
                             <button type="button" class="wpcalx-tab-btn" data-tab="style">Style</button>
+                            <button type="button" class="wpcalx-tab-btn" data-tab="conditions">Conditions</button>
+                        </div>
+
+                        <div class="wpcalx-tab-content" data-tab-content="conditions">
+                            ${renderList('conditions', CONDITION_COLUMNS, cellData.conditions, 'Add Condition')}
+                            <p class="wpcalx-field-help">The first condition that is met is used</p>
                         </div>
 
                         <div class="wpcalx-tab-content active" data-tab-content="content">
@@ -430,6 +437,8 @@ export class TableEditorModal {
     attachCellEditorHandlers(cellRef) {
         if (!this.currentCellEditor) return;
 
+        attachLists(this.currentCellEditor);
+
         // Tab switching
         const tabBtns = this.currentCellEditor.querySelectorAll('.wpcalx-tab-btn');
         tabBtns.forEach(btn => {
@@ -558,6 +567,8 @@ export class TableEditorModal {
             this.component.config.cells = {};
         }
 
+        const { conditions } = readLists(this.currentCellEditor);
+
         // Save cell data
         this.component.config.cells[cellRef] = {
             text: text,
@@ -569,7 +580,8 @@ export class TableEditorModal {
                 align: align,
                 weight: weight,
                 fontStyle: fontStyle
-            }
+            },
+            ...(conditions?.length ? { conditions } : {})
         };
     }
 

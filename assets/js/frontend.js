@@ -6,6 +6,7 @@ jQuery(function($) {
 
     $('.wpcalx-form').each(function() {
         var form = this;
+        var settings = JSON.parse(form.dataset.settings || '{}');
 
         // Give radio buttons and checkboxes their first value before Calx reads it
         form.querySelectorAll('.wpcalx-choices').forEach(function(group) {
@@ -31,11 +32,28 @@ jQuery(function($) {
             return this.value === '';
         });
 
-        $(form).calx({ formatters: createFormatters(form) });
+        $(form).calx({
+            formatters: createFormatters(form),
+            functions: createFunctions(settings.functions || [])
+        });
+
+        var sheet = $(form).calx('getSheet');
+
+        if (settings.circular) {
+            sheet.configureCircularReference(createCircularSettings(sheet, settings.circular));
+            $(form).calx('calculate');
+        }
         emptyFields.val('');
 
         var drawCharts = createCharts(form);
-        $(form).on('input change', drawCharts);
+        var formatCells = createConditions(form, sheet);
+        formatCells();
+
+        // After Calx has calculated
+        $(form).on('input change', function() {
+            drawCharts();
+            formatCells();
+        });
 
         // Enter would load the page again
         form.addEventListener('submit', function(event) {
@@ -96,6 +114,101 @@ jQuery(function($) {
         });
 
         return formatters;
+    }
+
+    /**
+     * Functions written in the formula settings
+     */
+    function createFunctions(list) {
+        var functions = {};
+
+        list.forEach(function(item) {
+            var params = item.params.split(',').filter(function(param) {
+                return param.trim();
+            });
+            var body = /\breturn\b/.test(item.body) ? item.body : 'return (' + item.body + ');';
+
+            try {
+                functions[item.name] = new Function(params.join(','), body);
+            } catch (error) {
+                // Formulas that use it show #NAME?
+                console.error('WP CalxJS: function ' + item.name, error);
+            }
+        });
+
+        return functions;
+    }
+
+    function createCircularSettings(sheet, circular) {
+        var options = {
+            enabled: true,
+            maxIterations: circular.maxIterations,
+            maxChange: circular.maxChange
+        };
+
+        if (circular.stopWhen) {
+            options.stopWhen = function() {
+                return sheet.eval(circular.stopWhen) === true;
+            };
+        }
+
+        return options;
+    }
+
+    /**
+     * Conditional formatting
+     * @returns {Function} Applies it to the current values
+     */
+    function createConditions(form, sheet) {
+        var cells = Array.from(form.querySelectorAll('[data-conditions]'), function(element) {
+            return { element: element, rules: JSON.parse(element.dataset.conditions) };
+        });
+
+        return function() {
+            cells.forEach(function(cell) {
+                var value = sheet.getCell(cell.element.dataset.cell).value;
+
+                // The first rule that is met
+                var rule = cell.rules.find(function(rule) {
+                    return isMet(value, rule.operator, rule.isFormula ? sheet.eval(rule.value) : rule.value);
+                });
+
+                cell.rules.forEach(function(other) {
+                    cell.element.classList.toggle('wpcalx-format-' + other.preset, !!rule && rule.preset === other.preset);
+                });
+            });
+        };
+    }
+
+    function isMet(value, operator, expected) {
+        var a = toNumber(value);
+        var b = toNumber(expected);
+        var numbers = !isNaN(a) && !isNaN(b);
+        var text = String(value === null || value === undefined ? '' : value).toLowerCase();
+        var expectedText = String(expected).toLowerCase();
+        var equal = numbers ? a === b : text === expectedText;
+
+        switch (operator) {
+            case '<': return numbers && a < b;
+            case '<=': return numbers && a <= b;
+            case '>': return numbers && a > b;
+            case '>=': return numbers && a >= b;
+            case '=': return equal;
+            case '!=': return !equal;
+            case 'contains': return expectedText !== '' && text.indexOf(expectedText) !== -1;
+        }
+
+        return false;
+    }
+
+    /**
+     * Number of a value such as 12, "12" or "12%", otherwise NaN
+     */
+    function toNumber(value) {
+        var text = String(value === null || value === undefined ? '' : value).trim();
+        if (text === '') return NaN;
+
+        return text.slice(-1) === '%' ? Number(text.slice(0, -1)) / 100 : Number(text);
     }
 
     /**

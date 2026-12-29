@@ -9,6 +9,8 @@ import { CalxBuilder } from './core/CalxBuilder.js';
 import { DragDropManager } from './core/DragDropManager.js';
 import { ConfigurationManager } from './core/ConfigurationManager.js';
 import { EditorModal } from './editor/EditorModal.js';
+import { CalculatorSettingsModal } from './editor/CalculatorSettingsModal.js';
+import { SettingsModal } from './editor/SettingsModal.js';
 import { PreviewRenderer } from './preview/PreviewRenderer.js';
 import { DOMUtils } from './utils/DOMUtils.js';
 
@@ -47,9 +49,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
         // Setup toolbar buttons
         setupToolbar(builder, configManager, previewRenderer);
 
-        // Setup calculator settings toggle
-        setupSettingsToggle();
-
         // Load existing configuration from page
         loadExistingConfig(builder, configManager);
         configManager.markClean();
@@ -70,35 +69,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
         };
 
         console.log('WPCalx Builder initialized successfully');
-    }
-
-    /**
-     * Setup calculator settings toggle
-     */
-    function setupSettingsToggle() {
-        const settingsHeader = document.querySelector('.wpcalx-settings-header');
-        if (settingsHeader) {
-            settingsHeader.addEventListener('click', function() {
-                const content = document.querySelector('.wpcalx-settings-content');
-                const toggle = document.querySelector('.wpcalx-settings-toggle');
-
-                if (content) {
-                    if (content.style.display === 'none' || content.style.display === '') {
-                        content.style.display = 'block';
-                        if (toggle) {
-                            toggle.classList.remove('dashicons-arrow-down-alt2');
-                            toggle.classList.add('dashicons-arrow-up-alt2');
-                        }
-                    } else {
-                        content.style.display = 'none';
-                        if (toggle) {
-                            toggle.classList.remove('dashicons-arrow-up-alt2');
-                            toggle.classList.add('dashicons-arrow-down-alt2');
-                        }
-                    }
-                }
-            });
-        }
     }
 
     /**
@@ -143,10 +113,11 @@ import { DOMUtils } from './utils/DOMUtils.js';
                         return;
                     }
 
-                    if (components.length > 0) {
+                    if (components.length > 0 || parsed.settings) {
                         const config = {
                             name: '',
                             description: '',
+                            settings: parsed.settings,
                             components: components
                         };
 
@@ -197,16 +168,21 @@ import { DOMUtils } from './utils/DOMUtils.js';
         const previewBtn = document.getElementById('wpcalx-preview-calc');
         if (previewBtn) {
             previewBtn.addEventListener('click', () => {
-                const { components } = builder.buildConfiguration();
-
-                if (components.length === 0) {
+                if (configManager.getConfig().components.length === 0) {
                     DOMUtils.showNotification('Add some components first', 'info');
                     return;
                 }
 
-                previewRenderer.open(components);
+                previewRenderer.open();
             });
         }
+
+        // Settings buttons
+        const calculatorSettings = new CalculatorSettingsModal(configManager);
+        document.getElementById('wpcalx-calculator-settings')?.addEventListener('click', () => calculatorSettings.open());
+
+        const settingsModal = new SettingsModal(builder);
+        document.getElementById('wpcalx-formula-settings')?.addEventListener('click', () => settingsModal.open());
 
         // Clear button
         const clearBtn = document.getElementById('wpcalx-clear-btn');

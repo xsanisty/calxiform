@@ -2,6 +2,14 @@
   "name": "Sample: Monthly budget",
   "description": "Income and spending, with a chart of where the money goes.",
   "config": {
+    "settings": {
+      "ranges": [
+        {
+          "name": "costs",
+          "range": "housing, insurance, food, transport, other"
+        }
+      ]
+    },
     "components": [
       {
         "id": "comp-1",
@@ -101,7 +109,7 @@
             "id": "comp-11",
             "type": "result",
             "label": "Total spending",
-            "formula": "SUM(housing, insurance, food, transport, other)",
+            "formula": "SUM(costs)",
             "format": "currency",
             "currencySymbol": "$",
             "decimals": 2,
@@ -111,17 +119,30 @@
             "id": "comp-12",
             "type": "result",
             "label": "Left over",
-            "formula": "income - SUM(housing, insurance, food, transport, other)",
+            "formula": "income - SUM(costs)",
             "format": "currency",
             "currencySymbol": "$",
             "decimals": 2,
+            "name": "left_over",
+            "conditions": [
+              {
+                "operator": "<",
+                "value": "0",
+                "preset": "bad"
+              },
+              {
+                "operator": ">",
+                "value": "0",
+                "preset": "good"
+              }
+            ],
             "column": 0
           },
           {
             "id": "comp-13",
             "type": "result",
             "label": "Left over, share of income",
-            "formula": "IF(income>0, (income - SUM(housing, insurance, food, transport, other))/income, 0)",
+            "formula": "IF(income>0, left_over/income, 0)",
             "format": "percentage",
             "currencySymbol": "$",
             "decimals": 1,

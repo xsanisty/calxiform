@@ -14,7 +14,7 @@ export const DOMUtils = {
         }
         const div = document.createElement('div');
         div.textContent = text;
-        return div.innerHTML;
+        return div.innerHTML.replace(/"/g, '&quot;'); // Also safe in an attribute
     },
 
     /**

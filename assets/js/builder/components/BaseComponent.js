@@ -6,6 +6,15 @@
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
 
+// Where the label is shown. Styled in assets/css/frontend.css
+export const LABEL_POSITIONS = [
+    { value: 'top', label: 'Above' },
+    { value: 'left', label: 'Left' },
+    { value: 'right', label: 'Right' },
+    { value: 'floating', label: 'Floating, inside the field' },
+    { value: 'hidden', label: 'Hidden' }
+];
+
 export class BaseComponent {
     #element;
 
@@ -287,6 +296,69 @@ export class BaseComponent {
     }
 
     /**
+     * How formulas can refer to the component, shown on the canvas
+     * @param {Object} config - Configuration
+     * @returns {string} Name and cell address
+     */
+    getReference({ name, address } = this.config) {
+        return [name && `Name: ${name}`, address && `Cell: ${address.toUpperCase()}`].filter(Boolean).join(', ');
+    }
+
+    /**
+     * Show the changed name and cell address on the canvas
+     * @param {HTMLElement} element - Component on the canvas
+     * @param {Object} newConfig - Changed configuration
+     */
+    updateReference(element, newConfig) {
+        const reference = element.querySelector('.wpcalx-field-name');
+        if (reference) reference.textContent = this.getReference(newConfig);
+    }
+
+    /**
+     * Editor field for the cell address
+     * @returns {Object} Field
+     */
+    getAddressField() {
+        return {
+            type: 'text',
+            name: 'address',
+            label: 'Cell Address',
+            value: this.config.address || '',
+            helpText: 'Optional, lets formulas use a cell such as A1 or a range such as A1:A5'
+        };
+    }
+
+    /**
+     * Editor field for the increment of a number
+     * @param {number} standard - Increment if none is set
+     * @returns {Object} Field
+     */
+    getStepField(standard = 1) {
+        return {
+            type: 'number',
+            name: 'step',
+            label: 'Increment',
+            value: this.config.step || standard,
+            helpText: 'How much one step of the arrows or slider changes the value, such as 0.5 or 100'
+        };
+    }
+
+    /**
+     * Editor field for the place of the label
+     * @returns {Object} Field
+     */
+    getLabelPositionField() {
+        return {
+            type: 'select',
+            name: 'labelPosition',
+            label: 'Label Position',
+            value: this.config.labelPosition || '',
+            options: [{ value: '', label: 'Default' }, ...LABEL_POSITIONS],
+            helpText: 'The default is set in Calculator Settings'
+        };
+    }
+
+    /**
      * Get common editor fields (label, name, etc.)
      * @returns {Object} Common fields group
      */
@@ -300,6 +372,7 @@ export class BaseComponent {
                     label: 'Label',
                     value: this.config.label || ''
                 },
+                this.getLabelPositionField(),
                 {
                     type: 'text',
                     name: 'name',
@@ -307,6 +380,7 @@ export class BaseComponent {
                     value: this.config.name || '',
                     helpText: 'Unique identifier for calculations (no spaces)'
                 },
+                this.getAddressField(),
                 {
                     type: 'text',
                     name: 'placeholder',

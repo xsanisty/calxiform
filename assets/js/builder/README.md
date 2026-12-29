@@ -131,6 +131,34 @@ configManager.importJSON(jsonString);
 configManager.setupAutoSave(120000); // 2 minutes
 ```
 
+### Settings dialogs
+
+`CalculatorSettingsModal` has the name, shortcode, description and label position, `SettingsModal` the formula settings. Both extend `SettingsDialog`. These settings are saved next to the components:
+
+```javascript
+{
+    settings: {
+        labelPosition: 'top',                                    // 'left', 'right', 'floating' or 'hidden'
+        variables: [{ name: 'tax', value: '0.1' }],              // or value: '=price * 2'
+        ranges: [{ name: 'costs', range: 'T1_B1:T1_B4' }],       // or range: 'housing, food'
+        functions: [{ name: 'DISCOUNT', params: 'price, percent', body: 'price * (1 - percent)' }],
+        circular: {
+            mode: 'once',                                        // 'settle' or 'until'
+            maxIterations: 100,
+            maxChange: 0.001,                                    // for 'settle'
+            stopWhen: ''                                         // for 'until', as 'balance >= 5000'
+        }
+    },
+    components: []
+}
+```
+
+Functions are JavaScript, so only users with the `unfiltered_html` capability can change them.
+
+Fields and results can have a `labelPosition` of their own.
+
+Results, displays and table cells can have `conditions`: `[{ operator: '<', value: '0', preset: 'bad' }]`. The first one that is met is used. The operators and presets are in `utils/ListField.js`, the styles of the presets in `assets/css/frontend.css`.
+
 ### EditorModal
 
 Component editing modal with dynamic form generation.

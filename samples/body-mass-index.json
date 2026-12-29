@@ -44,13 +44,36 @@
             "format": "number",
             "currencySymbol": "$",
             "decimals": 1,
+            "name": "bmi",
+            "conditions": [
+              {
+                "operator": "<",
+                "value": "18.5",
+                "preset": "warning"
+              },
+              {
+                "operator": "<",
+                "value": "25",
+                "preset": "good"
+              },
+              {
+                "operator": "<",
+                "value": "30",
+                "preset": "warning"
+              },
+              {
+                "operator": ">=",
+                "value": "30",
+                "preset": "bad"
+              }
+            ],
             "column": 1
           },
           {
             "id": "comp-6",
             "type": "result",
             "label": "Category",
-            "formula": "IF(weight/(height/100)^2<18.5, \"Underweight\", IF(weight/(height/100)^2<25, \"Normal weight\", IF(weight/(height/100)^2<30, \"Overweight\", \"Obesity\")))",
+            "formula": "IF(bmi<18.5, \"Underweight\", IF(bmi<25, \"Normal weight\", IF(bmi<30, \"Overweight\", \"Obesity\")))",
             "format": "text",
             "currencySymbol": "$",
             "decimals": 0,

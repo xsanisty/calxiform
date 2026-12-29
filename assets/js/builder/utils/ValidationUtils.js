@@ -3,6 +3,26 @@
  */
 
 export const ValidationUtils = {
+    NAME_RULE: 'Names start with a letter, and have only letters, numbers and _.',
+
+    /**
+     * Check if formulas can use a name
+     * @param {string} name - Name to check
+     * @returns {boolean} True if valid
+     */
+    isFormulaName(name) {
+        return /^[a-z]\w*$/i.test(name) && !/^(true|false|null)$/i.test(name);
+    },
+
+    /**
+     * Check if a field can have a cell address. Rows from 10000 are for the tables, see the renderer
+     * @param {string} address - Address to check
+     * @returns {boolean} True if valid
+     */
+    isAddress(address) {
+        return /^[a-z]{1,3}[1-9]\d{0,3}$/i.test(address);
+    },
+
     /**
      * Validate component configuration
      * @param {Object} component - Component to validate
@@ -19,6 +39,14 @@ export const ValidationUtils = {
             errors.push('Component ID is required');
         }
 
+        if (component.name && !this.isFormulaName(component.name)) {
+            errors.push(`The name "${component.name}" can't be used in formulas. ${this.NAME_RULE}`);
+        }
+
+        if (component.address && !this.isAddress(component.address)) {
+            errors.push(`"${component.address}" is not a cell address, such as A1 or B12`);
+        }
+
         // Type-specific validation
         switch (component.type) {
             case 'text':
@@ -26,8 +54,11 @@ export const ValidationUtils = {
             case 'currency':
             case 'date':
             case 'slider':
-                if (!component.name) {
+                if (!component.name && !component.address) {
                     errors.push('Field name is required');
+                }
+                if (component.step !== undefined && !(component.step > 0)) {
+                    errors.push('The increment must be more than 0');
                 }
                 break;
 

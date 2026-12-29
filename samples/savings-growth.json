@@ -224,7 +224,8 @@
             "color": "#0073aa",
             "borderColor": "#ffffff"
           }
-        ]
+        ],
+        "align": "full"
       }
     ]
   }

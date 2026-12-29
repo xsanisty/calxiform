@@ -2,6 +2,20 @@
   "name": "Sample: Price quote",
   "description": "Product choice, extras, a coupon and shipping, listed in a table.",
   "config": {
+    "settings": {
+      "variables": [
+        {
+          "name": "discount",
+          "value": "0.1"
+        }
+      ],
+      "ranges": [
+        {
+          "name": "lines",
+          "range": "T1_B1:T1_B4"
+        }
+      ]
+    },
     "components": [
       {
         "id": "comp-1",
@@ -154,7 +168,7 @@
           },
           "T1_B3": {
             "text": "",
-            "formula": "IF(UPPER(coupon)=\"SAVE10\", -ROUND((B1+B2)*0.1, 2), 0)",
+            "formula": "IF(UPPER(coupon)=\"SAVE10\", -ROUND((B1+B2)*discount, 2), 0)",
             "cssClass": "",
             "style": {
               "align": "right"
@@ -180,7 +194,7 @@
         "id": "comp-9",
         "type": "result",
         "label": "Total",
-        "formula": "SUM(T1_B1:T1_B4)",
+        "formula": "SUM(lines)",
         "format": "currency",
         "currencySymbol": "$",
         "decimals": 2
