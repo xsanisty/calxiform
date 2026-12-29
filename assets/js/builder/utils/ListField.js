@@ -1,11 +1,10 @@
 /**
  * ListField - Rows of fields that can be added and removed, such as the options of a select
  *
- * A column has a key, a label and optionally: type ('text', 'select' or 'code') and options.
+ * A column has a key, a label and optionally: type ('text' or 'select') and options.
  */
 
 import { DOMUtils } from './DOMUtils.js';
-import { createCodeEditor } from './CodeEditor.js';
 
 export const OPTION_COLUMNS = [
     { key: 'label', label: 'Label' },
@@ -48,9 +47,7 @@ function renderInput(column, value = '') {
         return `<select ${attributes}>${options.join('')}</select>`;
     }
 
-    return column.type === 'code'
-        ? `<textarea ${attributes} rows="3">${text}</textarea>`
-        : `<input type="text" ${attributes} value="${text}">`;
+    return `<input type="text" ${attributes} value="${text}">`;
 }
 
 function renderItem(columns, item = {}) {
@@ -81,27 +78,19 @@ export function renderList(name, columns, items, addText) {
     `;
 }
 
-function createCodeEditors(element) {
-    return Array.from(element.querySelectorAll('textarea'), textarea =>
-        createCodeEditor(textarea, { screenReaderLabel: textarea.placeholder }));
-}
-
 /**
- * Make the buttons and code editors of the lists work
- * @param {HTMLElement} container - Element with lists, it has to be visible
+ * Make the buttons of the lists work
+ * @param {HTMLElement} container - Element with lists
  */
 export function attachLists(container) {
     container.querySelectorAll('.calxiform-list').forEach(list => {
-        createCodeEditors(list.querySelector('.calxiform-list-items'));
-
         list.addEventListener('click', event => {
             if (event.target.closest('.calxiform-list-remove')) {
                 event.target.closest('.calxiform-list-item').remove();
             } else if (event.target.closest('.calxiform-list-add')) {
                 const items = list.querySelector('.calxiform-list-items');
                 items.append(list.querySelector('template').content.cloneNode(true));
-                createCodeEditors(items.lastElementChild);
-                items.lastElementChild.querySelector('input, textarea').focus();
+                items.lastElementChild.querySelector('input').focus();
             }
         });
     });
@@ -117,7 +106,7 @@ export function readLists(container) {
 
     container.querySelectorAll('.calxiform-list').forEach(list => {
         lists[list.dataset.list] = Array.from(list.querySelectorAll('.calxiform-list-items > .calxiform-list-item'))
-            .filter(item => Array.from(item.querySelectorAll('input, textarea')).some(field => field.value.trim()))
+            .filter(item => Array.from(item.querySelectorAll('input')).some(field => field.value.trim()))
             .map(item => Object.fromEntries(
                 Array.from(item.querySelectorAll('[data-key]'), field => [field.dataset.key, field.value.trim()])
             ));

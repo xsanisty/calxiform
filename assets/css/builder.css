@@ -1969,44 +1969,10 @@ textarea.calxiform-field-error {
 }
 
 .calxiform-list-item input,
-.calxiform-list-item select,
-.calxiform-list-item textarea {
+.calxiform-list-item select {
     flex: 1;
     min-width: 0;
     margin: 0;
-}
-
-/* A function has its code on a line of its own */
-.calxiform-list[data-list="functions"] .calxiform-list-item {
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-}
-
-.calxiform-list-item textarea,
-.calxiform-list-item .CodeMirror {
-    order: 1;
-    flex: 1 0 100%;
-    box-sizing: border-box;
-    height: auto;
-    min-height: 90px;
-    border: 1px solid #dcdcdc;
-    border-radius: 3px;
-    font-family: Consolas, Monaco, monospace;
-    font-size: 13px;
-}
-
-.calxiform-list-item .CodeMirror-scroll {
-    min-height: 90px;
-    max-height: 300px;
-}
-
-.calxiform-list-item .CodeMirror-focused {
-    border-color: #2271b1;
-}
-
-/* Suggestions are added to the page. CodeMirror sets an inline z-index that is below the modals */
-.CodeMirror-hints {
-    z-index: 100010 !important;
 }
 
 .calxiform-list-remove .dashicons {

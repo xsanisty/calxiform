@@ -18,7 +18,7 @@ class CalxiForm_Form_Renderer {
 
     private $components;
 
-    // Variables, named ranges, functions and circular references
+    // Variables, named ranges and circular references
     private $settings;
 
     // Makes the element IDs unique, also when a page shows a calculator twice
@@ -35,9 +35,6 @@ class CalxiForm_Form_Renderer {
 
     // Row offset by component ID
     private $table_offsets = array();
-
-    // Name on the page by the name used in formulas, in lower case
-    private $functions = array();
 
     private $has_chart = false;
 
@@ -58,11 +55,6 @@ class CalxiForm_Form_Renderer {
         $this->components = !empty($config['components']) ? $config['components'] : array();
         $this->prefix = wp_unique_id('calxiform-');
         $this->settings = !empty($config['settings']) ? $config['settings'] : array();
-
-        // Calx has one list of functions for the page, the number keeps those of other calculators apart
-        foreach ($this->get($this->settings, 'functions', array()) as $function) {
-            $this->functions[strtolower($function['name'])] = strtoupper($function['name']) . '_' . str_replace('calxiform-', 'W', $this->prefix);
-        }
 
         foreach ($this->get($this->settings, 'variables', array()) as $variable) {
             $this->names[strtolower($variable['name'])] = $this->next_address('variable-' . $variable['name']);
@@ -200,7 +192,7 @@ class CalxiForm_Form_Renderer {
     }
 
     /**
-     * Replace the names in a formula with addresses, ranges and functions of this calculator
+     * Replace the names in a formula with addresses and ranges of this calculator
      *
      * @param string $formula
      * @param array  $own_names Names that go first, by lower case name
@@ -218,7 +210,7 @@ class CalxiForm_Form_Renderer {
 
                 $name = strtolower($match[1]);
                 if (isset($match[2])) {
-                    return (isset($this->functions[$name]) ? $this->functions[$name] : $match[1]) . $match[2];
+                    return $match[0];
                 }
 
                 return isset($names[$name]) ? $names[$name] : $match[0];
@@ -252,14 +244,6 @@ class CalxiForm_Form_Renderer {
      */
     private function script_settings() {
         $settings = array();
-
-        foreach ($this->get($this->settings, 'functions', array()) as $function) {
-            $settings['functions'][] = array(
-                'name' => $this->functions[strtolower($function['name'])],
-                'params' => $this->get($function, 'params'),
-                'body' => $this->get($function, 'body'),
-            );
-        }
 
         $circular = $this->get($this->settings, 'circular', array());
         if ($this->get($circular, 'mode', 'once') !== 'once') {

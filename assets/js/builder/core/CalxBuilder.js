@@ -13,7 +13,6 @@ function createSettings(saved = {}) {
         labelPosition: saved.labelPosition || 'top',
         variables: saved.variables || [],
         ranges: saved.ranges || [],
-        functions: saved.functions || [],
         circular: { mode: 'once', maxIterations: 100, maxChange: 0.001, stopWhen: '', ...saved.circular }
     };
 }
