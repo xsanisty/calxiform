@@ -3,7 +3,7 @@
  * Plugin Name: WP CalxJS
  * Plugin URI: https://github.com/xsanisty/calx.js
  * Description: Add powerful spreadsheet-like calculations to your WordPress site with CalxJS
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Sanisty
  * Author URI: https://github.com/xsanisty
  * License: MIT
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('WPCALX_VERSION', '1.0.0');
+define('WPCALX_VERSION', '1.1.0');
 define('WPCALX_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WPCALX_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -65,11 +65,11 @@ class WPCalx {
     }
 
     public function enqueue_frontend_assets() {
-        // Enqueue CalxJS library
+        // Enqueue Calx.js 3.1.2, the build with the jQuery plugin
         wp_enqueue_script(
             'calx-js',
             WPCALX_PLUGIN_URL . 'assets/js/calx.js',
-            array(),
+            array('jquery'),
             WPCALX_VERSION,
             true
         );

@@ -556,6 +556,15 @@ class WPCalx_Form_Renderer {
         $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
         $children = !empty($component['children']) ? $component['children'] : array();
 
+        // The builder saves one list, with the column of each component
+        if (!empty($component['components']) && is_array($component['components'])) {
+            $children = array();
+            foreach ($component['components'] as $child) {
+                $column = isset($child['column']) ? (int) $child['column'] : 0;
+                $children[$column][] = $child;
+            }
+        }
+
         $html = '<div class="wpcalx-row wpcalx-row-' . esc_attr($layout) . ' wpcalx-row-columns-' . esc_attr($columns) . ' ' . esc_attr($cssClass) . '">';
 
         for ($i = 0; $i < $columns; $i++) {
@@ -583,7 +592,12 @@ class WPCalx_Form_Renderer {
         $bgColor = !empty($component['bgColor']) ? $component['bgColor'] : '';
         $showBorder = !empty($component['showBorder']);
         $cssClass = !empty($component['cssClass']) ? $component['cssClass'] : '';
-        $children = !empty($component['children']) ? $component['children'] : array();
+        $children = !empty($component['components']) ? $component['components'] : array();
+
+        // Saved by an older version of the builder
+        if (!$children && !empty($component['children'])) {
+            $children = $component['children'];
+        }
 
         $style = '';
         if ($bgColor) {
@@ -685,22 +699,23 @@ class WPCalx_Form_Renderer {
             $html .= '<tr>';
             for ($c = 0; $c < $columns; $c++) {
                 $cellRef = $this->get_cell_reference($baseCell, $c, $startRow + $r);
-                $cellValue = !empty($cellData[$cellRef]) ? $cellData[$cellRef] : '';
+                $cellValue = isset($cellData[$cellRef]) ? (string) $cellData[$cellRef] : '';
                 $cellStyle = !empty($cellStyles[$cellRef]) ? $cellStyles[$cellRef] : array();
 
                 $inlineStyle = $this->build_cell_style($cellStyle);
                 $cellClass = !empty($cellStyle['cssClass']) ? ' ' . esc_attr($cellStyle['cssClass']) : '';
 
-                $html .= '<td class="wpcalx-table-cell' . $cellClass . '" data-cell="' . esc_attr($cellRef) . '"';
+                // The address belongs to the content, Calx replaces everything inside an element with an address
+                $html .= '<td class="wpcalx-table-cell' . $cellClass . '"';
                 if ($inlineStyle) {
                     $html .= ' style="' . esc_attr($inlineStyle) . '"';
                 }
                 $html .= '>';
 
-                if ($cellValue) {
+                if ($cellValue !== '') {
                     // Check if it's a formula or formula reference
                     if (strpos($cellValue, '=') === 0) {
-                        $html .= '<span data-formula="' . esc_attr($cellValue) . '">0</span>';
+                        $html .= '<span data-cell="' . esc_attr($cellRef) . '" data-formula="' . esc_attr($cellValue) . '">0</span>';
                     } else {
                         // It's either an input cell or static value
                         $html .= '<input type="text" class="wpcalx-table-input" value="' . esc_attr($cellValue) . '" data-cell="' . esc_attr($cellRef) . '" />';
