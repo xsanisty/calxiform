@@ -216,14 +216,11 @@ export class ParagraphComponent extends BaseComponent {
         }
 
         const editorId = textarea.id;
-        console.log('ParagraphComponent: Initializing WYSIWYG for', editorId);
-        console.log('wp.editor available:', typeof wp !== 'undefined' && wp.editor);
 
         // Check if wp.editor is available (WordPress 4.8+)
         if (typeof wp !== 'undefined' && wp.editor && wp.editor.initialize) {
             // Small delay to ensure DOM is ready
             setTimeout(() => {
-                console.log('ParagraphComponent: Calling wp.editor.initialize');
                 try {
                     wp.editor.initialize(editorId, {
                         tinymce: {
@@ -235,7 +232,6 @@ export class ParagraphComponent extends BaseComponent {
                         quicktags: true,
                         mediaButtons: false
                     });
-                    console.log('ParagraphComponent: wp.editor.initialize called successfully');
                 } catch (error) {
                     console.error('ParagraphComponent: Error initializing wp.editor:', error);
                 }

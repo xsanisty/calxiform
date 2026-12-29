@@ -1,5 +1,5 @@
 /**
- * Turns a textarea into a code editor. CodeMirror is loaded in admin/class-calxiform-admin.php
+ * Turns a textarea into a code editor. CodeMirror is the one of WordPress
  */
 
 /**
@@ -8,7 +8,8 @@
  * @returns {Object|null} CodeMirror, or null if it is not loaded and the textarea is used
  */
 export function createCodeEditor(textarea, options = {}) {
-    if (typeof CodeMirror === 'undefined') {
+    const CodeMirror = window.wp?.CodeMirror;
+    if (!CodeMirror) {
         console.warn('CodeMirror not loaded - using a plain textarea');
         return null;
     }
