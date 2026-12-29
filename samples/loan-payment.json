@@ -1,0 +1,98 @@
+{
+  "name": "Sample: Loan payment",
+  "description": "Monthly payment and total interest of a loan, with a chart.",
+  "config": {
+    "components": [
+      {
+        "id": "comp-1",
+        "type": "paragraph",
+        "text": "<p>Work out the monthly payment of a loan.</p>",
+        "cssClass": ""
+      },
+      {
+        "id": "comp-2",
+        "type": "row",
+        "columns": 2,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-3",
+            "type": "currency",
+            "label": "Loan amount",
+            "name": "amount",
+            "currency": "$",
+            "position": "before",
+            "min": 0,
+            "defaultValue": 20000,
+            "column": 0
+          },
+          {
+            "id": "comp-4",
+            "type": "number",
+            "label": "Yearly interest (%)",
+            "name": "rate",
+            "min": 0,
+            "step": 0.1,
+            "defaultValue": 6,
+            "column": 0
+          },
+          {
+            "id": "comp-5",
+            "type": "slider",
+            "label": "Years",
+            "name": "years",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "defaultValue": 5,
+            "showValue": true,
+            "column": 0
+          },
+          {
+            "id": "comp-6",
+            "type": "result",
+            "label": "Monthly payment",
+            "formula": "-PMT(rate/1200, years*12, amount)",
+            "format": "currency",
+            "currencySymbol": "$",
+            "decimals": 2,
+            "column": 1
+          },
+          {
+            "id": "comp-7",
+            "type": "result",
+            "label": "Total interest",
+            "formula": "-PMT(rate/1200, years*12, amount)*years*12 - amount",
+            "format": "currency",
+            "currencySymbol": "$",
+            "decimals": 2,
+            "column": 1
+          }
+        ]
+      },
+      {
+        "id": "comp-8",
+        "type": "chart",
+        "label": "Loan and interest",
+        "chartType": "doughnut",
+        "width": 400,
+        "height": 260,
+        "dataSource": [
+          {
+            "label": "Loan",
+            "formula": "amount",
+            "color": "#0073aa",
+            "borderColor": "#ffffff"
+          },
+          {
+            "label": "Interest",
+            "formula": "-PMT(rate/1200, years*12, amount)*years*12 - amount",
+            "color": "#e67e22",
+            "borderColor": "#ffffff"
+          }
+        ]
+      }
+    ]
+  }
+}

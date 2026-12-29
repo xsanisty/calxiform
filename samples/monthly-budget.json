@@ -1,0 +1,175 @@
+{
+  "name": "Sample: Monthly budget",
+  "description": "Income and spending, with a chart of where the money goes.",
+  "config": {
+    "components": [
+      {
+        "id": "comp-1",
+        "type": "currency",
+        "label": "Monthly income",
+        "name": "income",
+        "currency": "$",
+        "position": "before",
+        "min": 0,
+        "defaultValue": 4000
+      },
+      {
+        "id": "comp-2",
+        "type": "row",
+        "columns": 2,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-3",
+            "type": "fieldset",
+            "legend": "Fixed costs",
+            "cssClass": "",
+            "components": [
+              {
+                "id": "comp-4",
+                "type": "currency",
+                "label": "Housing",
+                "name": "housing",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 1200
+              },
+              {
+                "id": "comp-5",
+                "type": "currency",
+                "label": "Insurance",
+                "name": "insurance",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 250
+              }
+            ],
+            "column": 0
+          },
+          {
+            "id": "comp-6",
+            "type": "fieldset",
+            "legend": "Daily life",
+            "cssClass": "",
+            "components": [
+              {
+                "id": "comp-7",
+                "type": "currency",
+                "label": "Food",
+                "name": "food",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 600
+              },
+              {
+                "id": "comp-8",
+                "type": "currency",
+                "label": "Transport",
+                "name": "transport",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 300
+              },
+              {
+                "id": "comp-9",
+                "type": "currency",
+                "label": "Other",
+                "name": "other",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 400
+              }
+            ],
+            "column": 1
+          }
+        ]
+      },
+      {
+        "id": "comp-10",
+        "type": "row",
+        "columns": 2,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-11",
+            "type": "result",
+            "label": "Total spending",
+            "formula": "SUM(housing, insurance, food, transport, other)",
+            "format": "currency",
+            "currencySymbol": "$",
+            "decimals": 2,
+            "column": 0
+          },
+          {
+            "id": "comp-12",
+            "type": "result",
+            "label": "Left over",
+            "formula": "income - SUM(housing, insurance, food, transport, other)",
+            "format": "currency",
+            "currencySymbol": "$",
+            "decimals": 2,
+            "column": 0
+          },
+          {
+            "id": "comp-13",
+            "type": "result",
+            "label": "Left over, share of income",
+            "formula": "IF(income>0, (income - SUM(housing, insurance, food, transport, other))/income, 0)",
+            "format": "percentage",
+            "currencySymbol": "$",
+            "decimals": 1,
+            "column": 0
+          },
+          {
+            "id": "comp-14",
+            "type": "chart",
+            "label": "Spending",
+            "chartType": "pie",
+            "width": 400,
+            "height": 260,
+            "dataSource": [
+              {
+                "label": "Housing",
+                "formula": "housing",
+                "color": "#0073aa",
+                "borderColor": "#ffffff"
+              },
+              {
+                "label": "Insurance",
+                "formula": "insurance",
+                "color": "#e67e22",
+                "borderColor": "#ffffff"
+              },
+              {
+                "label": "Food",
+                "formula": "food",
+                "color": "#27ae60",
+                "borderColor": "#ffffff"
+              },
+              {
+                "label": "Transport",
+                "formula": "transport",
+                "color": "#c0392b",
+                "borderColor": "#ffffff"
+              },
+              {
+                "label": "Other",
+                "formula": "other",
+                "color": "#7f8c8d",
+                "borderColor": "#ffffff"
+              }
+            ],
+            "column": 1
+          }
+        ]
+      }
+    ]
+  }
+}

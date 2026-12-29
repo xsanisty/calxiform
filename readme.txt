@@ -26,7 +26,7 @@ Features:
 
 1. Upload the plugin files to `/wp-content/plugins/wpcalx/`
 2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Navigate to 'CalxJS' in the admin menu to create your first calculator
+3. Open 'CalxJS' in the admin menu. It has six sample calculators to try, change or delete
 4. Use the shortcode `[wpcalx id="your-calculator-id"]` to embed calculators
 
 == Usage ==
