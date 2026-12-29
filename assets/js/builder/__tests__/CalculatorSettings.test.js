@@ -7,6 +7,9 @@ import { CalxBuilder } from '../core/CalxBuilder.js';
 import { ConfigurationManager } from '../core/ConfigurationManager.js';
 import { CalculatorSettingsModal } from '../editor/CalculatorSettingsModal.js';
 import { NumberComponent, CurrencyComponent, SliderComponent } from '../components/InputComponents.js';
+import { SelectComponent, RadioComponent, CheckboxComponent } from '../components/SelectionComponents.js';
+import { TextComponent, DateComponent } from '../components/InputComponents.js';
+import { ParagraphComponent } from '../components/LayoutComponents.js';
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
 
@@ -115,4 +118,22 @@ describe('Cell address', () => {
         expect(isValid({ address: 'A1' }, { name: 'a1' })).toBe(false);
         expect(isValid({ address: 'A1' }, {}, { variables: [{ name: 'a1', value: '1' }] })).toBe(false);
     });
+});
+
+test('all fields have conditional formatting', () => {
+    const conditions = [{ operator: '<', value: '0', preset: 'bad' }];
+    [TextComponent, NumberComponent, CurrencyComponent, DateComponent, SliderComponent, SelectComponent, RadioComponent, CheckboxComponent].forEach(Component => {
+        const field = new Component({ id: 'comp-1', conditions }).getEditorFields().flatMap(group => group.fields).find(({ type }) => type === 'conditions');
+        expect(field.value).toEqual(conditions);
+    });
+});
+
+test('a paragraph is shown on the canvas without its HTML', () => {
+    const paragraph = new ParagraphComponent({ id: 'comp-1', text: '<p>Rent &amp; <strong>food</strong></p><p>5 &lt; 6</p>' });
+    const element = DOMUtils.createElement(paragraph.getCanvasComponent());
+    const text = element.querySelector('.wpcalx-component-preview p');
+    expect(text.textContent).toBe('Rent & food 5 < 6');
+
+    paragraph.onUpdate(element, {}, { text: '<p>' + 'a'.repeat(120) + '</p>' });
+    expect(text.textContent).toBe('a'.repeat(100) + '...');
 });

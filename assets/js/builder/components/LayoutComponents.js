@@ -160,7 +160,7 @@ export class ParagraphComponent extends BaseComponent {
                     </div>
                 </div>
                 <div class="wpcalx-component-preview">
-                    <p>${DOMUtils.escapeHtml(text.substring(0, 100))}${text.length > 100 ? '...' : ''}</p>
+                    <p>${DOMUtils.escapeHtml(DOMUtils.getExcerpt(text))}</p>
                 </div>
             </div>
         `;
@@ -194,10 +194,7 @@ export class ParagraphComponent extends BaseComponent {
         // Update preview
         const preview = element.querySelector('.wpcalx-component-preview p');
         if (preview) {
-            const text = newConfig.text || 'Paragraph text...';
-            // Strip HTML tags for preview
-            const strippedText = text.replace(/<[^>]*>/g, '');
-            preview.textContent = strippedText.substring(0, 100) + (strippedText.length > 100 ? '...' : '');
+            preview.textContent = DOMUtils.getExcerpt(newConfig.text || 'Paragraph text...');
         }
 
         return true; // Handled update

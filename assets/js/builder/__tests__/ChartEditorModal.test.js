@@ -3,9 +3,7 @@
  */
 
 import { ChartEditorModal } from '../editor/ChartEditorModal.js';
-
-// Mock DOMUtils.showNotification
-const originalShowNotification = null;
+import { DOMUtils } from '../utils/DOMUtils.js';
 
 // Simple mock function creator
 function createMock() {
@@ -22,12 +20,7 @@ function createMock() {
 }
 
 beforeAll(() => {
-    // Mock showNotification if it exists
-    if (typeof window !== 'undefined') {
-        global.DOMUtils = {
-            showNotification: () => {}
-        };
-    }
+    DOMUtils.showNotification = () => {};
 });
 
 describe('ChartEditorModal', () => {

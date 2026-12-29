@@ -173,6 +173,7 @@
     height: 6px;
     border-radius: 3px;
     background: #ddd;
+    color: #0073aa;
     outline: none;
     -webkit-appearance: none;
 }
@@ -183,7 +184,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #0073aa;
+    background: currentColor;
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -197,7 +198,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #0073aa;
+    background: currentColor;
     cursor: pointer;
     border: none;
     transition: all 0.2s;
@@ -440,32 +441,40 @@ details.wpcalx-section:not([open]) > summary {
 .wpcalx-form .wpcalx-format-good {
     color: #1e7e34 !important;
     background-color: #e6f4ea !important;
-    border-color: #1e7e34;
+    border-color: #1e7e34 !important;
 }
 
 .wpcalx-form .wpcalx-format-warning {
     color: #7a5600 !important;
     background-color: #fff4d6 !important;
-    border-color: #c99700;
+    border-color: #c99700 !important;
 }
 
 .wpcalx-form .wpcalx-format-bad {
     color: #b32d2e !important;
     background-color: #fbeaea !important;
-    border-color: #b32d2e;
+    border-color: #b32d2e !important;
 }
 
 .wpcalx-form .wpcalx-format-info {
     color: #135e96 !important;
     background-color: #e5f1fa !important;
-    border-color: #135e96;
+    border-color: #135e96 !important;
 }
 
 .wpcalx-form .wpcalx-format-muted {
     color: #6c7075 !important;
-    border-color: #c3c4c7;
+    border-color: #c3c4c7 !important;
 }
 
 .wpcalx-form .wpcalx-format-bold {
     font-weight: 700 !important;
+}
+
+/* Room for the background, without moving the options */
+.wpcalx-form .wpcalx-choices[class*="wpcalx-format-"] {
+    width: fit-content;
+    margin: -4px -10px;
+    padding: 4px 10px;
+    border-radius: 4px;
 }

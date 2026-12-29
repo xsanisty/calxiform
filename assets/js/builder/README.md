@@ -157,7 +157,7 @@ Functions are JavaScript, so only users with the `unfiltered_html` capability ca
 
 Fields and results can have a `labelPosition` of their own.
 
-Results, displays and table cells can have `conditions`: `[{ operator: '<', value: '0', preset: 'bad' }]`. The first one that is met is used. The operators and presets are in `utils/ListField.js`, the styles of the presets in `assets/css/frontend.css`.
+Fields, results, displays and table cells can have `conditions`: `[{ operator: '<', value: '0', preset: 'bad' }]`. The first one that is met is used. The operators and presets are in `utils/ListField.js`, the styles of the presets in `assets/css/frontend.css`.
 
 ### EditorModal
 

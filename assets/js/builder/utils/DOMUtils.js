@@ -18,6 +18,19 @@ export const DOMUtils = {
     },
 
     /**
+     * First words of a formatted text, without the HTML
+     * @param {string} html - Text with HTML
+     * @param {number} length - Longest excerpt
+     * @returns {string} Plain text
+     */
+    getExcerpt(html, length = 100) {
+        // A line or paragraph ends a word
+        const page = new DOMParser().parseFromString(html.replace(/<(br|\/p|\/li|\/h\d|\/div)\b/gi, ' $&'), 'text/html');
+        const text = page.body.textContent.replace(/\s+/g, ' ').trim();
+        return text.length > length ? text.slice(0, length) + '...' : text;
+    },
+
+    /**
      * Create element from HTML string
      * @param {string} html - HTML string
      * @returns {Element} Created element

@@ -82,7 +82,8 @@ export class SelectComponent extends BaseComponent {
                         value: this.config.defaultValue || ''
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 
@@ -210,7 +211,8 @@ export class RadioComponent extends BaseComponent {
                         ]
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 
@@ -364,7 +366,8 @@ export class CheckboxComponent extends BaseComponent {
                         value: this.config.defaultChecked || false
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 

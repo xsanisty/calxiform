@@ -161,23 +161,37 @@ jQuery(function($) {
      */
     function createConditions(form, sheet) {
         var cells = Array.from(form.querySelectorAll('[data-conditions]'), function(element) {
-            return { element: element, rules: JSON.parse(element.dataset.conditions) };
+            return { element: element, targets: findTargets(element), rules: JSON.parse(element.dataset.conditions) };
         });
 
         return function() {
             cells.forEach(function(cell) {
                 var value = sheet.getCell(cell.element.dataset.cell).value;
 
-                // The first rule that is met
-                var rule = cell.rules.find(function(rule) {
+                // The first rule that is met. A field that is not filled in has none
+                var rule = cell.element.value !== '' && cell.rules.find(function(rule) {
                     return isMet(value, rule.operator, rule.isFormula ? sheet.eval(rule.value) : rule.value);
                 });
 
                 cell.rules.forEach(function(other) {
-                    cell.element.classList.toggle('wpcalx-format-' + other.preset, !!rule && rule.preset === other.preset);
+                    cell.targets.forEach(function(target) {
+                        target.classList.toggle('wpcalx-format-' + other.preset, !!rule && rule.preset === other.preset);
+                    });
                 });
             });
         };
+    }
+
+    /**
+     * Elements that show the formatting of a cell
+     */
+    function findTargets(element) {
+        if (element.type === 'hidden') {
+            return [element.closest('.wpcalx-choices')];
+        }
+
+        var output = element.type === 'range' && element.nextElementSibling;
+        return output && output.matches('.wpcalx-slider-value') ? [element, output] : [element];
     }
 
     function isMet(value, operator, expected) {
@@ -202,11 +216,14 @@ jQuery(function($) {
     }
 
     /**
-     * Number of a value such as 12, "12" or "12%", otherwise NaN
+     * Number of a value such as 12, "12", "12%" or "2027-01-31", otherwise NaN
      */
     function toNumber(value) {
         var text = String(value === null || value === undefined ? '' : value).trim();
         if (text === '') return NaN;
+
+        // Calx counts dates in days since 1900, 25569 is 1970-01-01
+        if (/^\d{4}-\d\d-\d\d$/.test(text)) return Date.parse(text) / 86400000 + 25569;
 
         return text.slice(-1) === '%' ? Number(text.slice(0, -1)) / 100 : Number(text);
     }

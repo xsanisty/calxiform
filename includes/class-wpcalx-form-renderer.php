@@ -335,6 +335,7 @@ class WPCalx_Form_Renderer {
             'class' => 'wpcalx-input',
             'required' => !empty($c['required']),
             'data-cell' => $this->addresses[$c['id']],
+            'data-conditions' => $this->conditions($c),
         );
     }
 
@@ -564,6 +565,7 @@ class WPCalx_Form_Renderer {
             'name' => $this->get($c, 'name', $c['id']),
             'value' => $empty_value,
             'data-cell' => $this->addresses[$c['id']],
+            'data-conditions' => $this->conditions($c),
         ));
 
         return $this->tag('div', array('class' => trim('wpcalx-choices ' . $class)), $html . $hidden);

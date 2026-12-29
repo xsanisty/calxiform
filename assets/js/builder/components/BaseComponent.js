@@ -329,6 +329,25 @@ export class BaseComponent {
     }
 
     /**
+     * Editor fields for the conditional formatting
+     * @returns {Object} Fields group
+     */
+    getConditionFields() {
+        return {
+            title: 'Conditional Formatting',
+            fields: [
+                {
+                    type: 'conditions',
+                    name: 'conditions',
+                    value: this.config.conditions,
+                    helpText: 'The first condition that is met is used. A formula can compare with other fields, such as =income',
+                    width: 'full'
+                }
+            ]
+        };
+    }
+
+    /**
      * Editor field for the increment of a number
      * @param {number} standard - Increment if none is set
      * @returns {Object} Field

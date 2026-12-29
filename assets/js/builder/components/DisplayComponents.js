@@ -142,18 +142,7 @@ export class ResultComponent extends CalculatedComponent {
                     }
                 ]
             },
-            {
-                title: 'Conditional Formatting',
-                fields: [
-                    {
-                        type: 'conditions',
-                        name: 'conditions',
-                        value: this.config.conditions,
-                        helpText: 'The first condition that is met is used. A formula can compare with other fields, such as =income',
-                        width: 'full'
-                    }
-                ]
-            }
+            this.getConditionFields()
         ];
     }
 
@@ -281,18 +270,7 @@ export class DisplayComponent extends CalculatedComponent {
                     }
                 ]
             },
-            {
-                title: 'Conditional Formatting',
-                fields: [
-                    {
-                        type: 'conditions',
-                        name: 'conditions',
-                        value: this.config.conditions,
-                        helpText: 'The first condition that is met is used. A formula can compare with other fields, such as =income',
-                        width: 'full'
-                    }
-                ]
-            }
+            this.getConditionFields()
         ];
     }
 

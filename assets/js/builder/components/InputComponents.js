@@ -64,7 +64,8 @@ export class TextComponent extends BaseComponent {
 
     getEditorFields() {
         return [
-            this.getCommonEditorFields()
+            this.getCommonEditorFields(),
+            this.getConditionFields()
         ];
     }
 
@@ -169,7 +170,8 @@ export class NumberComponent extends BaseComponent {
                         value: this.config.defaultValue !== undefined ? this.config.defaultValue : ''
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 
@@ -305,7 +307,8 @@ export class CurrencyComponent extends BaseComponent {
                         value: this.config.defaultValue !== undefined ? this.config.defaultValue : ''
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 
@@ -409,7 +412,8 @@ export class DateComponent extends BaseComponent {
                         value: this.config.defaultValue || ''
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 
@@ -523,7 +527,8 @@ export class SliderComponent extends BaseComponent {
                         value: this.config.showValue !== false
                     }
                 ]
-            }
+            },
+            this.getConditionFields()
         ];
     }
 
