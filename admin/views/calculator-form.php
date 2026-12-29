@@ -65,46 +65,28 @@ $title = $is_edit ? 'Edit Calculator' : 'Add New Calculator';
                 </td>
             </tr>
 
+            <?php if (!$is_edit): ?>
             <tr>
                 <th scope="row">
-                    <label for="calculator-config">Calculator Configuration *</label>
+                    <label>Calculator Configuration</label>
                 </th>
                 <td>
-                    <textarea id="calculator-config"
-                              name="config"
-                              rows="15"
-                              class="large-text code"
-                              required><?php echo $is_edit ? esc_textarea($calculator->config) : '{"html": "", "cells": {}}'; ?></textarea>
-                    <p class="description">JSON configuration for the calculator. See documentation for format.</p>
-
-                    <button type="button" class="button" id="preview-calculator">Preview Calculator</button>
+                    <p class="description">After creating the calculator, use the <strong>Builder</strong> to configure components and formulas.</p>
                 </td>
             </tr>
+            <?php endif; ?>
         </table>
-
-        <div id="calculator-preview" style="display: none; margin-top: 20px; padding: 20px; background: #f9f9f9; border: 1px solid #ddd;">
-            <h3>Preview</h3>
-            <div id="calculator-preview-content"></div>
-        </div>
 
         <p class="submit">
             <input type="submit" name="submit" id="submit" class="button button-primary" value="<?php echo $is_edit ? 'Update Calculator' : 'Create Calculator'; ?>">
             <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="button">Cancel</a>
+            <?php if ($is_edit): ?>
+                <a href="<?php echo admin_url('admin.php?page=wpcalx-build&id=' . $calculator->id); ?>" class="button button-secondary">
+                    <span class="dashicons dashicons-admin-generic" style="vertical-align: middle;"></span> Open Builder
+                </a>
+            <?php endif; ?>
         </p>
     </form>
 </div>
 
 <script>
-jQuery(document).ready(function($) {
-    $('#preview-calculator').on('click', function() {
-        var config = $('#calculator-config').val();
-        try {
-            var parsed = JSON.parse(config);
-            $('#calculator-preview-content').html(parsed.html || '<p>No HTML content in configuration</p>');
-            $('#calculator-preview').slideDown();
-        } catch (e) {
-            alert('Invalid JSON configuration: ' + e.message);
-        }
-    });
-});
-</script>

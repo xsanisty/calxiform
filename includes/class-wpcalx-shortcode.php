@@ -48,40 +48,16 @@ class WPCalx_Shortcode {
 
         $config = json_decode($calculator->config, true);
 
-        ob_start();
-        ?>
-        <div class="wpcalx-calculator" data-calculator-id="<?php echo esc_attr($calculator->id); ?>">
-            <div class="wpcalx-calculator-wrapper">
-                <?php echo $this->render_calculator_html($config); ?>
-            </div>
-        </div>
-        <script>
-        (function() {
-            var config = <?php echo $calculator->config; ?>;
-            var calculatorId = '<?php echo esc_js($calculator->id); ?>';
-
-            // Initialize calculator when DOM is ready
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', function() {
-                    initWPCalx(calculatorId, config);
-                });
-            } else {
-                initWPCalx(calculatorId, config);
-            }
-        })();
-        </script>
-        <?php
-        return ob_get_clean();
-    }
-
-    /**
-     * Render calculator HTML from config
-     */
-    private function render_calculator_html($config) {
-        if (empty($config['html'])) {
-            return '<div class="wpcalx-placeholder">Calculator configuration is empty</div>';
+        if (!is_array($config)) {
+            return '<div class="wpcalx-error">Invalid calculator configuration</div>';
         }
 
-        return wp_kses_post($config['html']);
+        $renderer = new WPCalx_Form_Renderer($config);
+
+        if ($renderer->has_chart()) {
+            wp_enqueue_script('chartjs');
+        }
+
+        return $renderer->render_calculator();
     }
 }

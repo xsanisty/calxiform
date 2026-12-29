@@ -27,6 +27,7 @@ class WPCalx_Admin {
         add_action('wp_ajax_wpcalx_get_calculators', array($this, 'ajax_get_calculators'));
         add_action('wp_ajax_wpcalx_get_calculator', array($this, 'ajax_get_calculator'));
         add_action('wp_ajax_wpcalx_save_calculator', array($this, 'ajax_save_calculator'));
+        add_action('wp_ajax_wpcalx_preview_calculator', array($this, 'ajax_preview_calculator'));
         add_action('wp_ajax_wpcalx_delete_calculator', array($this, 'ajax_delete_calculator'));
     }
 
@@ -60,6 +61,15 @@ class WPCalx_Admin {
         );
 
         add_submenu_page(
+            'wpcalx',
+            'CalxJS Documentation',
+            'Documentation',
+            'manage_options',
+            'wpcalx-documentation',
+            array($this, 'render_documentation')
+        );
+
+        add_submenu_page(
             null, // Hidden from menu
             'Build Calculator',
             'Build Calculator',
@@ -77,14 +87,14 @@ class WPCalx_Admin {
         // Enqueue DataTables
         wp_enqueue_style(
             'datatables',
-            'https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css',
+            WPCALX_PLUGIN_URL . 'assets/vendor/datatables/jquery.dataTables.min.css',
             array(),
             '1.13.7'
         );
 
         wp_enqueue_script(
             'datatables',
-            'https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js',
+            WPCALX_PLUGIN_URL . 'assets/vendor/datatables/jquery.dataTables.min.js',
             array('jquery'),
             '1.13.7',
             true
@@ -95,7 +105,7 @@ class WPCalx_Admin {
             'calx-js',
             WPCALX_PLUGIN_URL . 'assets/js/calx.js',
             array(),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/calx.js'),
             true
         );
 
@@ -104,7 +114,7 @@ class WPCalx_Admin {
             'wpcalx-admin',
             WPCALX_PLUGIN_URL . 'assets/css/admin.css',
             array('datatables'),
-            WPCALX_VERSION
+            wpcalx_asset_version('assets/css/admin.css')
         );
 
         // Enqueue admin JS
@@ -112,43 +122,85 @@ class WPCalx_Admin {
             'wpcalx-admin',
             WPCALX_PLUGIN_URL . 'assets/js/admin.js',
             array('jquery', 'datatables', 'calx-js'),
-            WPCALX_VERSION,
+            wpcalx_asset_version('assets/js/admin.js'),
             true
         );
 
         // Enqueue builder JS only on builder page
         if ($hook === 'admin_page_wpcalx-build') {
+            // Enqueue WordPress editor (TinyMCE) for WYSIWYG support
+            wp_enqueue_editor();
+
+            // CodeMirror, the code editor
+            $codemirror = WPCALX_PLUGIN_URL . 'assets/vendor/codemirror/';
+            wp_enqueue_style('codemirror', $codemirror . 'codemirror.min.css', array(), '5.65.16');
+            wp_enqueue_style('codemirror-hint', $codemirror . 'show-hint.min.css', array('codemirror'), '5.65.16');
+            wp_enqueue_script('codemirror', $codemirror . 'codemirror.min.js', array(), '5.65.16', true);
+
+            foreach (array('javascript', 'closebrackets', 'matchbrackets', 'show-hint', 'javascript-hint') as $addon) {
+                wp_enqueue_script('codemirror-' . $addon, $codemirror . $addon . '.min.js', array('codemirror'), '5.65.16', true);
+            }
+
             wp_enqueue_style(
                 'wpcalx-builder',
                 WPCALX_PLUGIN_URL . 'assets/css/builder.css',
-                array(),
-                WPCALX_VERSION
+                array('codemirror'),
+                wpcalx_asset_version('assets/css/builder.css')
             );
 
-            // Enqueue preview renderer first
+            // Enqueue Chart.js for chart components
             wp_enqueue_script(
-                'wpcalx-preview-renderer',
-                WPCALX_PLUGIN_URL . 'assets/js/calx-preview-renderer.js',
+                'chartjs',
+                WPCALX_PLUGIN_URL . 'assets/js/chart.js',
                 array(),
-                WPCALX_VERSION,
+                wpcalx_asset_version('assets/js/chart.js'),
                 true
             );
 
+            // Enqueue modular builder (ES6 modules)
             wp_enqueue_script(
                 'wpcalx-builder',
-                WPCALX_PLUGIN_URL . 'assets/js/builder.js',
-                array('jquery', 'wpcalx-preview-renderer'),
-                WPCALX_VERSION,
+                WPCALX_PLUGIN_URL . 'assets/js/builder/builder-init.js',
+                array('jquery', 'chartjs'),
+                wpcalx_asset_version('assets/js/builder/builder-init.js'),
                 true
             );
+
+            add_action('admin_head', array($this, 'print_builder_import_map'), 1);
+
+            // Set script as module
+            add_filter('script_loader_tag', function($tag, $handle) {
+                if ('wpcalx-builder' === $handle) {
+                    $tag = str_replace(' src', ' type="module" src', $tag);
+                }
+                return $tag;
+            }, 10, 2);
         }
 
         // Localize script with Ajax URL and nonce
         wp_localize_script('wpcalx-admin', 'wpcalxAdmin', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('wpcalx_ajax_nonce'),
-            'buildPageUrl' => admin_url('admin.php?page=wpcalx-build')
+            'buildPageUrl' => admin_url('admin.php?page=wpcalx-build'),
+            'canEditFunctions' => current_user_can('unfiltered_html')
         ));
+    }
+
+    /**
+     * Add a version to the modules that builder-init.js imports, browsers would keep old ones otherwise
+     */
+    public function print_builder_import_map() {
+        $imports = array();
+
+        foreach (array('components', 'core', 'editor', 'preview', 'utils') as $folder) {
+            foreach (glob(WPCALX_PLUGIN_DIR . 'assets/js/builder/' . $folder . '/*.js') as $file) {
+                $path = 'assets/js/builder/' . $folder . '/' . basename($file);
+                $url = WPCALX_PLUGIN_URL . $path;
+                $imports[$url] = $url . '?ver=' . wpcalx_asset_version($path);
+            }
+        }
+
+        echo '<script type="importmap">' . wp_json_encode(array('imports' => $imports)) . "</script>\n";
     }
 
     public function render_calculator_list() {
@@ -156,6 +208,55 @@ class WPCalx_Admin {
         $calculators = $db->get_all_calculators();
 
         include WPCALX_PLUGIN_DIR . 'admin/views/calculator-list.php';
+    }
+
+    /**
+     * Sections of the documentation, each has a file in admin/views/documentation/
+     */
+    private function documentation_sections() {
+        return array(
+            'getting-started' => array('title' => 'Getting started', 'description' => 'Make a calculator and put it on a page'),
+            'formulas' => array('title' => 'Formulas', 'description' => 'Names, operators and values'),
+            'functions' => array('title' => 'Functions', 'description' => 'SUM, IF, PMT and others, with examples'),
+            'tables-and-charts' => array('title' => 'Tables and charts', 'description' => 'Cells, their addresses and chart series'),
+            'labels-and-layout' => array('title' => 'Labels and layout', 'description' => 'Label positions, increments and rows'),
+            'conditional-formatting' => array('title' => 'Conditional formatting', 'description' => 'Colors that depend on the value'),
+            'formula-settings' => array('title' => 'Variables, ranges and functions', 'description' => 'Names and functions of your own'),
+            'circular-references' => array('title' => 'Circular references', 'description' => 'Formulas that depend on each other'),
+            'errors' => array('title' => 'When something is wrong', 'description' => 'What the errors mean'),
+        );
+    }
+
+    private function documentation_url($slug) {
+        return admin_url('admin.php?page=wpcalx-documentation&section=' . $slug);
+    }
+
+    /**
+     * Show a screenshot from assets/images/documentation/
+     */
+    private function documentation_image($name, $alt) {
+        $path = 'assets/images/documentation/' . $name . '.webp';
+        list($width, $height) = getimagesize(WPCALX_PLUGIN_DIR . $path);
+
+        // The screenshots have 1.5 pixels for each pixel on the page
+        printf(
+            '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy">',
+            esc_url(WPCALX_PLUGIN_URL . $path . '?ver=' . wpcalx_asset_version($path)),
+            esc_attr($alt),
+            round($width / 1.5),
+            round($height / 1.5)
+        );
+    }
+
+    public function render_documentation() {
+        $sections = $this->documentation_sections();
+        $current = isset($_GET['section']) ? sanitize_key($_GET['section']) : '';
+
+        if (!isset($sections[$current])) {
+            $current = 'getting-started';
+        }
+
+        include WPCALX_PLUGIN_DIR . 'admin/views/documentation.php';
     }
 
     public function render_calculator_form() {
@@ -183,6 +284,11 @@ class WPCalx_Admin {
             wp_die('Calculator ID is required');
         }
 
+        // Add body class for builder page
+        add_filter('admin_body_class', function($classes) {
+            return $classes . ' wpcalx-page';
+        });
+
         include WPCALX_PLUGIN_DIR . 'admin/views/calculator-builder.php';
     }
 
@@ -196,16 +302,25 @@ class WPCalx_Admin {
         $db = WPCalx_Database::get_instance();
 
         $data = array(
-            'name' => $_POST['name'],
-            'description' => $_POST['description'],
-            'shortcode' => $_POST['shortcode'],
-            'config' => $_POST['config']
+            'name' => sanitize_text_field($_POST['name']),
+            'description' => sanitize_textarea_field($_POST['description']),
+            'shortcode' => sanitize_text_field($_POST['shortcode'])
         );
 
+        // Check for duplicate shortcode
+        $existing = $db->get_calculator_by_shortcode($data['shortcode']);
+        if ($existing && (empty($_POST['calculator_id']) || $existing->id != intval($_POST['calculator_id']))) {
+            wp_die('A calculator with this shortcode already exists. Please use a different shortcode.');
+        }
+
         if (isset($_POST['calculator_id']) && !empty($_POST['calculator_id'])) {
+            // When editing from the form, only update name, description, and shortcode
+            // Config should only be updated from the builder
             $db->update_calculator(intval($_POST['calculator_id']), $data);
             $message = 'Calculator updated successfully';
         } else {
+            // When creating new, include default empty config
+            $data['config'] = '{"components":[]}';
             $db->create_calculator($data);
             $message = 'Calculator created successfully';
         }
@@ -277,12 +392,27 @@ class WPCalx_Admin {
 
         $db = WPCalx_Database::get_instance();
 
+        // Validate and sanitize JSON config
+        $post = wp_unslash($_POST);
+        $config = isset($post['config']) ? $post['config'] : '{}';
+        // Decode to objects, as an array would turn an empty {} into []
+        $config_decoded = json_decode($config);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            wp_send_json_error('Invalid JSON configuration');
+            return;
+        }
+        $this->protect_functions($config_decoded, isset($post['id']) ? intval($post['id']) : 0);
+        $config_sanitized = json_encode($config_decoded);
+
         $data = array(
-            'name' => sanitize_text_field($_POST['name']),
-            'description' => sanitize_textarea_field($_POST['description']),
-            'shortcode' => sanitize_text_field($_POST['shortcode']),
-            'config' => wp_kses_post($_POST['config'])
+            'name' => sanitize_text_field($post['name']),
+            'description' => sanitize_textarea_field($post['description']),
+            'shortcode' => sanitize_text_field($post['shortcode']),
         );
+
+        if (isset($config_sanitized) ) {
+            $data['config'] = $config_sanitized;
+        }
 
         // Check for duplicate shortcode
         $existing = $db->get_calculator_by_shortcode($data['shortcode']);
@@ -291,10 +421,16 @@ class WPCalx_Admin {
         }
 
         if (!empty($_POST['id'])) {
-            $result = $db->update_calculator(intval($_POST['id']), $data);
+            if (isset($_POST['source']) && $_POST['source'] === 'list') {
+                // When saving from the list, only update name, description, and shortcode
+                unset($data['config']);
+            }
+
+            $id = intval($_POST['id']);
+            $result = $db->update_calculator($id, $data);
             $message = 'Calculator updated successfully';
         } else {
-            $result = $db->create_calculator($data);
+            $id = $result = $db->create_calculator($data);
             $message = 'Calculator created successfully';
         }
 
@@ -302,7 +438,56 @@ class WPCalx_Admin {
             wp_send_json_error('Failed to save calculator');
         }
 
-        wp_send_json_success(array('message' => $message));
+        wp_send_json_success(array('id' => $id, 'message' => $message));
+    }
+
+    /**
+     * Custom functions are JavaScript. Users who may not write scripts keep the saved ones,
+     * on a multisite that includes the administrators of a site.
+     *
+     * @param object $config Configuration sent by the builder, changed in place
+     * @param int    $id     Calculator that is edited, 0 for a new one
+     */
+    private function protect_functions($config, $id) {
+        if (current_user_can('unfiltered_html') || !is_object($config)) {
+            return;
+        }
+
+        $calculator = $id ? WPCalx_Database::get_instance()->get_calculator($id) : null;
+        $saved = $calculator ? json_decode($calculator->config) : null;
+
+        if (empty($config->settings) || !is_object($config->settings)) {
+            $config->settings = new stdClass();
+        }
+        $config->settings->functions = isset($saved->settings->functions) ? $saved->settings->functions : array();
+    }
+
+    /**
+     * Ajax: Page with the calculator as the site shows it, for the preview in the builder
+     */
+    public function ajax_preview_calculator() {
+        check_ajax_referer('wpcalx_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $config = json_decode(wp_unslash($_POST['config']));
+        if (!is_object($config)) {
+            wp_send_json_error('Invalid JSON configuration');
+        }
+
+        $this->protect_functions($config, isset($_POST['id']) ? intval($_POST['id']) : 0);
+
+        // The renderer works with arrays
+        $renderer = new WPCalx_Form_Renderer(json_decode(wp_json_encode($config), true));
+        $calculator = $renderer->render_calculator();
+
+        WPCalx::get_instance()->enqueue_frontend_assets();
+
+        ob_start();
+        include WPCALX_PLUGIN_DIR . 'admin/views/calculator-preview.php';
+        wp_send_json_success(array('html' => ob_get_clean()));
     }
 
     /**

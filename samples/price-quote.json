@@ -1,0 +1,204 @@
+{
+  "name": "Sample: Price quote",
+  "description": "Product choice, extras, a coupon and shipping, listed in a table.",
+  "config": {
+    "settings": {
+      "variables": [
+        {
+          "name": "discount",
+          "value": "0.1"
+        }
+      ],
+      "ranges": [
+        {
+          "name": "lines",
+          "range": "T1_B1:T1_B4"
+        }
+      ]
+    },
+    "components": [
+      {
+        "id": "comp-1",
+        "type": "paragraph",
+        "text": "<p>Choose a product and options to see the price. The coupon <strong>SAVE10</strong> takes 10% off.</p>",
+        "cssClass": ""
+      },
+      {
+        "id": "comp-2",
+        "type": "row",
+        "columns": 2,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-3",
+            "type": "select",
+            "label": "Product",
+            "name": "product",
+            "options": [
+              {
+                "label": "Basic, $25",
+                "value": "25"
+              },
+              {
+                "label": "Standard, $40",
+                "value": "40"
+              },
+              {
+                "label": "Premium, $75",
+                "value": "75"
+              }
+            ],
+            "defaultValue": "40",
+            "column": 0
+          },
+          {
+            "id": "comp-4",
+            "type": "number",
+            "label": "Quantity",
+            "name": "quantity",
+            "min": 1,
+            "step": 1,
+            "defaultValue": 2,
+            "column": 0
+          },
+          {
+            "id": "comp-5",
+            "type": "text",
+            "label": "Coupon",
+            "name": "coupon",
+            "placeholder": "Optional",
+            "column": 0
+          },
+          {
+            "id": "comp-6",
+            "type": "checkbox",
+            "label": "Extras",
+            "name": "extras",
+            "checkboxType": "group",
+            "options": [
+              {
+                "label": "Gift wrap, $5",
+                "value": "5"
+              },
+              {
+                "label": "Extended warranty, $15",
+                "value": "15"
+              }
+            ],
+            "column": 1
+          },
+          {
+            "id": "comp-7",
+            "type": "radio",
+            "label": "Shipping",
+            "name": "shipping",
+            "options": [
+              {
+                "label": "Standard, free",
+                "value": "0"
+              },
+              {
+                "label": "Express, $12",
+                "value": "12"
+              }
+            ],
+            "defaultValue": "0",
+            "layout": "vertical",
+            "column": 1
+          }
+        ]
+      },
+      {
+        "id": "comp-8",
+        "type": "table",
+        "label": "Summary",
+        "rows": 4,
+        "cols": 2,
+        "tableId": "T1",
+        "startAddress": "A1",
+        "headers": [
+          {
+            "text": "Item",
+            "cssClass": "",
+            "style": {}
+          },
+          {
+            "text": "Price ($)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          }
+        ],
+        "cells": {
+          "T1_A1": {
+            "text": "Products",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B1": {
+            "text": "",
+            "formula": "product*quantity",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A2": {
+            "text": "Extras",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B2": {
+            "text": "",
+            "formula": "extras",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A3": {
+            "text": "Coupon",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B3": {
+            "text": "",
+            "formula": "IF(UPPER(coupon)=\"SAVE10\", -ROUND((B1+B2)*discount, 2), 0)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A4": {
+            "text": "Shipping",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B4": {
+            "text": "",
+            "formula": "shipping",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          }
+        }
+      },
+      {
+        "id": "comp-9",
+        "type": "result",
+        "label": "Total",
+        "formula": "SUM(lines)",
+        "format": "currency",
+        "currencySymbol": "$",
+        "decimals": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "name": "Sample: Trip cost",
+  "description": "Cost of a trip from its dates, the travellers and the prices.",
+  "config": {
+    "components": [
+      {
+        "id": "comp-1",
+        "type": "row",
+        "columns": 3,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-2",
+            "type": "date",
+            "label": "Departure",
+            "name": "departure",
+            "defaultValue": "2027-06-12",
+            "column": 0
+          },
+          {
+            "id": "comp-3",
+            "type": "date",
+            "label": "Return",
+            "name": "homecoming",
+            "defaultValue": "2027-06-19",
+            "column": 1
+          },
+          {
+            "id": "comp-4",
+            "type": "slider",
+            "label": "Travellers",
+            "name": "travellers",
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "defaultValue": 2,
+            "showValue": true,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "id": "comp-5",
+        "type": "section",
+        "title": "Prices",
+        "collapsible": true,
+        "defaultCollapsed": false,
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-6",
+            "type": "row",
+            "columns": 3,
+            "layout": "equal",
+            "cssClass": "",
+            "components": [
+              {
+                "id": "comp-7",
+                "type": "currency",
+                "label": "Flight per person",
+                "name": "flight",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 350,
+                "column": 0
+              },
+              {
+                "id": "comp-8",
+                "type": "currency",
+                "label": "Hotel per night",
+                "name": "hotel",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 120,
+                "column": 1
+              },
+              {
+                "id": "comp-9",
+                "type": "currency",
+                "label": "Food per person and day",
+                "name": "meals",
+                "currency": "$",
+                "position": "before",
+                "min": 0,
+                "defaultValue": 40,
+                "column": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "comp-10",
+        "type": "divider",
+        "cssClass": ""
+      },
+      {
+        "id": "comp-11",
+        "type": "row",
+        "columns": 3,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-12",
+            "type": "result",
+            "label": "Nights",
+            "formula": "MAX(0, homecoming-departure)",
+            "format": "number",
+            "currencySymbol": "$",
+            "decimals": 0,
+            "name": "nights",
+            "column": 0
+          },
+          {
+            "id": "comp-13",
+            "type": "result",
+            "label": "Total",
+            "formula": "flight*travellers + nights*hotel + (nights+1)*meals*travellers",
+            "format": "currency",
+            "currencySymbol": "$",
+            "decimals": 2,
+            "name": "total",
+            "column": 1
+          },
+          {
+            "id": "comp-14",
+            "type": "result",
+            "label": "Per person",
+            "formula": "total/travellers",
+            "format": "currency",
+            "currencySymbol": "$",
+            "decimals": 2,
+            "column": 2
+          }
+        ]
+      }
+    ]
+  }
+}

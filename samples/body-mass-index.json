@@ -1,0 +1,86 @@
+{
+  "name": "Sample: Body mass index",
+  "description": "BMI of an adult, with a text result.",
+  "config": {
+    "components": [
+      {
+        "id": "comp-1",
+        "type": "paragraph",
+        "text": "<p>For adults. Not medical advice.</p>",
+        "cssClass": ""
+      },
+      {
+        "id": "comp-2",
+        "type": "row",
+        "columns": 2,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-3",
+            "type": "number",
+            "label": "Weight (kg)",
+            "name": "weight",
+            "min": 1,
+            "step": 0.1,
+            "defaultValue": 70,
+            "column": 0
+          },
+          {
+            "id": "comp-4",
+            "type": "number",
+            "label": "Height (cm)",
+            "name": "height",
+            "min": 1,
+            "step": 1,
+            "defaultValue": 175,
+            "column": 0
+          },
+          {
+            "id": "comp-5",
+            "type": "result",
+            "label": "Body mass index",
+            "formula": "weight/(height/100)^2",
+            "format": "number",
+            "currencySymbol": "$",
+            "decimals": 1,
+            "name": "bmi",
+            "conditions": [
+              {
+                "operator": "<",
+                "value": "18.5",
+                "preset": "warning"
+              },
+              {
+                "operator": "<",
+                "value": "25",
+                "preset": "good"
+              },
+              {
+                "operator": "<",
+                "value": "30",
+                "preset": "warning"
+              },
+              {
+                "operator": ">=",
+                "value": "30",
+                "preset": "bad"
+              }
+            ],
+            "column": 1
+          },
+          {
+            "id": "comp-6",
+            "type": "result",
+            "label": "Category",
+            "formula": "IF(bmi<18.5, \"Underweight\", IF(bmi<25, \"Normal weight\", IF(bmi<30, \"Overweight\", \"Obesity\")))",
+            "format": "text",
+            "currencySymbol": "$",
+            "decimals": 0,
+            "column": 1
+          }
+        ]
+      }
+    ]
+  }
+}

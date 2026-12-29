@@ -251,7 +251,8 @@
             name: $('#wpcalx-calculator-name').val(),
             shortcode: $('#wpcalx-calculator-shortcode').val(),
             description: $('#wpcalx-calculator-description').val(),
-            config: $('#wpcalx-calculator-config').val() || '{}'
+            config: $('#wpcalx-calculator-config').val() || '{}',
+            source: $('#wpcalx-calculator-source').val() || 'list'
         };
 
         $.ajax({

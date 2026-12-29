@@ -1,45 +1,55 @@
 === WP CalxJS ===
-Contributors: sanisty
+Contributors: xsanisty
 Tags: calculator, spreadsheet, forms, calculations
 Requires at least: 5.0
-Tested up to: 6.4
-Stable tag: 1.0.0
+Tested up to: 7.2
+Stable tag: 1.1.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-Add powerful spreadsheet-like calculations to your WordPress site with CalxJS.
+Build calculators with spreadsheet formulas, and put them on your pages.
 
 == Description ==
 
-WP CalxJS brings the power of CalxJS to WordPress, allowing you to create interactive calculators and forms with spreadsheet-like formulas.
+WP CalxJS adds a visual builder for calculators to WordPress. Drag fields, results, tables and charts to the canvas, and write formulas as in a spreadsheet. The results change while the visitor types.
 
-Features:
-* Create unlimited calculators
-* Use Excel-like formulas
-* Shortcode support for easy embedding
-* Visual calculator builder
-* Support for numbers, dates, and text
-* Automatic calculation updates
-* Mobile responsive
+* Text, number, currency, date, slider, select, radio and checkbox fields
+* Results, tables and charts
+* Formulas that use field names or cell addresses such as A1
+* Variables, named ranges, custom functions and circular references
+* Conditional formatting
+* A button and a block for the page editors, and a shortcode for other places
+* Six sample calculators
+
+It uses Calx: https://calx.xsanisty.com
 
 == Installation ==
 
 1. Upload the plugin files to `/wp-content/plugins/wpcalx/`
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Navigate to 'CalxJS' in the admin menu to create your first calculator
-4. Use the shortcode `[wpcalx id="your-calculator-id"]` to embed calculators
+2. Activate the plugin in the 'Plugins' menu
+3. Open 'CalxJS' in the admin menu. It has six sample calculators to try, change or delete
 
 == Usage ==
 
-1. Create a new calculator from the CalxJS menu
-2. Define your calculator HTML with data-cell and data-formula attributes
-3. Copy the generated shortcode
-4. Paste the shortcode into any post or page
+1. Choose 'CalxJS > Add New', and build the calculator
+2. Click 'Preview' to check it, then 'Save Configuration'
+3. Edit a page, and click the calculator button 'WP Calx' in the toolbar
+4. Click 'Insert' next to the calculator
+
+In other places, such as a page builder, use the shortcode `[wpcalx id="my-calculator"]`.
+
+'CalxJS > Documentation' explains everything with pictures.
 
 == Changelog ==
 
+= 1.1.0 =
+* New calculator builder, with a preview that calculates
+* Tables, charts and conditional formatting
+* Variables, named ranges, custom functions and circular references
+* Label positions and cell addresses
+* Button and block for the page editors
+* Sample calculators and documentation
+* All scripts are part of the plugin
+
 = 1.0.0 =
 * Initial release
-* Calculator management
-* Shortcode support
-* Basic styling

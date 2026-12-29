@@ -5,37 +5,31 @@ if (!defined('ABSPATH')) {
 ?>
 
 <div class="wrap">
-    <h1 class="wp-heading-inline">Build Calculator: <?php echo esc_html($calculator->name); ?></h1>
-    <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="page-title-action">Back to List</a>
-    <button type="button" class="page-title-action" id="wpcalx-save-config">Save Configuration</button>
+    <h1 class="wp-heading-inline">Build Calculator: <span id="wpcalx-calculator-title"><?php echo esc_html($calculator->name); ?></span></h1>
     <hr class="wp-header-end">
-
-    <!-- Load CodeMirror for formula syntax highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
 
     <div class="wpcalx-builder-layout">
         <!-- Main Canvas Area -->
         <div class="wpcalx-builder-main">
             <div class="wpcalx-builder-toolbar">
                 <div class="wpcalx-toolbar-section">
-                    <button type="button" class="button" id="wpcalx-toggle-drawer">
-                        <span class="dashicons dashicons-menu"></span> Components
-                    </button>
-                </div>
-                <div class="wpcalx-toolbar-section">
+                    <a href="<?php echo admin_url('admin.php?page=wpcalx'); ?>" class="button">
+                        <span class="dashicons dashicons-arrow-left-alt2"></span> Back to List
+                    </a>
                     <button type="button" class="button" id="wpcalx-preview-calc">
                         <span class="dashicons dashicons-visibility"></span> Preview
                     </button>
+                    <button type="button" class="button" id="wpcalx-calculator-settings">
+                        <span class="dashicons dashicons-admin-generic"></span> Calculator Settings
+                    </button>
+                    <button type="button" class="button" id="wpcalx-formula-settings">
+                        <span class="dashicons dashicons-admin-settings"></span> Formula Settings
+                    </button>
                     <button type="button" class="button" id="wpcalx-view-json">
                         <span class="dashicons dashicons-editor-code"></span> View JSON
+                    </button>
+                    <button type="button" class="button button-primary" id="wpcalx-save-config">
+                        <span class="dashicons dashicons-saved"></span> Save Configuration
                     </button>
                 </div>
             </div>
@@ -69,214 +63,27 @@ if (!defined('ABSPATH')) {
         </div>
 
         <!-- Right Drawer -->
+        <template id="wpcalx-documentation">
+            <div class="wpcalx-help">
+                <?php foreach ($this->documentation_sections() as $slug => $section) : ?>
+                    <a href="<?php echo esc_url($this->documentation_url($slug)); ?>" target="_blank">
+                        <strong><?php echo esc_html($section['title']); ?></strong>
+                        <?php echo esc_html($section['description']); ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </template>
         <div class="wpcalx-builder-drawer" id="wpcalx-drawer">
-            <div class="wpcalx-drawer-header">
-                <h3>Components</h3>
-                <button type="button" class="wpcalx-drawer-close" id="wpcalx-close-drawer">
-                    <span class="dashicons dashicons-no-alt"></span>
-                </button>
-            </div>
-
-            <div class="wpcalx-drawer-body">
-                <!-- Component Tabs -->
-                <div class="wpcalx-component-tabs">
-                    <button class="wpcalx-tab-button active" data-tab="inputs">
-                        <span class="dashicons dashicons-edit"></span> Inputs
-                    </button>
-                    <button class="wpcalx-tab-button" data-tab="outputs">
-                        <span class="dashicons dashicons-chart-bar"></span> Outputs
-                    </button>
-                    <button class="wpcalx-tab-button" data-tab="layout">
-                        <span class="dashicons dashicons-layout"></span> Layout
-                    </button>
-                </div>
-
-                <!-- Inputs Tab -->
-                <div class="wpcalx-tab-content active" data-tab-content="inputs">
-                    <div class="wpcalx-component-section">
-                        <h4>Text & Number</h4>
-                        <div class="wpcalx-component-list">
-                            <div class="wpcalx-component-item" draggable="true" data-type="text">
-                                <span class="dashicons dashicons-edit"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Text Input</strong>
-                                    <small>Single line text field</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="number">
-                                <span class="dashicons dashicons-calculator"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Number Input</strong>
-                                    <small>Numeric input field</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="currency">
-                                <span class="dashicons dashicons-money-alt"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Currency Input</strong>
-                                    <small>Formatted currency field</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="date">
-                                <span class="dashicons dashicons-calendar-alt"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Date Input</strong>
-                                    <small>Date picker field</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="slider">
-                                <span class="dashicons dashicons-leftright"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Slider</strong>
-                                    <small>Range slider input</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="wpcalx-component-section">
-                        <h4>Selection</h4>
-                        <div class="wpcalx-component-list">
-                            <div class="wpcalx-component-item" draggable="true" data-type="select">
-                                <span class="dashicons dashicons-menu-alt"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Dropdown</strong>
-                                    <small>Select from options</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="radio">
-                                <span class="dashicons dashicons-marker"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Radio Buttons</strong>
-                                    <small>Single choice selection</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="checkbox">
-                                <span class="dashicons dashicons-yes"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Checkbox</strong>
-                                    <small>Toggle option</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Outputs Tab -->
-                <div class="wpcalx-tab-content" data-tab-content="outputs">
-                    <div class="wpcalx-component-section">
-                        <h4>Results</h4>
-                        <div class="wpcalx-component-list">
-                            <div class="wpcalx-component-item" draggable="true" data-type="result">
-                                <span class="dashicons dashicons-chart-bar"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Result Field</strong>
-                                    <small>Display calculation result</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="display">
-                                <span class="dashicons dashicons-visibility"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Display Field</strong>
-                                    <small>Show computed value</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="wpcalx-component-section">
-                        <h4>Data Display</h4>
-                        <div class="wpcalx-component-list">
-                            <div class="wpcalx-component-item" draggable="true" data-type="table">
-                                <span class="dashicons dashicons-grid-view"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Table</strong>
-                                    <small>Display data in table format</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="chart">
-                                <span class="dashicons dashicons-chart-bar"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Chart</strong>
-                                    <small>Visualize data with charts</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Layout Tab -->
-                <div class="wpcalx-tab-content" data-tab-content="layout">
-                    <div class="wpcalx-component-section">
-                        <h4>Structure</h4>
-                        <div class="wpcalx-component-list">
-                            <div class="wpcalx-component-item" draggable="true" data-type="row">
-                                <span class="dashicons dashicons-columns"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Row (Columns)</strong>
-                                    <small>Container for columns</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="section">
-                                <span class="dashicons dashicons-grid-view"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Section</strong>
-                                    <small>Group related fields</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="wpcalx-component-section">
-                        <h4>Content</h4>
-                        <div class="wpcalx-component-list">
-                            <div class="wpcalx-component-item" draggable="true" data-type="heading">
-                                <span class="dashicons dashicons-editor-textcolor"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Heading</strong>
-                                    <small>Section title</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="paragraph">
-                                <span class="dashicons dashicons-text"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Paragraph</strong>
-                                    <small>Descriptive text</small>
-                                </div>
-                            </div>
-                            <div class="wpcalx-component-item" draggable="true" data-type="divider">
-                                <span class="dashicons dashicons-minus"></span>
-                                <div class="wpcalx-component-info">
-                                    <strong>Divider</strong>
-                                    <small>Visual separator</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Drawer content will be generated by the modular builder -->
         </div>
     </div>
 
-    <!-- Hidden input for calculator ID and config -->
+    <!-- The calculator, read by the builder -->
     <input type="hidden" id="wpcalx-calculator-id" value="<?php echo esc_attr($calculator->id); ?>">
-    <textarea id="wpcalx-calculator-config" style="display: none;"><?php echo esc_html($calculator->config); ?></textarea>
+    <input type="hidden" id="wpcalx-calculator-name" value="<?php echo esc_attr($calculator->name); ?>">
+    <input type="hidden" id="wpcalx-calculator-shortcode" value="<?php echo esc_attr($calculator->shortcode); ?>">
+    <textarea id="wpcalx-calculator-description" style="display: none;"><?php echo esc_textarea($calculator->description); ?></textarea>
+    <textarea id="wpcalx-calculator-config" style="display: none;"><?php echo esc_attr($calculator->config); ?></textarea>
+
+    <div class="clear"></div>
 </div>
-
-<script>
-// Tab switching functionality
-jQuery(document).ready(function($) {
-    $('.wpcalx-tab-button').on('click', function() {
-        const tabName = $(this).data('tab');
-
-        // Update active states
-        $('.wpcalx-tab-button').removeClass('active');
-        $(this).addClass('active');
-
-        $('.wpcalx-tab-content').removeClass('active');
-        $(`.wpcalx-tab-content[data-tab-content="${tabName}"]`).addClass('active');
-    });
-});
-
-// Builder functionality loaded from builder.js
-</script>

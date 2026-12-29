@@ -104,16 +104,40 @@ class WPCalx_Database {
     public function update_calculator($id, $data) {
         global $wpdb;
 
+        // Build the update data array - only include fields that are provided
+        $updated_data = array();
+        $updated_formats = array();
+
+        if (isset($data['name'])) {
+            $updated_data['name'] = sanitize_text_field($data['name']);
+            $updated_formats[] = '%s';
+        }
+
+        if (isset($data['description'])) {
+            $updated_data['description'] = sanitize_textarea_field($data['description']);
+            $updated_formats[] = '%s';
+        }
+
+        if (isset($data['shortcode'])) {
+            $updated_data['shortcode'] = sanitize_text_field($data['shortcode']);
+            $updated_formats[] = '%s';
+        }
+
+        if (isset($data['config'])) {
+            $updated_data['config'] = $data['config'];
+            $updated_formats[] = '%s';
+        }
+
+        // Only proceed if there's something to update
+        if (empty($updated_data)) {
+            return false;
+        }
+
         return $wpdb->update(
             $this->table_name,
-            array(
-                'name' => sanitize_text_field($data['name']),
-                'description' => sanitize_textarea_field($data['description']),
-                'config' => $data['config'],
-                'shortcode' => sanitize_text_field($data['shortcode'])
-            ),
+            $updated_data,
             array('id' => $id),
-            array('%s', '%s', '%s', '%s'),
+            $updated_formats,
             array('%d')
         );
     }

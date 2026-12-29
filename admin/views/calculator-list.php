@@ -94,7 +94,7 @@ if (!defined('ABSPATH')) {
                 <p class="description" style="margin-top: 15px; padding: 10px; background: #f0f6fc; border-left: 4px solid #0073aa;">
                     <strong>Note:</strong> To configure calculator fields and formulas, use the <strong>Build</strong> button after saving.
                 </p>
-
+                <input type="hidden" id="wpcalx-calculator-action" name="source" value="list">
                 <input type="hidden" id="wpcalx-calculator-config" name="config" value='{"fields":[]}'>
             </form>
         </div>

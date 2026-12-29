@@ -1,0 +1,232 @@
+{
+  "name": "Sample: Savings growth",
+  "description": "Compound interest over the years, in a table and a chart.",
+  "config": {
+    "components": [
+      {
+        "id": "comp-1",
+        "type": "row",
+        "columns": 3,
+        "layout": "equal",
+        "cssClass": "",
+        "components": [
+          {
+            "id": "comp-2",
+            "type": "currency",
+            "label": "Starting amount",
+            "name": "start",
+            "currency": "$",
+            "position": "before",
+            "min": 0,
+            "defaultValue": 1000,
+            "column": 0
+          },
+          {
+            "id": "comp-3",
+            "type": "currency",
+            "label": "Monthly deposit",
+            "name": "monthly",
+            "currency": "$",
+            "position": "before",
+            "min": 0,
+            "defaultValue": 200,
+            "column": 1
+          },
+          {
+            "id": "comp-4",
+            "type": "number",
+            "label": "Yearly interest (%)",
+            "name": "rate",
+            "min": 0,
+            "step": 0.1,
+            "defaultValue": 5,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "id": "comp-5",
+        "type": "table",
+        "label": "Balance over time",
+        "rows": 5,
+        "cols": 3,
+        "tableId": "T1",
+        "startAddress": "A1",
+        "headers": [
+          {
+            "text": "Year",
+            "cssClass": "",
+            "style": {}
+          },
+          {
+            "text": "Paid in ($)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          {
+            "text": "Balance ($)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          }
+        ],
+        "cells": {
+          "T1_A1": {
+            "text": "1",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B1": {
+            "text": "",
+            "formula": "start+monthly*12*A1",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_C1": {
+            "text": "",
+            "formula": "ROUND(-FV(rate/1200, A1*12, monthly, start), 2)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A2": {
+            "text": "5",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B2": {
+            "text": "",
+            "formula": "start+monthly*12*A2",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_C2": {
+            "text": "",
+            "formula": "ROUND(-FV(rate/1200, A2*12, monthly, start), 2)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A3": {
+            "text": "10",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B3": {
+            "text": "",
+            "formula": "start+monthly*12*A3",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_C3": {
+            "text": "",
+            "formula": "ROUND(-FV(rate/1200, A3*12, monthly, start), 2)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A4": {
+            "text": "20",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B4": {
+            "text": "",
+            "formula": "start+monthly*12*A4",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_C4": {
+            "text": "",
+            "formula": "ROUND(-FV(rate/1200, A4*12, monthly, start), 2)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_A5": {
+            "text": "30",
+            "formula": "",
+            "cssClass": "",
+            "style": {}
+          },
+          "T1_B5": {
+            "text": "",
+            "formula": "start+monthly*12*A5",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          },
+          "T1_C5": {
+            "text": "",
+            "formula": "ROUND(-FV(rate/1200, A5*12, monthly, start), 2)",
+            "cssClass": "",
+            "style": {
+              "align": "right"
+            }
+          }
+        }
+      },
+      {
+        "id": "comp-6",
+        "type": "chart",
+        "label": "Balance",
+        "chartType": "bar",
+        "width": 400,
+        "height": 260,
+        "dataSource": [
+          {
+            "label": "Year 1",
+            "formula": "T1_C1",
+            "color": "#0073aa",
+            "borderColor": "#ffffff"
+          },
+          {
+            "label": "Year 5",
+            "formula": "T1_C2",
+            "color": "#0073aa",
+            "borderColor": "#ffffff"
+          },
+          {
+            "label": "Year 10",
+            "formula": "T1_C3",
+            "color": "#0073aa",
+            "borderColor": "#ffffff"
+          },
+          {
+            "label": "Year 20",
+            "formula": "T1_C4",
+            "color": "#0073aa",
+            "borderColor": "#ffffff"
+          },
+          {
+            "label": "Year 30",
+            "formula": "T1_C5",
+            "color": "#0073aa",
+            "borderColor": "#ffffff"
+          }
+        ],
+        "align": "full"
+      }
+    ]
+  }
+}
