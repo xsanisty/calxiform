@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 ?>
 
 <div class="wrap">
-    <h1 class="wp-heading-inline">CalxJS Calculators</h1>
+    <h1 class="wp-heading-inline">Calxiform Calculators</h1>
     <button type="button" class="page-title-action" id="wpcalx-add-new-calculator">Add New</button>
     <hr class="wp-header-end">
 

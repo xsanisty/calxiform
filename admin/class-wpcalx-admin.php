@@ -33,8 +33,8 @@ class WPCalx_Admin {
 
     public function add_admin_menu() {
         add_menu_page(
-            'WP CalxJS',
-            'CalxJS',
+            'Calxiform',
+            'Calxiform',
             'manage_options',
             'wpcalx',
             array($this, 'render_calculator_list'),
@@ -62,7 +62,7 @@ class WPCalx_Admin {
 
         add_submenu_page(
             'wpcalx',
-            'CalxJS Usage',
+            'Calxiform Usage',
             'Usage',
             'manage_options',
             'wpcalx-usage',
@@ -71,7 +71,7 @@ class WPCalx_Admin {
 
         add_submenu_page(
             'wpcalx',
-            'CalxJS Documentation',
+            'Calxiform Documentation',
             'Documentation',
             'manage_options',
             'wpcalx-documentation',

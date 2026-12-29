@@ -49,7 +49,7 @@
                 await new WPCalxPdfRenderer(form, { title, paper, orientation, readField }).save();
                 wpcalxTrack(form, 'printed');
             } catch (error) {
-                console.error('WP CalxJS: print', error);
+                console.error('Calxiform: print', error);
                 openDialog('Print', 'The PDF could not be made. Try it again.');
             } finally {
                 button.disabled = false;

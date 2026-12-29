@@ -63,10 +63,10 @@ class WPCalx_Page_Editor {
         register_block_type('wpcalx/calculator', array(
             'api_version' => 3,
             'title' => 'Calculator',
-            'description' => 'A calculator made with CalxJS',
+            'description' => 'A calculator made with Calxiform',
             'category' => 'widgets',
             'icon' => 'calculator',
-            'keywords' => array('calx', 'formula', 'calculator'),
+            'keywords' => array('calxiform', 'calx', 'formula', 'calculator'),
             'attributes' => array('id' => array('type' => 'string', 'default' => '')),
             'editor_script' => 'wpcalx-block',
             'render_callback' => array($this, 'render_block'),

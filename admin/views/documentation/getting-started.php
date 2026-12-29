@@ -21,12 +21,12 @@ if (!defined('ABSPATH')) {
 <?php $this->documentation_image('preview', 'The preview of the calculator'); ?>
 
 <h2>5. Put it on a page</h2>
-<p>Click <strong>Save Configuration</strong>. Then edit the page, put the cursor where the calculator should come, and click the calculator button <strong>WP Calx</strong> in the toolbar.</p>
+<p>Click <strong>Save Configuration</strong>. Then edit the page, put the cursor where the calculator should come, and click the calculator button <strong>Calxiform</strong> in the toolbar.</p>
 <p>In the classic editor:</p>
-<?php $this->documentation_image('insert-classic', 'The toolbar of the classic editor with the button WP Calx'); ?>
+<?php $this->documentation_image('insert-classic', 'The toolbar of the classic editor with the button Calxiform'); ?>
 
 <p>In the block editor:</p>
-<?php $this->documentation_image('insert-block', 'The toolbar of the block editor with the button WP Calx'); ?>
+<?php $this->documentation_image('insert-block', 'The toolbar of the block editor with the button Calxiform'); ?>
 
 <p>Choose a calculator from the list. <strong>Preview</strong> shows it first, <strong>Insert</strong> adds it to the page and closes the list.</p>
 <?php $this->documentation_image('insert-dialog', 'The list of calculators, each with a Preview and an Insert button'); ?>

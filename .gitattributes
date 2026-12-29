@@ -1,0 +1,12 @@
+# Not in the zip for WordPress.org:
+# git archive --prefix=calxiform/ -o calxiform.zip HEAD
+.gitattributes export-ignore
+.gitignore export-ignore
+.wordpress-org export-ignore
+assets/js/builder/__tests__ export-ignore
+assets/js/builder/docs export-ignore
+assets/js/builder/examples export-ignore
+assets/js/builder/package.json export-ignore
+assets/js/builder/package-lock.json export-ignore
+assets/js/builder/README.md export-ignore
+assets/js/builder/TESTING.md export-ignore

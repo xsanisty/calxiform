@@ -1,8 +1,9 @@
-=== WP CalxJS ===
+=== Calxiform ===
 Contributors: xsanisty
-Tags: calculator, spreadsheet, forms, calculations
-Requires at least: 5.0
+Tags: calculator, forms, spreadsheet, chart, pdf
+Requires at least: 6.3
 Tested up to: 7.2
+Requires PHP: 7.4
 Stable tag: 1.1.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
@@ -11,7 +12,7 @@ Build calculators with spreadsheet formulas, and put them on your pages.
 
 == Description ==
 
-WP CalxJS adds a visual builder for calculators to WordPress. Drag fields, results, tables and charts to the canvas, and write formulas as in a spreadsheet. The results change while the visitor types.
+Calxiform adds a visual builder for calculators to WordPress. Drag fields, results, tables and charts to the canvas, and write formulas as in a spreadsheet. The results change while the visitor types.
 
 * Text, number, currency, date, slider, select, radio and checkbox fields
 * Results, tables and charts
@@ -27,22 +28,53 @@ It uses Calx: https://calx.xsanisty.com
 
 == Installation ==
 
-1. Upload the plugin files to `/wp-content/plugins/wpcalx/`
+1. Upload the plugin files to `/wp-content/plugins/calxiform/`
 2. Activate the plugin in the 'Plugins' menu
-3. Open 'CalxJS' in the admin menu. It has six sample calculators to try, change or delete
+3. Open 'Calxiform' in the admin menu. It has six sample calculators to try, change or delete
 
 == Usage ==
 
-1. Choose 'CalxJS > Add New', and build the calculator
+1. Choose 'Calxiform > Add New', and build the calculator
 2. Click 'Preview' to check it, then 'Save Configuration'
-3. Edit a page, and click the calculator button 'WP Calx' in the toolbar
+3. Edit a page, and click the calculator button 'Calxiform' in the toolbar
 4. Click 'Insert' next to the calculator
 
 In other places, such as a page builder, use the shortcode `[wpcalx id="my-calculator"]`.
 
 To let users see what they saved on a page of your site, use `[wpcalx_saved]`.
 
-'CalxJS > Documentation' explains everything with pictures.
+'Calxiform > Documentation' explains everything with pictures.
+
+== Frequently Asked Questions ==
+
+= Do I have to write code? =
+
+No. You drag components to the canvas, and write formulas as in a spreadsheet, such as `price * quantity`.
+
+= Which functions can I use? =
+
+The common spreadsheet functions, such as SUM, IF, ROUND and PMT. 'Calxiform > Documentation' has a list with examples. You can also add functions of your own in JavaScript.
+
+= Can visitors save their calculation? =
+
+Yes, with the save button. They have to be logged in. They find what they saved under 'My Saved Calculators', or on a page with `[wpcalx_saved]`.
+
+= What data does the plugin keep? =
+
+The values that logged-in users save, until they, you or the deletion of their account removes them. For the usage it only keeps totals for each day, nothing about the visitor. All of it stays in the database of your site.
+
+= Does it load anything from other servers? =
+
+No. All scripts are part of the plugin.
+
+== Screenshots ==
+
+1. The builder, with the components on the right
+2. The settings of a component
+3. A calculator on the site, with a chart and buttons
+4. Insert a calculator from the page editor
+5. The calculator as a PDF
+6. The usage of the calculators
 
 == Changelog ==
 
@@ -58,3 +90,8 @@ To let users see what they saved on a page of your site, use `[wpcalx_saved]`.
 
 = 1.0.0 =
 * Initial release
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+New calculator builder. Calculators made with 1.0.0 are not converted, so make them again.

@@ -29,7 +29,7 @@ if (!defined('ABSPATH')) {
 <p>Images in paragraphs are left out.</p>
 
 <h2>Usage</h2>
-<p><strong>CalxJS &gt; Usage</strong> shows how often the calculators are used, saved and printed.</p>
+<p><strong>Calxiform &gt; Usage</strong> shows how often the calculators are used, saved and printed.</p>
 <?php $this->documentation_image('usage', 'The usage of the calculators in the last 30 days'); ?>
 <ul>
     <li>A calculator is used when a visitor changes a value. That is counted once each time the page is opened.</li>

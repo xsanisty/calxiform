@@ -195,7 +195,7 @@ jQuery(function($) {
                 functions[item.name] = new Function(params.join(','), body);
             } catch (error) {
                 // Formulas that use it show #NAME?
-                console.error('WP CalxJS: function ' + item.name, error);
+                console.error('Calxiform: function ' + item.name, error);
             }
         });
 

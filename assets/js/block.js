@@ -121,7 +121,7 @@
 
         return createPortal(el(Button, {
             icon: 'calculator',
-            label: 'WP Calx',
+            label: 'Calxiform',
             showTooltip: true,
             onClick: () => window.wpcalxOpenDialog(insertCalculator)
         }), container);
