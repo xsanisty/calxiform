@@ -268,6 +268,28 @@ export class ParagraphComponent extends BaseComponent {
  * Divider Component
  */
 export class DividerComponent extends BaseComponent {
+    /**
+     * Settings with their defaults, which are also in assets/css/frontend.css
+     */
+    getSettings() {
+        const defaults = {
+            lineStyle: 'solid', thickness: 1, color: '#e0e0e0', width: 100, align: 'center', marginTop: 24, marginBottom: 24
+        };
+
+        return Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key, this.config[key] ?? value]));
+    }
+
+    /**
+     * Style of the line on the canvas, the same as render_divider() in the renderer
+     */
+    getStyle() {
+        const { lineStyle, thickness, color, width, align, marginTop, marginBottom } = this.getSettings();
+        const left = align === 'left' ? 0 : 'auto';
+        const right = align === 'right' ? 0 : 'auto';
+
+        return `border: 0; border-top: ${thickness}px ${lineStyle} ${color}; width: ${width}%; margin: ${marginTop}px ${right} ${marginBottom}px ${left};`;
+    }
+
     getType() {
         return 'divider';
     }
@@ -308,31 +330,61 @@ export class DividerComponent extends BaseComponent {
                     </div>
                 </div>
                 <div class="wpcalx-component-preview">
-                    <hr>
+                    <hr style="${DOMUtils.escapeHtml(this.getStyle())}">
                 </div>
             </div>
         `;
     }
 
     getEditorFields() {
+        const settings = this.getSettings();
+        const field = (name, label, type, more = {}) => ({ name, label, type, value: settings[name], ...more });
+
         return [
             {
-                title: 'Divider Settings',
+                title: 'Line',
                 fields: [
+                    field('lineStyle', 'Style', 'select', {
+                        options: [
+                            { value: 'solid', label: 'Solid' },
+                            { value: 'dashed', label: 'Dashed' },
+                            { value: 'dotted', label: 'Dotted' },
+                            { value: 'double', label: 'Double' }
+                        ],
+                        helpText: 'A double line needs a thickness of 3 or more'
+                    }),
+                    field('thickness', 'Thickness (px)', 'number'),
+                    field('color', 'Color', 'color'),
+                    field('width', 'Width (%)', 'number'),
+                    field('align', 'Alignment', 'select', {
+                        options: [
+                            { value: 'left', label: 'Left' },
+                            { value: 'center', label: 'Center' },
+                            { value: 'right', label: 'Right' }
+                        ],
+                        helpText: 'For a line that is not full width'
+                    })
+                ]
+            },
+            {
+                title: 'Spacing',
+                fields: [
+                    field('marginTop', 'Margin Top (px)', 'number'),
+                    field('marginBottom', 'Margin Bottom (px)', 'number'),
                     {
                         type: 'text',
                         name: 'cssClass',
                         label: 'CSS Class',
-                        value: this.config.cssClass || ''
+                        value: this.config.cssClass || '',
+                        helpText: 'Optional CSS class for custom styling'
                     }
                 ]
             }
         ];
     }
 
-    onUpdate(element, oldConfig, newConfig) {
-        // Divider doesn't have visual updates, but return true anyway
-        return true; // Handled update
+    onUpdate() {
+        return false; // Draw it again with all settings
     }
 }
 

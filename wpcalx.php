@@ -25,6 +25,7 @@ require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-database.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-samples.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-form-renderer.php';
 require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-shortcode.php';
+require_once WPCALX_PLUGIN_DIR . 'includes/class-wpcalx-page-editor.php';
 require_once WPCALX_PLUGIN_DIR . 'admin/class-wpcalx-admin.php';
 
 /**
@@ -64,6 +65,9 @@ class WPCalx {
 
         // Initialize shortcode
         WPCalx_Shortcode::get_instance();
+
+        // Add calculators to the page editors
+        WPCalx_Page_Editor::get_instance();
 
         // Initialize admin if in admin area
         if (is_admin()) {

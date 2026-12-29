@@ -705,6 +705,13 @@
     gap: 5px;
 }
 
+/* WordPress 7 moves icons in buttons down */
+.wpcalx-toolbar-section .button .dashicons {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+}
+
 .wpcalx-canvas {
     background: #fff;
     border: 1px solid #ccd0d4;
@@ -1029,6 +1036,11 @@
 
 /* Responsive */
 @media (max-width: 1200px) {
+    /* No room for the icons */
+    .wpcalx-tab-button .dashicons {
+        display: none;
+    }
+
     .wpcalx-builder-drawer {
         width: 280px;
     }
@@ -3419,4 +3431,11 @@ body.wpcalx-table-editor-open {
 
 .wpcalx-table-preview .wpcalx-table-preview-more {
     text-align: center;
+}
+
+.wpcalx-field-color {
+    width: 60px;
+    height: 36px;
+    padding: 2px;
+    cursor: pointer;
 }

@@ -710,7 +710,28 @@ class WPCalx_Form_Renderer {
     }
 
     private function render_divider($c) {
-        return $this->tag('hr', array('class' => $this->classes('wpcalx-divider', $c)));
+        $line = $this->get($c, 'lineStyle', 'solid');
+        $align = $this->get($c, 'align', 'center');
+
+        $style = array(
+            'border-top-style' => in_array($line, array('dashed', 'dotted', 'double'), true) ? $line : 'solid',
+            'border-top-width' => max(1, (float) $this->get($c, 'thickness', 1)) . 'px',
+            'border-top-color' => sanitize_hex_color($this->get($c, 'color')) ?: '#e0e0e0',
+            'width' => min(100, max(1, (float) $this->get($c, 'width', 100))) . '%',
+            'margin-top' => max(0, (float) $this->get($c, 'marginTop', 24)) . 'px',
+            'margin-right' => $align === 'right' ? '0' : 'auto',
+            'margin-bottom' => max(0, (float) $this->get($c, 'marginBottom', 24)) . 'px',
+            'margin-left' => $align === 'left' ? '0' : 'auto',
+        );
+
+        // The defaults are in frontend.css, where a CSS class can change them
+        $defaults = array('solid', '1px', '#e0e0e0', '100%', '24px', 'auto', '24px', 'auto');
+        $css = '';
+        foreach (array_diff_assoc($style, array_combine(array_keys($style), $defaults)) as $property => $value) {
+            $css .= $property . ': ' . $value . ';';
+        }
+
+        return $this->tag('hr', array('class' => $this->classes('wpcalx-divider', $c), 'style' => $css));
     }
 
     private function render_row($c) {

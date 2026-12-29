@@ -28,4 +28,5 @@ if (!defined('ABSPATH')) {
 <ul>
     <li>A <strong>Row</strong> puts components next to each other, in columns.</li>
     <li>A <strong>Fieldset</strong> puts a border and a title around components.</li>
+    <li>A <strong>Divider</strong> is a line between components. Set its style, thickness, color, width and the space above and below it.</li>
 </ul>

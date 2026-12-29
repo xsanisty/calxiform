@@ -233,6 +233,16 @@ describe('Layout Components', () => {
             const component = new DividerComponent({});
             expect(component.getSection()).toBe('Content');
         });
+
+        test('should show its settings on the canvas, also a margin of 0', () => {
+            const html = new DividerComponent({ thickness: 4, lineStyle: 'dashed', color: '#ff0000', marginTop: 0, width: 50, align: 'left' }).getCanvasComponent();
+            expect(html).toContain('border-top: 4px dashed #ff0000; width: 50%; margin: 0px auto 24px 0;');
+        });
+
+        test('should have the defaults in the editor', () => {
+            const fields = new DividerComponent({}).getEditorFields().flatMap(group => group.fields);
+            expect(fields.map(({ value }) => value)).toEqual(['solid', 1, '#e0e0e0', 100, 'center', 24, 24, '']);
+        });
     });
 });
 

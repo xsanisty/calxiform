@@ -172,7 +172,7 @@
 
 .dataTables_wrapper .dataTables_length select {
     border: 1px solid #ddd;
-    padding: 5px;
+    padding: 0 24px 0 8px;
     border-radius: 3px;
 }
 
@@ -185,10 +185,6 @@ table.dataTable tbody td {
 }
 
 /* Shortcode column */
-table.dataTable tbody td:nth-child(2) {
-    white-space: nowrap;
-}
-
 table.dataTable tbody td:nth-child(2) code {
     margin-right: 8px;
 }

@@ -397,6 +397,13 @@ export class EditorModal {
                                    class="wpcalx-field-input">`;
                 break;
 
+            case 'color':
+                inputHTML = `<input type="color"
+                                   name="${name}"
+                                   value="${DOMUtils.escapeHtml(value || '')}"
+                                   class="wpcalx-field-color">`;
+                break;
+
             case 'date':
                 inputHTML = `<input type="date"
                                    name="${name}"

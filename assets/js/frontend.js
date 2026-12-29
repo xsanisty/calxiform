@@ -27,10 +27,7 @@ jQuery(function($) {
             });
         });
 
-        // Calx fills empty number fields with 0, keep them empty so the placeholder shows
-        var emptyFields = $(form).find('.wpcalx-input').filter(function() {
-            return this.value === '';
-        });
+        var keepEmpty = createEmptyFields(form);
 
         $(form).calx({
             formatters: createFormatters(form),
@@ -43,7 +40,7 @@ jQuery(function($) {
             sheet.configureCircularReference(createCircularSettings(sheet, settings.circular));
             $(form).calx('calculate');
         }
-        emptyFields.val('');
+        keepEmpty();
 
         var drawCharts = createCharts(form);
         var formatCells = createConditions(form, sheet);
@@ -51,6 +48,7 @@ jQuery(function($) {
 
         // After Calx has calculated
         $(form).on('input change', function() {
+            keepEmpty();
             drawCharts();
             formatCells();
         });
@@ -60,6 +58,38 @@ jQuery(function($) {
             event.preventDefault();
         });
     });
+
+    /**
+     * Calx fills empty number fields with 0 when it calculates. Remember which ones the visitor left empty
+     * @returns {Function} Makes them empty again
+     */
+    function createEmptyFields(form) {
+        var fields = Array.from(form.querySelectorAll('.wpcalx-input'));
+        var empty = new Set();
+
+        function remember(field) {
+            // Text that is not a number yet, such as "-", is not empty
+            var isEmpty = field.value === '' && !field.validity.badInput;
+            empty[isEmpty ? 'add' : 'delete'](field);
+        }
+
+        fields.forEach(remember);
+
+        // Capture, to be earlier than Calx
+        form.addEventListener('input', function(event) {
+            if (fields.indexOf(event.target) !== -1) {
+                remember(event.target);
+            }
+        }, true);
+
+        return function() {
+            empty.forEach(function(field) {
+                if (field.value !== '') {
+                    field.value = '';
+                }
+            });
+        };
+    }
 
     /**
      * Value of the checked options. Numbers are added up, other values are listed

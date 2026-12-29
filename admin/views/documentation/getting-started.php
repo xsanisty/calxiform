@@ -21,5 +21,11 @@ if (!defined('ABSPATH')) {
 <?php $this->documentation_image('preview', 'The preview of the calculator'); ?>
 
 <h2>5. Put it on a page</h2>
-<p>Click <strong>Save Configuration</strong>, and add the shortcode to a page or post. You find it under <strong>Calculator Settings</strong>.</p>
+<p>Click <strong>Save Configuration</strong>. Then edit the page, and choose the calculator with the calculator button in the toolbar. You can also add the <strong>Calculator</strong> block.</p>
+<?php $this->documentation_image('insert-block', 'The calculator button in the block editor, with a list of calculators'); ?>
+
+<p>The classic editor has a <strong>Calculator</strong> button too, which adds the shortcode:</p>
+<?php $this->documentation_image('insert-classic', 'The Calculator button in the classic editor'); ?>
+
+<p>In other places, such as a page builder, enter the shortcode yourself. You find it under <strong>Calculator Settings</strong>:</p>
 <p><code>[wpcalx id="my-calculator"]</code></p>

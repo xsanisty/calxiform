@@ -69,6 +69,18 @@ export const ValidationUtils = {
                 }
                 break;
 
+            case 'divider':
+                if (component.thickness !== undefined && !(component.thickness >= 1)) {
+                    errors.push('The thickness must be at least 1');
+                }
+                if (component.width !== undefined && !(component.width >= 1 && component.width <= 100)) {
+                    errors.push('The width must be from 1 to 100');
+                }
+                if (component.marginTop < 0 || component.marginBottom < 0) {
+                    errors.push('A margin can\'t be less than 0');
+                }
+                break;
+
             case 'table':
                 // A new table has no size yet and is shown as 3 by 3
                 if (component.rows !== undefined && !(component.rows >= 1)) {
