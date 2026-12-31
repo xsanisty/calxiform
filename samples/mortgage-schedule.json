@@ -186,7 +186,6 @@
             "rows": 30,
             "cols": 5,
             "tableId": "T1",
-            "startAddress": "A1",
             "headers": [
               {"text": "Year"},
               {"text": "Payment", "style": {"align": "right"}},
@@ -362,7 +361,6 @@
             "rows": 360,
             "cols": 5,
             "tableId": "T2",
-            "startAddress": "A1",
             "headers": [
               {"text": "Month"},
               {"text": "Payment", "style": {"align": "right"}},

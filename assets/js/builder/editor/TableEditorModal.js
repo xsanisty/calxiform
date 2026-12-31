@@ -97,20 +97,15 @@ export class TableEditorModal {
         const rows = this.component.config.rows || 3;
         const cols = this.component.config.cols || 3;
         const tableId = this.component.config.tableId || 'T1';
-        const startAddress = this.component.config.startAddress || 'A1';
         const headers = this.component.config.headers || [];
         const cells = this.component.config.cells || {};
-
-        // Parse start address
-        const startCol = CellUtils.columnToIndex(startAddress.replace(/[0-9]/g, ''));
-        const startRow = parseInt(startAddress.replace(/[^0-9]/g, '')) - 1;
 
         let tableHTML = '<table class="calxiform-editable-table">';
 
         // Render headers
         tableHTML += '<thead><tr>';
         for (let col = 0; col < cols; col++) {
-            const colLetter = CellUtils.indexToColumn(startCol + col);
+            const colLetter = CellUtils.indexToColumn(col);
             const cellRef = colLetter;
             const headerData = headers[col] || {};
             const headerText = headerData.text || colLetter;
@@ -132,7 +127,7 @@ export class TableEditorModal {
         for (let row = 0; row < rows; row++) {
             tableHTML += '<tr>';
             for (let col = 0; col < cols; col++) {
-                const cellAddress = CellUtils.getCellRef(startAddress, col, row);
+                const cellAddress = CellUtils.getCellRef('A1', col, row);
                 const cellRef = `${tableId}_${cellAddress}`;
                 const cellData = cells[cellRef] || {};
                 const cellText = cellData.text || '';
@@ -219,8 +214,9 @@ export class TableEditorModal {
         const cellStyle = cellData.style || {};
         const cellClass = cellData.cssClass || '';
 
-        // Use cellAddress for display if provided
-        const displayRef = cellAddress || cellRef;
+        // On the sheet of the form the cell has a second address
+        const isOnSheet = cellAddress && !cellRef.endsWith(`_${cellAddress}`);
+        const displayRef = isOnSheet ? `${cellRef} (${cellAddress})` : cellRef;
 
         const editorHTML = `
             <div class="calxiform-cell-editor-modal">

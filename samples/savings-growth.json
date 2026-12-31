@@ -51,7 +51,6 @@
         "rows": 5,
         "cols": 3,
         "tableId": "T1",
-        "startAddress": "A1",
         "headers": [
           {
             "text": "Year",

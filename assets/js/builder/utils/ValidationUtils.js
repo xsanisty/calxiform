@@ -15,7 +15,7 @@ export const ValidationUtils = {
     },
 
     /**
-     * Check if a field can have a cell address. Rows from 10000 are for the tables, see the renderer
+     * Check if a field can have a cell address. Rows from 10000 are for tables without an address, see the renderer
      * @param {string} address - Address to check
      * @returns {boolean} True if valid
      */
@@ -88,6 +88,9 @@ export const ValidationUtils = {
                 }
                 if (component.cols !== undefined && !(component.cols >= 1)) {
                     errors.push('Table must have at least 1 column');
+                }
+                if (this.isAddress(component.address) && parseInt(component.address.match(/\d+/)[0]) + (component.rows || 3) > 10000) {
+                    errors.push('The last row of the table must be at most 9999');
                 }
                 break;
 

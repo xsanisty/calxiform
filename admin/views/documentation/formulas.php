@@ -15,12 +15,12 @@ if (!defined('ABSPATH')) {
 </ul>
 
 <h2>Cell addresses</h2>
-<p>A field or result can also have a <strong>Cell Address</strong>, such as <code>A1</code>. Formulas can then use it as in a spreadsheet:</p>
+<p>A field, result or <a href="<?php echo esc_url($this->documentation_url('tables-and-charts')); ?>">table</a> can also have a <strong>Cell Address</strong>, such as <code>A1</code>. Formulas can then use it as in a spreadsheet:</p>
 <?php $this->documentation_image('address', 'Three costs with the cell addresses A1, A2 and A3'); ?>
 <ul>
     <li><code>A1 + A2</code> is the same as adding them by name.</li>
     <li><code>SUM(A1:A3)</code> adds all fields from <code>A1</code> to <code>A3</code>. Addresses without a field count as empty.</li>
-    <li>In a table, <code>A1</code> is the cell of that table. Use the name of a field there.</li>
+    <li>In a table without a cell address, <code>A1</code> is the cell of that table. Use the name of a field there.</li>
     <li>Each address can be used once. The row is at most 9999.</li>
 </ul>
 

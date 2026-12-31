@@ -116,7 +116,6 @@
         "rows": 4,
         "cols": 2,
         "tableId": "T1",
-        "startAddress": "A1",
         "headers": [
           {
             "text": "Item",
