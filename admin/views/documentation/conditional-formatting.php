@@ -19,3 +19,8 @@ if (!defined('ABSPATH')) {
 
 <h2>Table cells</h2>
 <p>For a table cell, click the cell in the table settings and open the <strong>Conditions</strong> tab.</p>
+
+<h2>Hide</h2>
+<p>Results, displays and table rows can also be hidden, on the page and in the printed PDF. Choose <strong>Hide</strong> for a result or display, or <strong>Hide the row</strong> for a table cell.</p>
+<p>For example, a payment schedule has 360 rows, but a loan of 20 years needs only 240. In the payment column, add the condition <em>equal to</em> <code>0</code> with <strong>Hide the row</strong>.</p>
+<p>What is hidden is still calculated, so a sum includes the hidden rows.</p>

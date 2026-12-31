@@ -253,9 +253,9 @@ describe('Display Components - Advanced', () => {
             canvas.innerHTML = new TableComponent({
                 rows: 7,
                 cols: 2,
-                startAddress: 'B2',
+                address: 'b2',
                 headers: [{ text: 'Item', style: { align: 'right' } }],
-                cells: { T1_B2: { text: 'a "b" <i>' }, T1_C2: { formula: 'B2*2' } }
+                cells: { T1_A1: { text: 'a "b" <i>' }, T1_B1: { formula: 'B2*2' } }
             }).getCanvasComponent();
 
             const texts = selector => Array.from(canvas.querySelectorAll(selector), cell => cell.textContent);

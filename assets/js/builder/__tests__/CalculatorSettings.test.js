@@ -118,6 +118,18 @@ describe('Cell address', () => {
         expect(isValid({ address: 'A1' }, { name: 'a1' })).toBe(false);
         expect(isValid({ address: 'A1' }, {}, { variables: [{ name: 'a1', value: '1' }] })).toBe(false);
     });
+
+    test('a table takes an address for each cell', () => {
+        const isValid = (address, table) => builderWith([
+            { id: 'comp-1', type: 'number', name: 'price', address },
+            { id: 'comp-2', type: 'table', ...table }
+        ]).validate().valid;
+
+        expect(isValid('E6', { address: 'D5', rows: 2, cols: 2 })).toBe(false);
+        expect(isValid('F6', { address: 'D5', rows: 2, cols: 2 })).toBe(true);
+        expect(isValid('E6', { rows: 2, cols: 2 })).toBe(true);
+        expect(isValid('A1', { address: 'D9999', rows: 2, cols: 2 })).toBe(false);
+    });
 });
 
 test('all fields have conditional formatting', () => {

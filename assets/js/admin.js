@@ -12,6 +12,7 @@
         initDataTable();
         initModalHandlers();
         initFormHandlers();
+        initImport();
         initUsageChart();
     });
 
@@ -41,6 +42,37 @@
             options: {
                 maintainAspectRatio: false,
                 scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+
+    /**
+     * Import calculators from a file
+     */
+    function initImport() {
+        const $button = $('#calxiform-import');
+        const $file = $('#calxiform-import-file');
+
+        $button.on('click', () => $file.trigger('click'));
+
+        $file.on('change', async function() {
+            const file = this.files[0];
+            if (!file) return;
+
+            $button.prop('disabled', true).text('Importing...');
+            try {
+                const response = await $.post(calxiformAdmin.ajaxUrl, {
+                    action: 'calxiform_import',
+                    nonce: calxiformAdmin.nonce,
+                    data: await file.text()
+                });
+                showMessage(response.success ? response.data.message : response.data, response.success ? 'success' : 'error');
+                dataTable.ajax.reload();
+            } catch (error) {
+                showMessage('Failed to import the file', 'error');
+            } finally {
+                $button.prop('disabled', false).text('Import');
+                this.value = ''; // The same file can be chosen again
             }
         });
     }
@@ -117,6 +149,7 @@
                                '<button type="button" class="button button-small button-primary build-calculator" data-id="' + row.id + '">Build</button> ' +
                                '<button type="button" class="button button-small edit-calculator" data-id="' + row.id + '">Edit</button> ' +
                                '<a class="button button-small" href="' + escapeHtml(calxiformAdmin.savedPageUrl) + '&amp;id=' + row.id + '">Saved Data (' + row.saves + ')</a> ' +
+                               '<a class="button button-small" href="' + escapeHtml(calxiformAdmin.exportUrl) + '&amp;id=' + row.id + '">Export</a> ' +
                                '<button type="button" class="button button-small button-link-delete delete-calculator" data-id="' + row.id + '">Delete</button>' +
                                '</div>';
                     }

@@ -4,6 +4,7 @@
 
 import { componentRegistry } from './ComponentRegistry.js';
 import { DOMUtils } from '../utils/DOMUtils.js';
+import { CellUtils } from '../utils/CellUtils.js';
 
 /**
  * Settings of the labels, and of the formulas (see SettingsModal)
@@ -613,13 +614,17 @@ export class CalxBuilder {
         // Names may be used twice by accident, but an address that is taken gives wrong results
         const { variables, ranges } = this.settings;
         const configs = [...this.components].map(([id, { type, config }]) => ({ ...config, id, type }));
-        const used = [...configs, ...variables, ...ranges].flatMap(({ name, address }) => [name, address])
-            .filter(Boolean).map(text => text.toUpperCase());
+        const count = {};
+        const use = text => { count[text.toUpperCase()] = (count[text.toUpperCase()] || 0) + 1; };
+        [...configs, ...variables, ...ranges].forEach(({ name }) => name && use(name));
+        configs.forEach(config => CellUtils.getSheetAddresses(config).forEach(use));
 
-        configs.filter(({ address }) => address).forEach(({ id, type, name, address }) => {
-            const own = [name, address].filter(text => text?.toUpperCase() === address.toUpperCase()).length;
-            if (used.filter(text => text === address.toUpperCase()).length > own) {
-                errors.push({ componentId: id, componentType: type, errors: [`The cell address "${address}" is used twice`] });
+        configs.forEach(config => {
+            // A field may have its own address as name
+            const own = config.name?.toUpperCase() === config.address?.toUpperCase() ? 2 : 1;
+            const taken = CellUtils.getSheetAddresses(config).find(address => count[address] > own);
+            if (taken) {
+                errors.push({ componentId: config.id, componentType: config.type, errors: [`The cell address "${taken}" is used twice`] });
             }
         });
 

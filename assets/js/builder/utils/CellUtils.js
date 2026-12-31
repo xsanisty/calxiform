@@ -2,6 +2,8 @@
  * Cell reference utilities for CalxJS
  */
 
+import { ValidationUtils } from './ValidationUtils.js';
+
 export const CellUtils = {
     /**
      * Get cell reference from base cell and offsets
@@ -21,6 +23,29 @@ export const CellUtils = {
         const newRow = baseRow + rowOffset;
 
         return this.indexToColumn(newCol) + newRow;
+    },
+
+    /**
+     * Address of the first cell of a table, as shown in the builder
+     * @param {string} [address] - Its address on the sheet of the form
+     * @returns {string} The address, or A1 if the table has none
+     */
+    getTablePlace(address) {
+        return ValidationUtils.isAddress(address?.trim() || '') ? address.trim().toUpperCase() : 'A1';
+    },
+
+    /**
+     * Addresses that a component takes on the sheet of the form
+     * @param {Object} config - Configuration with type and address
+     * @returns {string[]} Addresses in upper case
+     */
+    getSheetAddresses({ type, address, rows = 3, cols = 3 }) {
+        if (!address) return [];
+
+        const start = address.trim().toUpperCase();
+        if (type !== 'table' || !ValidationUtils.isAddress(start)) return [start];
+
+        return Array.from({ length: rows * cols }, (_, i) => this.getCellRef(start, i % cols, Math.floor(i / cols)));
     },
 
     /**

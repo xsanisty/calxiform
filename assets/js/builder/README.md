@@ -121,15 +121,14 @@ await configManager.save({
 // Load
 await configManager.load(calculatorId);
 
-// Export
+// A file that can be imported in the list of calculators
 const json = configManager.exportJSON();
-
-// Import
-configManager.importJSON(jsonString);
 
 // Auto-save
 configManager.setupAutoSave(120000); // 2 minutes
 ```
+
+The format of the file and its version are in `includes/class-calxiform-transfer.php`. Add new component types there too, in `TYPES`, or they can't be imported.
 
 ### Settings dialogs
 

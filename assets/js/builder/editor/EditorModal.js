@@ -5,7 +5,7 @@
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
 import { createCodeEditor } from '../utils/CodeEditor.js';
-import { OPTION_COLUMNS, CONDITION_COLUMNS, renderList, attachLists, readLists } from '../utils/ListField.js';
+import { OPTION_COLUMNS, CONDITION_COLUMNS, conditionsWithHide, renderList, attachLists, readLists } from '../utils/ListField.js';
 
 export class EditorModal {
     constructor() {
@@ -482,9 +482,12 @@ export class EditorModal {
                 inputHTML = renderList(name, OPTION_COLUMNS, value, 'Add Option');
                 break;
 
-            case 'conditions':
-                inputHTML = renderList(name, CONDITION_COLUMNS, value, 'Add Condition');
+            case 'conditions': {
+                // A field that hides itself could not be changed back by the visitor
+                const canHide = ['result', 'display'].includes(this.currentComponent?.type);
+                inputHTML = renderList(name, canHide ? conditionsWithHide('Hide') : CONDITION_COLUMNS, value, 'Add Condition');
                 break;
+            }
 
             default:
                 // Fallback for unknown types: create container for component to populate via onEditorOpen

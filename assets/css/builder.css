@@ -706,7 +706,7 @@
 }
 
 /* WordPress 7 moves icons in buttons down */
-.calxiform-toolbar-section .button .dashicons {
+.wp-core-ui [class*="calxiform-"] .button .dashicons {
     margin: 0;
     padding: 0;
     line-height: 1;
@@ -1975,9 +1975,16 @@ textarea.calxiform-field-error {
     margin: 0;
 }
 
+.calxiform-list-item .calxiform-list-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .calxiform-list-remove .dashicons {
     font-size: 16px;
-    line-height: 28px;
+    width: 16px;
+    height: 16px;
 }
 
 .calxiform-settings-section {
@@ -2674,23 +2681,6 @@ textarea.calxiform-field-error {
     border-color: #dc3545;
 }
 
-.calxiform-add-chart-data {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    padding: 5px 10px;
-    height: auto;
-    line-height: 1.4;
-}
-
-.calxiform-add-chart-data .dashicons {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
-    margin-top: 7px;
-}
-
 .preview-chart {
     margin: 8px 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -3073,7 +3063,7 @@ textarea.calxiform-field-error {
     color: #333;
 }
 
-.calxiform-add-series {
+.calxiform-series-header .button.calxiform-add-series {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -3158,6 +3148,8 @@ textarea.calxiform-field-error {
 
 .calxiform-edit-series,
 .calxiform-delete-series {
+    display: inline-flex !important;
+    align-items: center;
     padding: 4px 8px !important;
     min-height: auto !important;
     height: auto !important;

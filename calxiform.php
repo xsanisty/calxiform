@@ -31,6 +31,7 @@ require_once CALXIFORM_PLUGIN_DIR . 'includes/class-calxiform-saves.php';
 require_once CALXIFORM_PLUGIN_DIR . 'includes/class-calxiform-form-renderer.php';
 require_once CALXIFORM_PLUGIN_DIR . 'includes/class-calxiform-shortcode.php';
 require_once CALXIFORM_PLUGIN_DIR . 'includes/class-calxiform-page-editor.php';
+require_once CALXIFORM_PLUGIN_DIR . 'includes/class-calxiform-transfer.php';
 require_once CALXIFORM_PLUGIN_DIR . 'admin/class-calxiform-admin.php';
 
 /**
@@ -82,6 +83,7 @@ class CalxiForm {
         // Initialize admin if in admin area
         if (is_admin()) {
             CalxiForm_Admin::get_instance();
+            CalxiForm_Transfer::get_instance();
         }
 
         // Enqueue scripts and styles

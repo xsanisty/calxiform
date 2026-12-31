@@ -204,6 +204,8 @@ jQuery(function($) {
         });
 
         return function() {
+            var hidden = [];
+
             cells.forEach(function(cell) {
                 var value = sheet.getCell(cell.element.dataset.cell).value;
 
@@ -212,13 +214,30 @@ jQuery(function($) {
                     return isMet(value, rule.operator, rule.isFormula ? sheet.eval(rule.value) : rule.value);
                 });
 
+                if (rule && rule.preset === 'hide') {
+                    hidden.push(findHideable(cell.element));
+                }
+
                 cell.rules.forEach(function(other) {
                     cell.targets.forEach(function(target) {
                         target.classList.toggle('calxiform-format-' + other.preset, !!rule && rule.preset === other.preset);
                     });
                 });
             });
+
+            // A row is hidden if one of its cells asks for it
+            cells.forEach(function(cell) {
+                var element = findHideable(cell.element);
+                element.hidden = hidden.indexOf(element) !== -1;
+            });
         };
+    }
+
+    /**
+     * What to hide for a cell: the row of a table, or the field with its label
+     */
+    function findHideable(element) {
+        return element.closest('tr, .calxiform-field') || element;
     }
 
     /**

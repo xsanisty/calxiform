@@ -44,6 +44,29 @@ describe('EditorModal', () => {
         modal.save();
 
         expect(onSave.mock.calls[0][0].cells.T1_A1.text).toBe('new');
+        expect(onSave.mock.calls[0][0].cells.T1_A1).not.toHaveProperty('format');
+    });
+
+    test('a cell can have a number format', () => {
+        document.querySelector('.calxiform-cell-format').value = 'currency';
+        document.querySelector('.calxiform-cell-decimals').value = '0';
+        document.querySelector('.calxiform-cell-currency').value = '€';
+        saveCell();
+        modal.save();
+
+        expect(onSave.mock.calls[0][0].cells.T1_A1).toMatchObject({ format: 'currency', decimals: 0, currencySymbol: '€' });
+    });
+
+    test('a cell can hide its row', () => {
+        document.querySelector('.calxiform-cell-editor-modal .calxiform-list-add').click();
+        const condition = document.querySelector('.calxiform-cell-editor-modal .calxiform-list-items .calxiform-list-item');
+        condition.querySelector('[data-key="operator"]').value = '=';
+        condition.querySelector('[data-key="value"]').value = '0';
+        condition.querySelector('[data-key="preset"]').value = 'hide';
+        saveCell();
+        modal.save();
+
+        expect(onSave.mock.calls[0][0].cells.T1_A1.conditions).toEqual([{ operator: '=', value: '0', preset: 'hide' }]);
     });
 
     test('Escape in a cell closes only the cell', () => {

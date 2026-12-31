@@ -7,6 +7,9 @@ if (!defined('ABSPATH')) {
 <div class="wrap">
     <h1 class="wp-heading-inline">CalxiForm Calculators</h1>
     <button type="button" class="page-title-action" id="calxiform-add-new-calculator">Add New</button>
+    <button type="button" class="page-title-action" id="calxiform-import">Import</button>
+    <a class="page-title-action" href="<?php echo esc_url(CalxiForm_Transfer::get_instance()->export_url()); ?>">Export All</a>
+    <input type="file" id="calxiform-import-file" accept=".json,application/json" hidden>
     <hr class="wp-header-end">
 
     <div id="calxiform-calculator-message" class="notice notice-success is-dismissible" style="display: none;">

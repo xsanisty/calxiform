@@ -219,7 +219,7 @@ import { DOMUtils } from './utils/DOMUtils.js';
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'calculator-config.json';
+                    a.download = `calxiform-${configManager.readSettings().shortcode || 'calculator'}.json`;
                     a.click();
                     URL.revokeObjectURL(url);
                     DOMUtils.showNotification('JSON downloaded', 'success');
@@ -263,33 +263,6 @@ import { DOMUtils } from './utils/DOMUtils.js';
                         }
                     }
                 }
-            });
-        }
-
-        // Import JSON button
-        const importBtn = document.getElementById('calxiform-import-json-btn');
-        if (importBtn) {
-            importBtn.addEventListener('click', () => {
-                const input = document.createElement('input');
-                input.type = 'file';
-                input.accept = 'application/json';
-
-                input.addEventListener('change', (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-
-                    const reader = new FileReader();
-                    reader.onload = (event) => {
-                        try {
-                            configManager.importJSON(event.target.result);
-                        } catch (error) {
-                            console.error('Import failed:', error);
-                        }
-                    };
-                    reader.readAsText(file);
-                });
-
-                input.click();
             });
         }
     }

@@ -70,7 +70,7 @@ export class TableComponent extends BaseComponent {
      */
     renderCanvasTable(rows, cols) {
         const tableId = this.config.tableId || 'T1';
-        const startAddress = (this.config.startAddress || 'A1').toUpperCase();
+        const place = CellUtils.getTablePlace(this.config.address);
         const headers = this.config.headers || [];
         const cells = this.config.cells || {};
         const shownRows = Math.min(rows, CANVAS_TABLE_ROWS);
@@ -86,13 +86,13 @@ export class TableComponent extends BaseComponent {
 
         const head = columns.map(col => {
             const header = headers[col] || {};
-            const letter = CellUtils.getCellRef(startAddress, col, 0).replace(/\d/g, '');
+            const letter = CellUtils.getCellRef(place, col, 0).replace(/\d/g, '');
             return renderCell('th', header, header.text, letter);
         }).join('');
 
         const body = Array.from({ length: shownRows }, (_, row) => '<tr>' + columns.map(col => {
-            const address = CellUtils.getCellRef(startAddress, col, row);
-            const cell = cells[`${tableId}_${address}`] || {};
+            const address = CellUtils.getCellRef(place, col, row);
+            const cell = cells[`${tableId}_${CellUtils.getCellRef('A1', col, row)}`] || {};
             return renderCell('td', cell, cell.formula ? `=${cell.formula.trim().replace(/^=/, '')}` : cell.text, address);
         }).join('') + '</tr>').join('');
 
@@ -144,14 +144,14 @@ export class TableComponent extends BaseComponent {
                         name: 'tableId',
                         label: 'Table ID',
                         value: this.config.tableId || '',
-                        helpText: 'Unique identifier for table cells (e.g., T1 for cells T1_A1, T1_A2)'
+                        helpText: 'All formulas can use the cells with the ID in front. The first cell of T1 is T1_A1'
                     },
                     {
                         type: 'text',
-                        name: 'startAddress',
-                        label: 'Start Address',
-                        value: this.config.startAddress || 'A1',
-                        helpText: 'Starting cell address (e.g., A1, B2). Addresses increment automatically.'
+                        name: 'address',
+                        label: 'Cell Address',
+                        value: this.config.address || '',
+                        helpText: 'Optional place of the first cell on the sheet of the form. With D5, that cell is both T1_A1 and D5'
                     },
                     {
                         type: 'select',
@@ -206,7 +206,7 @@ export class TableComponent extends BaseComponent {
         // Watch for rows/cols changes
         const rowsInput = body.querySelector('input[name="rows"]');
         const colsInput = body.querySelector('input[name="cols"]');
-        const startAddressInput = body.querySelector('input[name="startAddress"]');
+        const addressInput = body.querySelector('input[name="address"]');
 
         if (rowsInput) {
             rowsInput.addEventListener('change', () => {
@@ -220,8 +220,8 @@ export class TableComponent extends BaseComponent {
             });
         }
 
-        if (startAddressInput) {
-            startAddressInput.addEventListener('change', () => {
+        if (addressInput) {
+            addressInput.addEventListener('change', () => {
                 this.renderInteractiveTable(modal, body);
             });
         }
@@ -238,16 +238,12 @@ export class TableComponent extends BaseComponent {
         const rowsInput = body.querySelector('input[name="rows"]');
         const colsInput = body.querySelector('input[name="cols"]');
         const tableIdInput = body.querySelector('input[name="tableId"]');
-        const startAddressInput = body.querySelector('input[name="startAddress"]');
+        const addressInput = body.querySelector('input[name="address"]');
 
         const rows = rowsInput ? parseInt(rowsInput.value) || 3 : 3;
         const cols = colsInput ? parseInt(colsInput.value) || 3 : 3;
         const tableId = tableIdInput ? tableIdInput.value || 'T1' : 'T1';
-        const startAddress = startAddressInput ? startAddressInput.value || 'A1' : 'A1';
-
-        // Parse start address
-        const startCol = CellUtils.columnToIndex(startAddress.replace(/[0-9]/g, ''));
-        const startRow = parseInt(startAddress.replace(/[^0-9]/g, '')) - 1;
+        const place = CellUtils.getTablePlace(addressInput?.value);
 
         const headers = this.config.headers || [];
         const cells = this.config.cells || {};
@@ -258,7 +254,7 @@ export class TableComponent extends BaseComponent {
         // Render headers
         tableHTML += '<thead><tr>';
         for (let col = 0; col < cols; col++) {
-            const colLetter = CellUtils.indexToColumn(startCol + col);
+            const colLetter = CellUtils.getCellRef(place, col, 0).replace(/\d/g, '');
             const headerData = headers[col] || {};
             const headerText = headerData.text || colLetter;
             const headerStyle = DOMUtils.buildStyle(headerData.style);
@@ -279,8 +275,8 @@ export class TableComponent extends BaseComponent {
         for (let row = 0; row < rows; row++) {
             tableHTML += '<tr>';
             for (let col = 0; col < cols; col++) {
-                const cellAddress = CellUtils.getCellRef(startAddress, col, row);
-                const cellRef = `${tableId}_${cellAddress}`;
+                const cellAddress = CellUtils.getCellRef(place, col, row);
+                const cellRef = `${tableId}_${CellUtils.getCellRef('A1', col, row)}`;
                 const cellData = cells[cellRef] || {};
                 const cellText = cellData.text || '';
                 const cellFormula = cellData.formula || '';
@@ -295,6 +291,7 @@ export class TableComponent extends BaseComponent {
                                  data-row="${row}"
                                  data-col="${col}"
                                  data-cell-ref="${cellRef}"
+                                 title="${DOMUtils.escapeHtml(addressInput?.value ? `${cellRef}, ${cellAddress}` : cellRef)}"
                                  data-cell-address="${cellAddress}">
                                 ${DOMUtils.escapeHtml(displayValue)}
                               </td>`;

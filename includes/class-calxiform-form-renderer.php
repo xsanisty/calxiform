@@ -33,8 +33,8 @@ class CalxiForm_Form_Renderer {
     // Addresses that are set in the builder, by address in lower case
     private $own_addresses = array();
 
-    // Row offset by component ID
-    private $table_offsets = array();
+    // Address of each cell by component ID and local address, such as A1
+    private $table_addresses = array();
 
     private $has_chart = false;
 
@@ -136,9 +136,7 @@ class CalxiForm_Form_Renderer {
      */
     private function own_address($c) {
         $address = strtoupper(trim($this->get($c, 'address')));
-
-        // Rows from TABLE_ROWS are for the tables
-        if (!preg_match('/^[A-Z]{1,3}[1-9]\d{0,3}$/', $address) || isset($this->own_addresses[strtolower($address)])) {
+        if (!$this->is_free($address)) {
             return null;
         }
 
@@ -146,39 +144,61 @@ class CalxiForm_Form_Renderer {
         return $this->addresses[$c['id']] = $address;
     }
 
+    /**
+     * Rows from TABLE_ROWS are for tables without an address
+     */
+    private function is_free($address) {
+        return preg_match('/^[A-Z]{1,3}[1-9]\d{0,3}$/', $address) && !isset($this->own_addresses[strtolower($address)]);
+    }
+
     private function next_address($id) {
         return $this->addresses[$id] = 'FIELD' . (count($this->addresses) + 1);
     }
 
+    /**
+     * The cells of a table have a local address, such as T1_A1. With a cell address in the builder
+     * they are also on the sheet of the form, as the fields are.
+     */
     private function assign_table_addresses($c) {
-        $offset = (count($this->table_offsets) + 1) * self::TABLE_ROWS;
-        $this->table_offsets[$c['id']] = $offset;
         $table = $this->get($c, 'tableId', 'T1');
+        $local = $this->table_cells($c, 'A1');
+        $on_sheet = $this->table_cells($c, strtoupper(trim($this->get($c, 'address'))));
+        $has_place = $on_sheet && array_filter(array_merge(...$on_sheet), array($this, 'is_free')) === array_merge(...$on_sheet);
+        $offset = (count($this->table_addresses) + 1) * self::TABLE_ROWS;
+        $this->table_addresses[$c['id']] = array();
 
-        foreach ($this->table_cells($c) as $row) {
-            foreach ($row as $cell) {
-                $address = $this->move_down($cell, $offset);
+        foreach ($local as $r => $row) {
+            foreach ($row as $i => $cell) {
+                $address = $has_place ? $on_sheet[$r][$i] : $this->move_down($cell, $offset);
+                $this->table_addresses[$c['id']][$cell] = $address;
                 $this->names[strtolower($table . '_' . $cell)] = $address;
 
-                // Without the table ID, the first table that has the cell is used
-                $this->names += array(strtolower($cell) => $address);
+                if ($has_place) {
+                    $this->own_addresses[strtolower($address)] = $address;
+                } else {
+                    // Without the table ID, the first table that has the cell is used
+                    $this->names += array(strtolower($cell) => $address);
+                }
             }
         }
     }
 
     /**
-     * Cells of a table by row, as shown in the builder
+     * Addresses of the cells of a table by row
+     *
+     * @param array  $c
+     * @param string $start Address of the first cell
      */
-    private function table_cells($c) {
-        if (!preg_match('/^([A-Z]+)(\d+)$/', strtoupper($this->get($c, 'startAddress', 'A1')), $start)) {
-            $start = array('', 'A', 1);
+    private function table_cells($c, $start) {
+        if (!preg_match('/^([A-Z]{1,3})([1-9]\d*)$/', $start, $parts)) {
+            return array();
         }
 
         $rows = array();
         for ($r = 0; $r < (int) $this->get($c, 'rows', 3); $r++) {
-            $column = $start[1];
+            $column = $parts[1];
             for ($i = 0; $i < (int) $this->get($c, 'cols', 3); $i++) {
-                $rows[$r][] = $column . ($start[2] + $r);
+                $rows[$r][] = $column . ($parts[2] + $r);
                 $column++; // Z is followed by AA
             }
         }
@@ -610,41 +630,43 @@ class CalxiForm_Form_Renderer {
     }
 
     private function result_attributes($c, $class) {
-        $format = $this->get($c, 'format', 'number');
-
-        // Read by frontend.js
-        $data_format = $format === 'text' ? null : implode(':', array(
-            $format,
-            (int) $this->get($c, 'decimals', 2),
-            $format === 'currency' ? $this->get($c, 'currencySymbol', '$') : '',
-        ));
-
         return array(
             'class' => $class,
             'data-cell' => $this->addresses[$c['id']],
             'data-formula' => $this->translate($this->get($c, 'formula')),
-            'data-format' => $data_format,
+            'data-format' => $this->number_format($c, 'number'),
             'data-conditions' => $this->conditions($c),
         );
+    }
+
+    /**
+     * Number format of a result or table cell, read by frontend.js
+     */
+    private function number_format($data, $default) {
+        $format = $this->get($data, 'format', $default);
+
+        return $format === 'text' ? null : implode(':', array(
+            $format,
+            (int) $this->get($data, 'decimals', 2),
+            $format === 'currency' ? $this->get($data, 'currencySymbol', '$') : '',
+        ));
     }
 
     private function render_table($c) {
         $cells = $this->get($c, 'cells', array());
         $headers = $this->get($c, 'headers', array());
         $table = $this->get($c, 'tableId', 'T1');
-        $offset = $this->table_offsets[$c['id']];
-        $rows = $this->table_cells($c);
+        $addresses = $this->table_addresses[$c['id']];
+        $rows = $this->table_cells($c, 'A1');
 
-        // Formulas in a table can leave out the ID of their own table
-        $own_names = array();
-        foreach (array_merge(...$rows) as $cell) {
-            $own_names[strtolower($cell)] = $this->move_down($cell, $offset);
-        }
+        // Formulas in a table can leave out the ID of their own table, but on the sheet A1 is A1 of the form
+        $on_sheet = isset($this->own_addresses[strtolower(reset($addresses))]);
+        $own_names = $on_sheet ? array() : array_change_key_case($addresses);
 
         $head = '';
         foreach ($rows[0] as $i => $cell) {
             $header = !empty($headers[$i]) ? $headers[$i] : array();
-            $text = $this->get($header, 'text', rtrim($cell, '0..9'));
+            $text = $this->get($header, 'text', rtrim($on_sheet ? $addresses[$cell] : $cell, '0..9'));
             $head .= $this->tag('th', $this->cell_attributes($header), esc_html($text));
         }
 
@@ -655,8 +677,9 @@ class CalxiForm_Form_Renderer {
                 $data = $this->get($cells, $table . '_' . $cell, array());
                 $formula = $this->get($data, 'formula');
                 $body .= $this->tag('td', $this->cell_attributes($data) + array(
-                    'data-cell' => $this->move_down($cell, $offset),
+                    'data-cell' => $addresses[$cell],
                     'data-formula' => $formula === '' ? null : $this->translate($formula, $own_names),
+                    'data-format' => $this->number_format($data, 'text'),
                     'data-conditions' => $this->conditions($data, $own_names),
                 ), $formula === '' ? esc_html($this->get($data, 'text')) : '');
             }

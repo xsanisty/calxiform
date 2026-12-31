@@ -37,6 +37,16 @@ export const CONDITION_COLUMNS = [
     }
 ];
 
+/**
+ * Conditions that can also hide, for what the visitor does not fill in
+ * @param {string} text - Text of the option
+ */
+export function conditionsWithHide(text) {
+    return CONDITION_COLUMNS.map(column => column.key === 'preset'
+        ? { ...column, options: [...column.options, ['hide', text]] }
+        : column);
+}
+
 function renderInput(column, value = '') {
     const attributes = `data-key="${column.key}" aria-label="${column.label}" placeholder="${column.label}"`;
     const text = DOMUtils.escapeHtml(value);

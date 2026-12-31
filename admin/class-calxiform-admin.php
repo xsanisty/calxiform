@@ -190,7 +190,9 @@ class CalxiForm_Admin {
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('calxiform_ajax_nonce'),
             'buildPageUrl' => admin_url('admin.php?page=calxiform-build'),
-            'savedPageUrl' => admin_url('admin.php?page=calxiform-saved-data')
+            'savedPageUrl' => admin_url('admin.php?page=calxiform-saved-data'),
+            'exportUrl' => CalxiForm_Transfer::get_instance()->export_url(),
+            'exportFormat' => array('format' => CalxiForm_Transfer::FORMAT, 'schemaVersion' => CalxiForm_Transfer::SCHEMA_VERSION)
         ));
     }
 
@@ -231,6 +233,7 @@ class CalxiForm_Admin {
             'buttons' => array('title' => 'Buttons', 'description' => 'Reset, save, print and what is used'),
             'conditional-formatting' => array('title' => 'Conditional formatting', 'description' => 'Colors that depend on the value'),
             'formula-settings' => array('title' => 'Variables and ranges', 'description' => 'Names for values and for groups of cells'),
+            'export-and-import' => array('title' => 'Export and import', 'description' => 'Share calculators with others'),
             'circular-references' => array('title' => 'Circular references', 'description' => 'Formulas that depend on each other'),
             'errors' => array('title' => 'When something is wrong', 'description' => 'What the errors mean'),
         );

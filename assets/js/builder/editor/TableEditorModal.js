@@ -5,7 +5,14 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { CellUtils } from '../utils/CellUtils.js';
-import { CONDITION_COLUMNS, renderList, attachLists, readLists } from '../utils/ListField.js';
+import { conditionsWithHide, renderList, attachLists, readLists } from '../utils/ListField.js';
+
+const CELL_FORMATS = [
+    ['', 'None'],
+    ['number', 'Number'],
+    ['currency', 'Currency'],
+    ['percentage', 'Percentage']
+];
 
 export class TableEditorModal {
     constructor(component, parentModal) {
@@ -90,20 +97,15 @@ export class TableEditorModal {
         const rows = this.component.config.rows || 3;
         const cols = this.component.config.cols || 3;
         const tableId = this.component.config.tableId || 'T1';
-        const startAddress = this.component.config.startAddress || 'A1';
         const headers = this.component.config.headers || [];
         const cells = this.component.config.cells || {};
-
-        // Parse start address
-        const startCol = CellUtils.columnToIndex(startAddress.replace(/[0-9]/g, ''));
-        const startRow = parseInt(startAddress.replace(/[^0-9]/g, '')) - 1;
 
         let tableHTML = '<table class="calxiform-editable-table">';
 
         // Render headers
         tableHTML += '<thead><tr>';
         for (let col = 0; col < cols; col++) {
-            const colLetter = CellUtils.indexToColumn(startCol + col);
+            const colLetter = CellUtils.indexToColumn(col);
             const cellRef = colLetter;
             const headerData = headers[col] || {};
             const headerText = headerData.text || colLetter;
@@ -125,7 +127,7 @@ export class TableEditorModal {
         for (let row = 0; row < rows; row++) {
             tableHTML += '<tr>';
             for (let col = 0; col < cols; col++) {
-                const cellAddress = CellUtils.getCellRef(startAddress, col, row);
+                const cellAddress = CellUtils.getCellRef('A1', col, row);
                 const cellRef = `${tableId}_${cellAddress}`;
                 const cellData = cells[cellRef] || {};
                 const cellText = cellData.text || '';
@@ -212,8 +214,9 @@ export class TableEditorModal {
         const cellStyle = cellData.style || {};
         const cellClass = cellData.cssClass || '';
 
-        // Use cellAddress for display if provided
-        const displayRef = cellAddress || cellRef;
+        // On the sheet of the form the cell has a second address
+        const isOnSheet = cellAddress && !cellRef.endsWith(`_${cellAddress}`);
+        const displayRef = isOnSheet ? `${cellRef} (${cellAddress})` : cellRef;
 
         const editorHTML = `
             <div class="calxiform-cell-editor-modal">
@@ -230,7 +233,7 @@ export class TableEditorModal {
                         </div>
 
                         <div class="calxiform-tab-content" data-tab-content="conditions">
-                            ${renderList('conditions', CONDITION_COLUMNS, cellData.conditions, 'Add Condition')}
+                            ${renderList('conditions', conditionsWithHide('Hide the row'), cellData.conditions, 'Add Condition')}
                             <p class="calxiform-field-help">The first condition that is met is used</p>
                         </div>
 
@@ -249,6 +252,22 @@ export class TableEditorModal {
                                        value="${DOMUtils.escapeHtml(cellFormula)}"
                                        placeholder="e.g., A1 + B1">
                                 <p class="calxiform-field-help">If formula is set, it overrides text value</p>
+                            </div>
+                            <div class="calxiform-style-grid">
+                                <div class="calxiform-field">
+                                    <label>Number Format</label>
+                                    <select class="calxiform-cell-format">
+                                        ${CELL_FORMATS.map(([value, label]) => `<option value="${value}" ${value === cellData.format ? 'selected' : ''}>${label}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="calxiform-field">
+                                    <label>Decimal Places</label>
+                                    <input type="number" class="calxiform-cell-decimals" min="0" max="20" value="${DOMUtils.escapeHtml(cellData.decimals ?? 2)}">
+                                </div>
+                                <div class="calxiform-field">
+                                    <label>Currency Symbol</label>
+                                    <input type="text" class="calxiform-cell-currency" value="${DOMUtils.escapeHtml(cellData.currencySymbol || '$')}">
+                                </div>
                             </div>
                         </div>
 
@@ -569,6 +588,15 @@ export class TableEditorModal {
 
         const { conditions } = readLists(this.currentCellEditor);
 
+        // Only for cells that have a format
+        const format = this.currentCellEditor.querySelector('.calxiform-cell-format')?.value;
+        const decimals = parseInt(this.currentCellEditor.querySelector('.calxiform-cell-decimals')?.value);
+        const numberFormat = format ? {
+            format,
+            decimals: isNaN(decimals) ? 2 : decimals,
+            ...(format === 'currency' ? { currencySymbol: this.currentCellEditor.querySelector('.calxiform-cell-currency').value || '$' } : {})
+        } : {};
+
         // Save cell data
         this.component.config.cells[cellRef] = {
             text: text,
@@ -581,6 +609,7 @@ export class TableEditorModal {
                 weight: weight,
                 fontStyle: fontStyle
             },
+            ...numberFormat,
             ...(conditions?.length ? { conditions } : {})
         };
     }
