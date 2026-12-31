@@ -62,7 +62,7 @@ Yes, with the save button. They have to be logged in. They find what they saved 
 
 = Can I use a calculator on another site? =
 
-Yes. Click 'Export' next to it in the list of calculators, and 'Import' on the other site. 'Export All' puts all of them in one file.
+Yes. Click 'Export' next to it in the list of calculators, and 'Import' on the other site. 'Export All' puts all of them in one file, and with 'Bulk actions' you can export only the ones you select.
 
 = What data does the plugin keep? =
 
@@ -85,7 +85,7 @@ No. All scripts are part of the plugin.
 
 The plugin is developed at https://github.com/xsanisty/calxiform. These libraries are part of it in their minified form:
 
-* Calx 3.1.2 (MIT): https://github.com/xsanisty/calx.js
+* Calx 3.2.0 (MIT): https://github.com/xsanisty/calx.js
 * Chart.js 4.4.0 (MIT): https://github.com/chartjs/Chart.js/tree/v4.4.0
 * DataTables 1.13.7 (MIT): https://github.com/DataTables/DataTables/tree/1.13.7
 * jsPDF 4.2.1 (MIT): https://github.com/parallax/jsPDF/tree/v4.2.1

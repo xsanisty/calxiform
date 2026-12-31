@@ -159,6 +159,24 @@
     margin-left: 10px;
 }
 
+/* Bulk actions */
+.calxiform-bulk {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 20px 0 10px;
+}
+
+#calxiform-calculators-table .calxiform-select-column,
+#calxiform-calculators-table th:first-child {
+    padding: 10px;
+    text-align: center;
+}
+
+#calxiform-calculators-table input[type="checkbox"] {
+    margin: 0;
+}
+
 /* DataTables Custom Styles */
 #calxiform-calculators-table_wrapper {
     margin-top: 20px;
@@ -185,7 +203,7 @@ table.dataTable tbody td {
 }
 
 /* Shortcode column */
-table.dataTable tbody td:nth-child(2) code {
+table.dataTable tbody td:nth-child(3) code {
     margin-right: 8px;
 }
 

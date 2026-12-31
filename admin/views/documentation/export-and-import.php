@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) {
 
 <h2>Export</h2>
 <p>In the list of calculators, click <strong>Export</strong> next to a calculator. <strong>Export All</strong> puts all calculators in one file.</p>
+<p>To export some of them, select them, choose <strong>Export</strong> under <strong>Bulk actions</strong> and click <strong>Apply</strong>. <strong>Delete</strong> is there too. The selection stays when you go to another page of the list.</p>
 <p>What users saved and the usage are not in the file.</p>
 
 <h2>Import</h2>

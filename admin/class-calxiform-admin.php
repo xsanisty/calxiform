@@ -28,7 +28,7 @@ class CalxiForm_Admin {
         add_action('wp_ajax_calxiform_get_calculator', array($this, 'ajax_get_calculator'));
         add_action('wp_ajax_calxiform_save_calculator', array($this, 'ajax_save_calculator'));
         add_action('wp_ajax_calxiform_preview_calculator', array($this, 'ajax_preview_calculator'));
-        add_action('wp_ajax_calxiform_delete_calculator', array($this, 'ajax_delete_calculator'));
+        add_action('wp_ajax_calxiform_delete_calculators', array($this, 'ajax_delete_calculators'));
     }
 
     public function add_admin_menu() {
@@ -501,23 +501,26 @@ class CalxiForm_Admin {
     }
 
     /**
-     * Ajax: Delete calculator
+     * Ajax: Delete one or more calculators
      */
-    public function ajax_delete_calculator() {
+    public function ajax_delete_calculators() {
         check_ajax_referer('calxiform_ajax_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
             wp_send_json_error('Unauthorized');
         }
 
-        $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        $ids = isset($_POST['ids']) ? wp_parse_id_list(sanitize_text_field(wp_unslash($_POST['ids']))) : array();
         $db = CalxiForm_Database::get_instance();
-        $result = $db->delete_calculator($id);
+        $deleted = count(array_filter($ids, array($db, 'delete_calculator')));
 
-        if ($result === false) {
-            wp_send_json_error('Failed to delete calculator');
+        if (!$ids) {
+            wp_send_json_error('Select at least one calculator');
+        }
+        if ($deleted < count($ids)) {
+            wp_send_json_error($deleted . ' of ' . count($ids) . ' calculators are deleted, the others could not be deleted');
         }
 
-        wp_send_json_success(array('message' => 'Calculator deleted successfully'));
+        wp_send_json_success(array('message' => $deleted === 1 ? 'The calculator is deleted' : $deleted . ' calculators are deleted'));
     }
 }

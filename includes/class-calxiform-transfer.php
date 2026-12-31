@@ -60,7 +60,7 @@ class CalxiForm_Transfer {
     /* ---------- Export ---------- */
 
     /**
-     * Address that downloads all calculators, or one with &id=
+     * Address that downloads all calculators, or some of them with &id=1,2
      */
     public function export_url() {
         return admin_url('admin-post.php?action=calxiform_export&_wpnonce=' . wp_create_nonce('calxiform_export'));
@@ -77,12 +77,14 @@ class CalxiForm_Transfer {
         $name = 'calculators-' . wp_date('Y-m-d');
 
         if (isset($_GET['id'])) {
-            $calculator = $db->get_calculator(intval($_GET['id']));
-            if (!$calculator) {
+            $ids = wp_parse_id_list(sanitize_text_field(wp_unslash($_GET['id'])));
+            $calculators = array_values(array_filter(array_map(array($db, 'get_calculator'), $ids)));
+            if (!$calculators) {
                 wp_die('Calculator not found');
             }
-            $calculators = array($calculator);
-            $name = $calculator->shortcode;
+            if (count($calculators) === 1) {
+                $name = $calculators[0]->shortcode;
+            }
         } else {
             $calculators = $db->get_all_calculators();
         }
