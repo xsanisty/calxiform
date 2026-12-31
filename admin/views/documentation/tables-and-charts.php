@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 <p>Set the number of rows and columns, and click a cell or header to edit it.</p>
 <?php $this->documentation_image('table-settings', 'The settings of a table, with its cells'); ?>
 
-<p>A cell has a text or a formula. The other tabs are for its style and <a href="<?php echo esc_url($this->documentation_url('conditional-formatting')); ?>">conditional formatting</a>.</p>
+<p>A cell has a text or a formula. With a number format it shows <code>1234.5</code> as <code>$1,234.50</code>, and other formulas still use the number. The other tabs are for its style and <a href="<?php echo esc_url($this->documentation_url('conditional-formatting')); ?>">conditional formatting</a>.</p>
 <?php $this->documentation_image('table-cell', 'The dialog of a table cell with the formula product*quantity'); ?>
 <?php $this->documentation_image('table', 'The table on the page'); ?>
 

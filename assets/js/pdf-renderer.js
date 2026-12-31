@@ -33,7 +33,7 @@
             this.form = form;
             this.title = title || '';
             this.readField = readField;
-            this.doc = new jspdf.jsPDF({ unit: 'pt', format: paper, orientation });
+            this.doc = new jspdf.jsPDF({ unit: 'pt', format: paper, orientation, compress: true });
             this.canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 
             this.x = MARGIN;
@@ -180,7 +180,7 @@
         }
 
         renderTable(element) {
-            const rows = Array.from(element.querySelectorAll('tr'), row => Array.from(row.cells));
+            const rows = Array.from(element.querySelectorAll('tr:not([hidden])'), row => Array.from(row.cells));
             const table = element.querySelector('table');
             const available = table.offsetWidth ? Math.min(this.width, table.offsetWidth * PIXEL) : this.width;
 

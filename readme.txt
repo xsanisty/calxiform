@@ -23,7 +23,7 @@ CalxiForm adds a visual builder for calculators to WordPress. Drag fields, resul
 * Usage for each calculator, without data about the visitors
 * A button and a block for the page editors, and a shortcode for other places
 * Export and import, to share calculators as a file
-* Six sample calculators
+* Seven sample calculators, one with a mortgage schedule of 360 months
 
 It uses Calx: https://calx.xsanisty.com
 
@@ -31,7 +31,7 @@ It uses Calx: https://calx.xsanisty.com
 
 1. Upload the plugin files to `/wp-content/plugins/calxiform/`
 2. Activate the plugin in the 'Plugins' menu
-3. Open 'CalxiForm' in the admin menu. It has six sample calculators to try, change or delete
+3. Open 'CalxiForm' in the admin menu. It has seven sample calculators to try, change or delete
 
 == Usage ==
 

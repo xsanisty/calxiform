@@ -610,22 +610,26 @@ class CalxiForm_Form_Renderer {
     }
 
     private function result_attributes($c, $class) {
-        $format = $this->get($c, 'format', 'number');
-
-        // Read by frontend.js
-        $data_format = $format === 'text' ? null : implode(':', array(
-            $format,
-            (int) $this->get($c, 'decimals', 2),
-            $format === 'currency' ? $this->get($c, 'currencySymbol', '$') : '',
-        ));
-
         return array(
             'class' => $class,
             'data-cell' => $this->addresses[$c['id']],
             'data-formula' => $this->translate($this->get($c, 'formula')),
-            'data-format' => $data_format,
+            'data-format' => $this->number_format($c, 'number'),
             'data-conditions' => $this->conditions($c),
         );
+    }
+
+    /**
+     * Number format of a result or table cell, read by frontend.js
+     */
+    private function number_format($data, $default) {
+        $format = $this->get($data, 'format', $default);
+
+        return $format === 'text' ? null : implode(':', array(
+            $format,
+            (int) $this->get($data, 'decimals', 2),
+            $format === 'currency' ? $this->get($data, 'currencySymbol', '$') : '',
+        ));
     }
 
     private function render_table($c) {
@@ -657,6 +661,7 @@ class CalxiForm_Form_Renderer {
                 $body .= $this->tag('td', $this->cell_attributes($data) + array(
                     'data-cell' => $this->move_down($cell, $offset),
                     'data-formula' => $formula === '' ? null : $this->translate($formula, $own_names),
+                    'data-format' => $this->number_format($data, 'text'),
                     'data-conditions' => $this->conditions($data, $own_names),
                 ), $formula === '' ? esc_html($this->get($data, 'text')) : '');
             }

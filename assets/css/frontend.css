@@ -473,6 +473,11 @@ details.calxiform-section:not([open]) > summary {
     font-weight: 700 !important;
 }
 
+/* Hidden by a condition */
+.calxiform-form [hidden] {
+    display: none !important;
+}
+
 /* Room for the background, without moving the options */
 .calxiform-form .calxiform-choices[class*="calxiform-format-"] {
     width: fit-content;
