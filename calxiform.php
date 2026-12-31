@@ -91,7 +91,7 @@ class CalxiForm {
     }
 
     public function enqueue_frontend_assets() {
-        // Enqueue Calx.js 3.1.2, the build with the jQuery plugin
+        // Enqueue Calx.js 3.2.0, the build with the jQuery plugin
         wp_enqueue_script(
             'calx-js',
             CALXIFORM_PLUGIN_URL . 'assets/js/calx.js',

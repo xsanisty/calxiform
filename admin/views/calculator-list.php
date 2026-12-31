@@ -16,9 +16,21 @@ if (!defined('ABSPATH')) {
         <p></p>
     </div>
 
+    <div class="calxiform-bulk">
+        <label for="calxiform-bulk-action" class="screen-reader-text">Select bulk action</label>
+        <select id="calxiform-bulk-action">
+            <option value="">Bulk actions</option>
+            <option value="export">Export</option>
+            <option value="delete">Delete</option>
+        </select>
+        <button type="button" class="button" id="calxiform-bulk-apply">Apply</button>
+        <span id="calxiform-bulk-count" aria-live="polite"></span>
+    </div>
+
     <table id="calxiform-calculators-table" class="wp-list-table widefat fixed striped">
         <thead>
             <tr>
+                <th><input type="checkbox" id="calxiform-select-all" aria-label="Select all on this page"></th>
                 <th>Name</th>
                 <th>Shortcode</th>
                 <th>Description</th>

@@ -6,6 +6,7 @@
     'use strict';
 
     let dataTable;
+    const selected = new Set(); // IDs of the calculators for a bulk action
     let isEditMode = false;
 
     $(document).ready(function() {
@@ -13,6 +14,7 @@
         initModalHandlers();
         initFormHandlers();
         initImport();
+        initBulkActions();
         initUsageChart();
     });
 
@@ -78,6 +80,62 @@
     }
 
     /**
+     * Export or delete the selected calculators. They stay selected on other pages of the list
+     */
+    function initBulkActions() {
+        const $table = $('#calxiform-calculators-table');
+        if (!$table.length) return;
+
+        const getBoxes = () => $table.find('.calxiform-select').toArray();
+
+        const update = () => {
+            const boxes = getBoxes();
+            const checked = boxes.filter(box => box.checked).length;
+            $('#calxiform-select-all').prop({
+                checked: checked > 0 && checked === boxes.length,
+                indeterminate: checked > 0 && checked < boxes.length
+            });
+            $('#calxiform-bulk-count').text(selected.size ? selected.size + ' selected' : '');
+        };
+
+        const select = (box, isSelected) => {
+            box.checked = isSelected;
+            selected[isSelected ? 'add' : 'delete'](box.value);
+        };
+
+        $table.on('change', '.calxiform-select', function() {
+            select(this, this.checked);
+            update();
+        });
+
+        $('#calxiform-select-all').on('change', function() {
+            getBoxes().forEach(box => select(box, this.checked));
+            update();
+        });
+
+        // Another page, a search, or a new list after an import or delete
+        $table.on('draw.dt', () => {
+            const ids = dataTable.rows().data().toArray().map(row => String(row.id));
+            selected.forEach(id => ids.includes(id) || selected.delete(id));
+            getBoxes().forEach(box => { box.checked = selected.has(box.value); });
+            update();
+        });
+
+        $('#calxiform-bulk-apply').on('click', () => {
+            const action = $('#calxiform-bulk-action').val();
+            if (!action) {
+                showMessage('Choose a bulk action first', 'error');
+            } else if (!selected.size) {
+                showMessage('Select at least one calculator', 'error');
+            } else if (action === 'export') {
+                window.location.href = calxiformAdmin.exportUrl + '&id=' + [...selected].join(',');
+            } else {
+                deleteCalculators([...selected]);
+            }
+        });
+    }
+
+    /**
      * Initialize DataTable
      */
     function initDataTable() {
@@ -101,6 +159,16 @@
                 }
             },
             columns: [
+                {
+                    data: null,
+                    width: '20px',
+                    orderable: false,
+                    searchable: false,
+                    className: 'calxiform-select-column',
+                    render: function(data, type, row) {
+                        return '<input type="checkbox" class="calxiform-select" value="' + row.id + '" aria-label="Select ' + escapeHtml(row.name) + '">';
+                    }
+                },
                 {
                     data: 'name',
                     width: '20%',
@@ -155,7 +223,7 @@
                     }
                 }
             ],
-            order: [[4, 'desc']],
+            order: [[5, 'desc']],
             pageLength: 10,
             language: {
                 emptyTable: 'No calculators found. Click "Add New" to create your first calculator.'
@@ -174,8 +242,7 @@
         });
 
         $('#calxiform-calculators-table').on('click', '.delete-calculator', function() {
-            const id = $(this).data('id');
-            deleteCalculator(id);
+            deleteCalculators([String($(this).data('id'))]);
         });
 
         $('#calxiform-calculators-table').on('click', '.copy-shortcode', function() {
@@ -361,46 +428,33 @@
     }
 
     /**
-     * Delete calculator
+     * Delete calculators, after a confirmation that names them
+     * @param {string[]} ids
      */
-    function deleteCalculator(id) {
-        if (!confirm('Are you sure you want to delete this calculator?')) {
-            return;
-        }
+    function deleteCalculators(ids) {
+        const rows = dataTable.rows().data().toArray().filter(row => ids.includes(String(row.id)));
+        const names = rows.slice(0, 10).map(row => '- ' + row.name);
+        if (rows.length > names.length) names.push('and ' + (rows.length - names.length) + ' more');
 
-        const $button = $('.delete-calculator[data-id="' + id + '"]');
-        const originalText = $button.text();
+        const hasSaves = rows.some(row => Number(row.saves) > 0);
+        const question = 'Delete ' + (rows.length === 1 ? 'this calculator' : 'these ' + rows.length + ' calculators') + '?\n\n' +
+            names.join('\n') + (hasSaves ? '\n\nWhat users saved with ' + (rows.length === 1 ? 'it' : 'them') + ' is deleted too.' : '');
 
-        $.ajax({
-            url: calxiformAdmin.ajaxUrl,
-            type: 'POST',
-            data: {
-                action: 'calxiform_delete_calculator',
-                nonce: calxiformAdmin.nonce,
-                id: id
-            },
-            beforeSend: function() {
-                $button.prop('disabled', true).html('<span class="dashicons dashicons-update-alt" style="animation: rotation 1s infinite linear;"></span>');
-                // Disable edit button for this row as well
-                $('.edit-calculator[data-id="' + id + '"]').prop('disabled', true);
-            },
-            success: function(response) {
-                if (response.success) {
-                    showMessage(response.data.message);
-                    dataTable.ajax.reload();
-                } else {
-                    showMessage(response.data || 'Failed to delete calculator', 'error');
-                }
-            },
-            error: function() {
-                showMessage('Failed to delete calculator', 'error');
-            },
-            complete: function() {
-                // Re-enable will happen automatically on table reload
-                // If error, restore button state
-                $button.prop('disabled', false).text(originalText);
-                $('.edit-calculator[data-id="' + id + '"]').prop('disabled', false);
-            }
+        if (!rows.length || !confirm(question)) return;
+
+        const $buttons = $('#calxiform-bulk-apply, #calxiform-calculators-table .button').prop('disabled', true);
+
+        $.post(calxiformAdmin.ajaxUrl, {
+            action: 'calxiform_delete_calculators',
+            nonce: calxiformAdmin.nonce,
+            ids: ids.join(',')
+        }).done(response => {
+            showMessage(response.success ? response.data.message : response.data, response.success ? 'success' : 'error');
+            dataTable.ajax.reload(null, false); // Stay on the page of the list
+        }).fail(() => {
+            showMessage('Failed to delete', 'error');
+        }).always(() => {
+            $buttons.prop('disabled', false);
         });
     }
 
