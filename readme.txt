@@ -22,6 +22,7 @@ CalxiForm adds a visual builder for calculators to WordPress. Drag fields, resul
 * Buttons to reset, save and print a calculator as PDF
 * Usage for each calculator, without data about the visitors
 * A button and a block for the page editors, and a shortcode for other places
+* Export and import, to share calculators as a file
 * Six sample calculators
 
 It uses Calx: https://calx.xsanisty.com
@@ -58,6 +59,10 @@ The common spreadsheet functions, such as SUM, IF, ROUND and PMT. 'CalxiForm > D
 = Can visitors save their calculation? =
 
 Yes, with the save button. They have to be logged in. They find what they saved under 'My Saved Calculators', or on a page with `[calxiform_saved]`.
+
+= Can I use a calculator on another site? =
+
+Yes. Click 'Export' next to it in the list of calculators, and 'Import' on the other site. 'Export All' puts all of them in one file.
 
 = What data does the plugin keep? =
 

@@ -191,11 +191,9 @@ table.dataTable tbody td:nth-child(2) code {
 
 /* Action buttons */
 .action-buttons {
-    white-space: nowrap;
-}
-
-.action-buttons .button {
-    margin-right: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
 /* Responsive */

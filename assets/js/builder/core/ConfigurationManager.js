@@ -148,34 +148,14 @@ export class ConfigurationManager {
     }
 
     /**
-     * Export configuration as JSON
+     * The calculator as a file that can be imported, see includes/class-calxiform-transfer.php
      * @returns {string} JSON string
      */
     exportJSON() {
-        const config = this.builder.buildConfiguration();
-        return JSON.stringify(config, null, 2);
-    }
-
-    /**
-     * Import configuration from JSON
-     * @param {string} jsonString - JSON string
-     */
-    importJSON(jsonString) {
-        try {
-            const config = JSON.parse(jsonString);
-
-            if (!config.components || !Array.isArray(config.components)) {
-                throw new Error('Invalid configuration format');
-            }
-
-            this.builder.loadConfiguration(config);
-
-            DOMUtils.showNotification('Configuration imported', 'success');
-        } catch (error) {
-            console.error('Import error:', error);
-            DOMUtils.showNotification('Error importing configuration: ' + error.message, 'error');
-            throw error;
-        }
+        return JSON.stringify({
+            ...window.calxiformAdmin.exportFormat,
+            calculators: [{ ...this.readSettings(), config: this.getConfig() }]
+        }, null, 2);
     }
 
     /**
